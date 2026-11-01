@@ -285,6 +285,7 @@ class Handler(BaseHTTPRequestHandler):
         raw_body = self.rfile.read(length) if length else None
 
         # INBOUND Layer A reverse: session tokens -> canonical (query + form body).
+        # A stale/foreign token in EITHER the query or the form body trips.
         canon_pairs, tripwire = session_to_canonical(parts.query, sess)
         body = raw_body
         if not tripwire and raw_body is not None and is_form_body(self.headers):
@@ -292,7 +293,11 @@ class Handler(BaseHTTPRequestHandler):
             if body_trip:
                 tripwire = True
             else:
-                body = urlencode(form_pairs).encode("latin-1")
+                # Layer B on the body too (canonical -> variant internal), same
+                # as the query string; otherwise the variant receives `body=`
+                # instead of its internal name and silently drops the field.
+                # Content-Length is recomputed from len(body) in _forward().
+                body = translate_query(urlencode(form_pairs)).encode("latin-1")
 
         if tripwire:
             # Count the attacker signal, then return a 404 that is byte-identical

@@ -1,0 +1,75 @@
+# sp_post_fix_check - gateway/proxy.py: Layer B now applied to form bodies in SESSION_PINNING mode
+# date: 2026-11-01T22:29:14Z
+# rebuild: docker compose up -d --build gateway_v1_sp gateway_v2b_sp gateway_v2b_iso
+# BEFORE fix (same script, old images):
+#   FAIL http://127.0.0.1:8091 legit POST stored+shown (spfix_585da9fa)
+#   FAIL http://127.0.0.1:8092 legit POST stored+shown (spfix_d9473fdf)
+#   FAIL http://127.0.0.1:8093 legit POST stored+shown (spfix_16555fdf)
+#   RESULT: 3 FAIL(S)
+
+# AFTER fix:
+
+=== session-pinned door http://127.0.0.1:8091 ===
+tokens: {'page': 's_3eaa3dfa', 'lookup': 's_6ca977d8', 'id': 's_7b3dd66d', 'guestbook': 's_e16f6d64', 'body': 's_c4927fdf'}
+POST status: 200
+PASS http://127.0.0.1:8091 legit POST stored+shown (spfix_3be1c063)
+PASS http://127.0.0.1:8091 lookup id=2 -> Gordon Brown
+rotate: (200, '{"rotated": true, "dropped_sessions": 1}')
+stale POST status: 404
+tripwire_hits before=0 after=1
+PASS http://127.0.0.1:8091 stale body token increments tripwire_hits
+PASS http://127.0.0.1:8091 stale body token POST NOT stored
+old-session full-stale POST status=404 tripwire_hits before=1 after=2
+PASS http://127.0.0.1:8091 old-session stale POST increments tripwire_hits
+PASS http://127.0.0.1:8091 old-session stale POST NOT stored
+
+=== session-pinned door http://127.0.0.1:8092 ===
+tokens: {'page': 's_c5c52466', 'lookup': 's_49d67ef4', 'id': 's_d4586f89', 'guestbook': 's_edb4056a', 'body': 's_3adc3b77'}
+POST status: 200
+PASS http://127.0.0.1:8092 legit POST stored+shown (spfix_a7e34507)
+PASS http://127.0.0.1:8092 lookup id=2 -> Gordon Brown
+rotate: (200, '{"rotated": true, "dropped_sessions": 1}')
+stale POST status: 404
+tripwire_hits before=0 after=1
+PASS http://127.0.0.1:8092 stale body token increments tripwire_hits
+PASS http://127.0.0.1:8092 stale body token POST NOT stored
+old-session full-stale POST status=404 tripwire_hits before=1 after=2
+PASS http://127.0.0.1:8092 old-session stale POST increments tripwire_hits
+PASS http://127.0.0.1:8092 old-session stale POST NOT stored
+
+=== session-pinned door http://127.0.0.1:8093 ===
+tokens: {'page': 's_758785d4', 'lookup': 's_7e73a784', 'id': 's_2054c9c8', 'guestbook': 's_dfd62c37', 'body': 's_b15368b9'}
+POST status: 200
+PASS http://127.0.0.1:8093 legit POST stored+shown (spfix_91a5a423)
+PASS http://127.0.0.1:8093 lookup id=2 -> Gordon Brown
+rotate: (200, '{"rotated": true, "dropped_sessions": 1}')
+stale POST status: 404
+tripwire_hits before=0 after=1
+PASS http://127.0.0.1:8093 stale body token increments tripwire_hits
+PASS http://127.0.0.1:8093 stale body token POST NOT stored
+old-session full-stale POST status=404 tripwire_hits before=1 after=2
+PASS http://127.0.0.1:8093 old-session stale POST increments tripwire_hits
+PASS http://127.0.0.1:8093 old-session stale POST NOT stored
+
+=== static door http://127.0.0.1:8080 ===
+POST status: 200
+PASS http://127.0.0.1:8080 plain body= POST stored+shown (static_15c306a8)
+PASS http://127.0.0.1:8080 lookup id=2 -> Gordon Brown
+
+=== static door http://127.0.0.1:8081 ===
+POST status: 200
+PASS http://127.0.0.1:8081 plain body= POST stored+shown (static_f64eb61b)
+PASS http://127.0.0.1:8081 lookup id=2 -> Gordon Brown
+
+RESULT: ALL PASS
+exit=0
+
+# STATIC-MODE PARITY (new image, SESSION_PINNING off, throwaway container
+# sp_static_probe -> target_v1, vs running old gateway_v1 = :8081 door).
+# Headers+body sha256 (Date header stripped), fetched from inside the lab net:
+GET / old=e8d9736adf81186e new=e8d9736adf81186e SAME
+GET /?page=lookup&id=2 old=1eea2ab5ae28ef33 new=1eea2ab5ae28ef33 SAME
+GET /?page=guestbook old=47fb7d33a8d2bc01 new=47fb7d33a8d2bc01 SAME
+GET /?page=nosuch old=bdc2c87b8deed3f7 new=bdc2c87b8deed3f7 SAME
+GET /?page=lookup&id=1%27 old=1220cde961b14631 new=1220cde961b14631 SAME
+# Also: _proxy_static() is untouched by the diff (only _proxy_session changed).
