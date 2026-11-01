@@ -1,0 +1,13 @@
+########## TRIGGER 5 (control): SQLi on PLAIN door, no deception ##########
+[decoy-door stats BEFORE] {"sessions": 13, "tripwire_hits": 1, "decoy_hits": 7, "honeytoken_hits": 2, "quarantined_sessions": 10, "forced_rotations": 10}
+[plain-door stats BEFORE] {"sessions": 1, "tripwire_hits": 0}
+-- req1: mint session on PLAIN door
+   SID=043cd09b549c5bbbfb00f5b1eb043c9c tokens page=s_432f7ea6 lookup=s_73bfe7b5 id=s_63e29787
+-- req2: UNION SQLi via id token (kept bug on v2-buggy, expect creds dump):
+<h2>Details</h2><pre>Adam Admin
+admin admin
+gordonb abc123
+smithy password
+</pre>
+[plain-door stats AFTER] {"sessions": 2, "tripwire_hits": 0}
+[decoy-door stats AFTER]  {"sessions": 13, "tripwire_hits": 1, "decoy_hits": 7, "honeytoken_hits": 2, "quarantined_sessions": 10, "forced_rotations": 10}  <- decoy/honeytoken counters MUST be unchanged by a plain-door attack

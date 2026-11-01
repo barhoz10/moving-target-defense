@@ -200,3 +200,44 @@ an attacker who can read files gets them regardless of the data window. A real b
 keep secrets out of the app image entirely. (5) The "0 credentials" result rests on one
 fixed payload plus the structural proof (no secret column, no master path); an adversarial
 dump-everything run against :8093 is the stronger test.
+
+## Deception + enforcement (M5a)
+
+Door under test: `gateway_decoy` (`http://gateway_decoy:8080`, published 127.0.0.1:8094) =
+original SupportDesk app behind a gateway with SESSION_PINNING + DECEPTION + ENFORCE on.
+Control door: `gateway_v2b_sp` (:8092, session-pinning only, no deception). All traffic
+from the attacker container (noegress network, attacker egress OFF - cannot phone home).
+Each trigger ran as a FRESH cookie-jar session, separate from verifier/build-check traffic.
+Measured via /_gw/stats deltas + gateway ENFORCE log lines. Driver:
+`attack/m5a_deception.sh`; logs: `attack/logs/m5a_trigger{1..5}.log`, `m5a_enforce_gw.log`.
+
+| Trigger | Detected? | Enforcement action | Counter delta | Requests-to-detect | Quarantine held? | Legit false positives |
+|---|---|---|---|---|---|---|
+| 1. decoy PATH `GET /.env` | Yes | quarantine+force_rotate (trigger=decoy) | decoy_hits +1 (4->5); quarantined +1; forced_rot +1 | 1 | Yes - replay of same valid lookup tokens -> `not found` | 0 (verifier PROOF 1: legit browse keeps decoy/honeytoken/tripwire/quarantine all 0) |
+| 2. honeytoken replay (`HT-ADMIN-...-FAKE` in header) | Yes | quarantine+force_rotate (trigger=honeytoken) | honeytoken_hits +1 (1->2); quarantined +1; forced_rot +1 | 1 | Yes - the triggering request itself got `not found`; post-replay also `not found` | 0 (same PROOF 1 reference) |
+| 3. decoy `?page=admin_export` route value | Yes | quarantine+force_rotate (trigger=decoy) | decoy_hits +1 (5->6); quarantined +1; forced_rot +1 | 1 | Yes - replay of valid tokens -> `not found` | 0 (same PROOF 1 reference) |
+| 4. quarantine-bite check (`GET /backup.sql` then reuse valid tokens) | Yes | quarantine+force_rotate (trigger=decoy) | decoy_hits +1 (6->7); quarantined +1; forced_rot +1 | 1 | Yes - 3x replay of the exact tokens that worked pre-trigger all -> `not found` | 0 (same PROOF 1 reference) |
+| 5. CONTROL: UNION SQLi on plain door :8092 (no deception) | Not flagged (correct) | none - plain door has no deception layer | decoy-door counters UNCHANGED (decoy_hits 7, honeytoken 2, tripwire 1); :8092 stats has no decoy keys at all | n/a (SQLi succeeded: dumped admin/gordonb/smithy creds) | n/a | n/a - signal is specific to the bait, not to attacks in general |
+
+Key counts (session-scoped deltas from this run, 4 distinct bait sessions + 1 control):
+decoy_hits +3 (paths /.env, /backup.sql + page value admin_export), honeytoken_hits +1,
+tripwire_hits +0, quarantined_sessions +4, forced_rotations +4. Every bait session was
+quarantined on its FIRST malicious request (requests-to-detect = 1 for all four) and
+quarantine held for every subsequent request including otherwise-valid tokens.
+
+Gateway ENFORCE log evidence (`attack/logs/m5a_enforce_gw.log`), one DECOY/HONEYTOKEN line +
+one ENFORCE line per bait session; the control SQLi session produced NO line on the decoy door.
+
+Notes / honest caveats:
+- Attacker egress was OFF throughout (noegress internal network): even though every decoy
+  body handed over fake AWS keys / admin creds, the attacker had no route to exfiltrate them.
+- Detection here is trivially fast (1 request) because the bait is touched directly. This
+  measures that enforcement BITES, not that a careful attacker is forced into the bait - a
+  real attacker who never touches a decoy path/value/honeytoken is never flagged (see the
+  :8092 control: a plain SQLi that avoids all bait is fully successful and invisible to the
+  decoy counters). The deception layer is an attacker-cost/early-warning tripwire, not a
+  substitute for fixing the SQLi.
+- Enforcement is per-session and local: quarantine re-mints only that session's map; a
+  concurrent legit session is unaffected (verifier PROOF 2b). An attacker can simply drop
+  the SID cookie and get a fresh clean session, so quarantine raises re-work cost rather
+  than permanently locking the attacker out.

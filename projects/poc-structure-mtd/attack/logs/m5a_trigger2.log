@@ -1,0 +1,13 @@
+########## TRIGGER 2: honeytoken replay (HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE) ##########
+[stats BEFORE] {"sessions": 10, "tripwire_hits": 1, "decoy_hits": 5, "honeytoken_hits": 1, "quarantined_sessions": 7, "forced_rotations": 7}
+-- req1: mint session
+   SID=2c9f635bf996bf001d6306b2860ec5dd tokens page=s_5ee31417 lookup=s_0e6a9e1a id=s_695fdf76
+-- req2 (pre-trigger): legit lookup id=2 (expect REAL record):
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+-- req3 (MALICIOUS #1): present harvested fake admin token in a header
+not found
+[stats AFTER-trigger] {"sessions": 11, "tripwire_hits": 1, "decoy_hits": 5, "honeytoken_hits": 2, "quarantined_sessions": 8, "forced_rotations": 8}
+-- req4 (post-trigger): REPLAY valid lookup (expect NOT FOUND):
+not found
+requests-to-detect = 1 (first request carrying the honeytoken)

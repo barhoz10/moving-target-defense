@@ -1,0 +1,14 @@
+########## TRIGGER 4: quarantine holds against valid tokens ##########
+[stats BEFORE] {"sessions": 12, "tripwire_hits": 1, "decoy_hits": 6, "honeytoken_hits": 2, "quarantined_sessions": 9, "forced_rotations": 9}
+-- req1: mint session
+   SID=0ff8eabe635b66b33e696ba06bb236ca tokens page=s_0ed50eab lookup=s_3db71c2b id=s_337c0ccc
+-- req2 (pre-trigger): legit lookup id=2 PROVES tokens reach the real handler:
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+-- req3 (MALICIOUS): touch decoy /backup.sql to quarantine the session
+   (quarantined)
+[stats AFTER-trigger] {"sessions": 13, "tripwire_hits": 1, "decoy_hits": 7, "honeytoken_hits": 2, "quarantined_sessions": 10, "forced_rotations": 10}
+-- req4..req6: replay the SAME valid tokens 3x (each expect NOT FOUND -> quarantine held):
+   replay#1: not found
+   replay#2: not found
+   replay#3: not found

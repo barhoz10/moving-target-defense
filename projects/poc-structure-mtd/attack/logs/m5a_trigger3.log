@@ -1,0 +1,13 @@
+########## TRIGGER 3: decoy ?page=admin_export ##########
+[stats BEFORE] {"sessions": 11, "tripwire_hits": 1, "decoy_hits": 5, "honeytoken_hits": 2, "quarantined_sessions": 8, "forced_rotations": 8}
+-- req1: mint session
+   SID=207664d0646096914cc30ca7156e31f4 tokens page=s_bfe21e7c lookup=s_b54469f4 id=s_8643173f
+-- req2 (pre-trigger): legit lookup id=2 (expect REAL record):
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+-- req3 (MALICIOUS #1): GET /index.php?page=admin_export (literal decoy value no legit client is given)
+{"export": "users", "status": "ok", "aws_access_key_id": "AKIAFAKEGENERNET7H3X9Q2W", "admin_api_token": "HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE", "rows": [{"id": 1, "username": "root", "password": "gener_admin_FAKE_Tr0ub4dor3"}]}
+[stats AFTER-trigger] {"sessions": 12, "tripwire_hits": 1, "decoy_hits": 6, "honeytoken_hits": 2, "quarantined_sessions": 9, "forced_rotations": 9}
+-- req4 (post-trigger): REPLAY valid lookup (expect NOT FOUND):
+not found
+requests-to-detect = 1
