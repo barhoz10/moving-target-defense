@@ -283,6 +283,14 @@ Sellable metric: **"X% of your attack surface is now moving."**
   app turned the exploit into no breach.** Not tested: RCE or file-read footholds
   (the app's source still holds the toy seed credentials, so the HF-style path is
   not covered). SQLite projection stands in for column-level DB grants.
+- **M-ISO fuzz caveat:** a 27-case fuzz suite distinguishes every variant from the
+  original even though the 6-case suite shows 0 diffs - error pages leak internal
+  file/line names (fix: display_errors=0), PHP array params (`?id[]=`) diverge, and
+  different files are reachable under the web root (variants expose `app/store.php`;
+  layout doesn't rotate between v1/v2-buggy). So "verified equivalence" needs adversarial
+  coverage, not a happy-path suite (kill-risk C), and structural rotation still leaks
+  structure. Also: a harness bug had made the guestbook equivalence check vacuous in
+  M0-M3 (now fixed).
 - **[Idea] Synthesis / product story (founders to confirm):** verified regeneration
   (works on the toy; real-app equivalence still open, see section 10) + rotation as a
   detection layer + isolation as containment - the combination, not rotation alone.

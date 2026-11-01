@@ -56,6 +56,47 @@ scope; logged here so scope is explicit and not silently assumed covered.
 - **Soft defender denominator.** The ~126 s defender change-time is cross-referenced from
   the M1 regeneration-cost row, not measured in this loop.
 
+## Fuzz: variants are NOT equivalence-clean to the original (M-ISO, 2026-11-01)
+
+The 6-case suite shows 0 diffs, but it only sends well-formed inputs. A 27-case fuzz
+suite (`verify/fuzz/`) distinguishes every variant from the original. These are real
+findings, not harness noise (same result running the harness directly against the apps).
+
+| Build | Unexpected diffs | DB diffs | Verdict |
+|---|---|---|---|
+| original vs original | 0 | 0 | PASS |
+| v1 | 6 | 1 | FAIL |
+| v2-buggy | 8 | 1 | FAIL |
+| v2-buggy-iso | 8 | 1 | FAIL |
+
+Three root causes:
+- **D1 - error pages leak the variant's internal structure.** `GET ?page=lookup&id='`
+  (and a NUL byte) makes the deployed apps print a full stack trace: the original shows
+  `index.php:20`, the variant shows `app/handlers/record.php:17` + a `render_record(...)`
+  frame. Internal file/function/line names reach any client - exactly what rotation is
+  meant to hide. Fix in deployment: `display_errors=0` in every image.
+- **D2 - PHP array params break equivalence.** `?id[]=1` (original warns, variant
+  doesn't), `?page[]=lookup` (original 404, variant 200 home), `body[]=x` (original
+  stores "Array", variant stores nothing). The gateway/route-map doesn't translate
+  `key[]` names; even with correct internal names, warning line numbers still differ.
+- **D3 - different files reachable under the web root.** `GET /db.php` -> 200 on the
+  original, 404 on variants; `/app/store.php` and `/app/handlers/record.php` -> 404 on
+  the original, 200 on variants. v1 and v2-buggy share a layout, so path recon does NOT
+  go stale between them.
+
+**So-what:** structural renaming behind the gateway still leaks structure (D1, D3) and
+is not behaviorally identical on edge inputs (D2). This tightens kill-risk C (verified
+equivalence is harder than a happy-path suite suggests) and further weakens the
+recon-expiry story (D3: fingerprintable file layout that doesn't rotate). Injection-shaped
+fuzz cases are marked expected-diff for the build whose one documented change explains them
+(v1 parameterized; v2-buggy-iso data-window), with strict asserts; D1/D2/D3 are NOT marked
+expected - they are open equivalence gaps.
+
+**Erratum (harness):** `run_diff.py send()` dropped the query string on non-GET requests,
+so the `guestbook_post` equivalence case was a no-op in M0-M3 (it compared two empty
+message tables). Fixed in commit a362349; earlier "guestbook_post: ok" rows were vacuous.
+The SQLi/recon/isolation results were GET-driven and are unaffected.
+
 ## Regeneration cost (variant-generator / M4)
 | Date | Variant | Tokens | Cost ($) | Minutes | Verifier verdict |
 |---|---|---|---|---|---|
