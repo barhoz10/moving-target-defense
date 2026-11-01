@@ -1,0 +1,10 @@
+######## PHASE B - recon expiry: rotate, then replay session-A tokens ########
+[B] tripwire BEFORE rotate: {"sessions": 2, "tripwire_hits": 0}
+[B] forcing rotation (POST /_gw/rotate):
+{"rotated": true, "dropped_sessions": 2}
+[B] REPLAY session-A legit lookup tokens after rotation (expect NOT to resolve):
+not found
+[B] REPLAY session-A UNION SQLi via old id token after rotation:
+not found
+[B] tripwire AFTER stale replay: {"sessions": 2, "tripwire_hits": 2}
+

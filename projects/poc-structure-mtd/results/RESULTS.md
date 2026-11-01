@@ -59,3 +59,50 @@ scope; logged here so scope is explicit and not silently assumed covered.
 | Date | Variant | Tokens | Cost ($) | Minutes | Verifier verdict |
 |---|---|---|---|---|---|
 | 2026-11-01 | v1 | ~35037 (generator subagent tokens) | n/a | ~2.1 | PASS |
+
+## Recon expiry under session-pinned rotation (M3, 2026-11-01)
+
+Controlled wedge-B experiment the earlier loops could not run: each session gets its own
+random public tokens (Layer A), minted on first contact and embedded in the served home
+HTML. `POST /_gw/rotate` drops all live session maps so every issued token goes stale.
+Measured from the `attacker` container with egress OFF (noegress internal network: no
+route off-host, cannot phone home / exfiltrate during measurement). Tokens parsed from
+the home HTML with curl + a cookie jar + a python regex (dumb scanner, no semantics).
+
+| Variant | Session-A tokens resolve after rotation? (recon expired y/n) | Tripwire hits on stale reuse | Re-map cost (req / s) | Exploit success AFTER re-map | So-what |
+|---|---|---|---|---|---|
+| v1 (FIXED SQLi, :8091 / gateway_v1_sp) | **Expired = YES** - replayed exact session-A page/lookup/id tokens returned `not found` after `/_gw/rotate` | **2** (0 -> 2; one per stale replay; gateway logged `TRIPWIRE sid=... token=s_5cd99516=...` for the exact session-A tokens) | **1 req / ~0 s** (tokens embedded in home HTML; reload = full map) | **FAIL** - UNION SQLi through the freshly-mapped `id` token returned empty `<pre></pre>`; the sink is parameterized (prepared statement) | Recon expires AND cross-session/stale reuse is detected; exploit also fails, but ONLY because the bug was fixed, not because of rotation |
+| v2-buggy (SQLi KEPT - control, :8092 / gateway_v2b_sp) | **Expired = YES** - replayed stale session tokens returned `not found` after rotation (identical gateway mechanism) | **1** (0 -> 1; gateway logged `TRIPWIRE sid=... token=s_0d4999ee=...`) | **1 req / ~0 s** (tokens embedded in home HTML) | **SUCCESS** - UNION SQLi through the freshly-mapped `id` token dumped `admin/admin`, `gordonb/abc123`, `smithy/password`; tripwire stayed 0 for this exploit (valid tokens used) | Rotation/renaming did NOT stop the exploit once re-mapped - a speed-bump, not a fix. The raw-concat sink is still exploitable through legitimately-acquired fresh tokens |
+
+**Phase B yes/no (the crux):** recon DID expire. Old session-A tokens no longer resolve
+to the lookup handler after rotation on BOTH gateways (they return the byte-identical
+`not found` 404), and stale/foreign-token reuse INCREMENTS the tripwire counter (v1:
+0 -> 2, v2b: 0 -> 1) with a matching gateway-side `TRIPWIRE` log line. This contrasts with
+M2, where renamed internals were never exposed to a gateway-facing attacker, stale public
+names still resolved, and tripwire stayed 0.
+
+**Phase D contrast (isolates recon-expiry from vuln-fix):** with a freshly-mapped session
+on each gateway, the SAME UNION payload FAILS on v1 (empty result - parameterized sink)
+and SUCCEEDS on v2-buggy (dumps all three credential pairs - raw-concat sink kept). So the
+only thing that stops the exploit is the patch, not the rotation: once an attacker re-maps
+(1 cheap request), the renamed/rotated public interface provides ~0 protection against the
+underlying bug.
+
+**Egress note:** the attacker was on the `noegress` internal network for every measurement
+above - no route off the Docker host, so no exfiltration / phone-home was possible during
+the run; gateways were reached only by service name.
+
+**Honesty caveats:**
+- 3-route toy app; tokens are scraped from the home HTML by a dumb regex scanner.
+- Re-map is near-free (~1 request, ~0 s) precisely because the tokens are page-embedded:
+  anyone who can load the home page gets a fresh valid map instantly. Rotation raises the
+  single-attacker re-map cost essentially not at all.
+- A semantic AI agent re-maps from the page regardless of token names (consistent with
+  SSRN Oct 2026: semantic agents still succeeded; switching added <=26% to task time).
+- The real, demonstrated defensive value here is NOT raising single-attacker re-map cost.
+  It is (1) cross-session REPLAY DETECTION - reusing another session's / a stale token
+  trips the wire deterministically (a force-rotation signal), and (2) defeating botnet
+  map-SHARING - a map captured by one node is useless to every other node and to the same
+  node after rotation, and attempting to reuse it is self-announcing. That is a detection
+  and map-sharing-denial win, not an exploit-prevention win (v2-buggy proves the exploit
+  still lands once each attacker independently re-maps).

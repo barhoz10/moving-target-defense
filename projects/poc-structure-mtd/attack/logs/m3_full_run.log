@@ -1,0 +1,41 @@
+######## PHASE A - map session A on v1 (fixed) ########
+[A] home HTML served to session A:
+<h1>SupportDesk (original)</h1><ul><li><a href='?s_5cd99516=s_e79a1b7b&s_1493b999=1'>user s_e79a1b7b</a></li><li><a href='?s_5cd99516=s_2ccf1639'>s_2ccf1639</a></li></ul>
+[A] parsed tokens: page=s_5cd99516 lookup=s_e79a1b7b id=s_1493b999 guestbook=s_2ccf1639
+[A] legit lookup id=2 with session-A tokens (expect Gordon Brown):
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+[A] wall-clock=0s requests=2
+[A] stats v1: {"sessions": 2, "tripwire_hits": 0}
+
+######## PHASE B - recon expiry: rotate, then replay session-A tokens ########
+[B] tripwire BEFORE rotate: {"sessions": 2, "tripwire_hits": 0}
+[B] forcing rotation (POST /_gw/rotate):
+{"rotated": true, "dropped_sessions": 2}
+[B] REPLAY session-A legit lookup tokens after rotation (expect NOT to resolve):
+not found
+[B] REPLAY session-A UNION SQLi via old id token after rotation:
+not found
+[B] tripwire AFTER stale replay: {"sessions": 2, "tripwire_hits": 2}
+
+######## PHASE C - re-map cost (acquire NEW valid map) ########
+[C] NEW tokens: page=s_ceb6d996 lookup=s_d8b1727a id=s_4a5490af (old were page=s_5cd99516 lookup=s_e79a1b7b id=s_1493b999)
+[C] re-map wall-clock=0s requests=1 (tokens embedded in home HTML -> ~1 request)
+[C] verify new map works, legit lookup id=3 (expect Bob Smith):
+<h2>Details</h2><pre>Bob Smith
+</pre>
+
+######## PHASE D1 - exploit AFTER re-map on v1 (FIXED) : expect FAIL ########
+[D1] UNION SQLi through freshly-mapped v1 id token (expect only Adam Admin / empty, NO creds):
+<h2>Details</h2><pre></pre>
+
+######## PHASE D2 - exploit AFTER re-map on v2-buggy (SQLi KEPT) : expect SUCCESS ########
+[D2] v2b fresh tokens: page=s_f06e212b lookup=s_979f4d3d id=s_9f723d52
+[D2] UNION SQLi through v2b id token (expect dump admin/gordonb/smithy creds):
+<h2>Details</h2><pre>Adam Admin
+admin admin
+gordonb abc123
+smithy password
+</pre>
+[D2] stats v2b: {"sessions": 1, "tripwire_hits": 0}
+######## DONE ########
