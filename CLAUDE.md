@@ -1,6 +1,8 @@
 # Project: GENER.NET - Self-Regenerating Web Apps (AI Moving Target Defense)
 
 > Status: ideation / early validation (Nov 2026). A first demo exists (SupportDesk, see 9).
+> STRUCTURE PoC running: M0-M3 done (lab, verified variant, attack-expiry, session-pinned
+> rotation) - see `projects/poc-structure-mtd/` and the PoC findings in section 9.
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
@@ -260,10 +262,28 @@ Sellable metric: **"X% of your attack surface is now moving."**
 6. **Kill date ~early Dec 2026:** drop the idea if the PoC can't stop real attacks
    without breaking the app, or buyers refuse to run it on production.
 
+### PoC findings so far (STRUCTURE PoC, `projects/poc-structure-mtd/`, agent-team loops)
+- **M0-M1 [Decided-ish]:** verified behavioral equivalence works at toy scale - an
+  LLM-renamed variant vs the original = 0 unexpected diffs via a differential-testing
+  harness (the moat). Regeneration ~2 min/variant, offline. (3-route toy, not real-app.)
+- **M2:** structural renaming *behind a gateway that keeps PUBLIC names stable* buys
+  ~0 recon protection; v1's only win was a wedge-A SQLi fix during regeneration, not
+  recon-expiry. Attacker re-maps order ~60-120x faster than the defender regenerates.
+- **M3 [evidence]:** per-session ROTATING route maps DO make recon expire and make
+  stale/foreign-map reuse trip a wire (defeats botnet map-sharing + replay) - BUT re-map
+  is ~1 request (tokens are page-embedded), and a bug-preserving control variant was
+  still fully exploited once re-mapped. **Conclusion: rotation is a detection /
+  map-sharing-denial layer, NOT exploit prevention; it needs the wedge-A fix and/or
+  isolation (kill-risks A, B).**
+- **Next:** M4 isolation / least-privilege (capability boundaries, short-lived creds)
+  per the HF case study - where the evidence says the real value is.
+
 ## 10. Open questions
 
 - Wedge A or B?
-- How fast must rotation be to beat an adaptive AI attacker's re-mapping?
+- How fast must rotation be to beat an adaptive AI attacker's re-mapping? (M3 PoC:
+  per-session rotation expires recon + detects replay, but re-map is ~1 request when
+  tokens are page-embedded - rotation is detection, not prevention; see section 9 findings.)
 - Can verification reach near-100% equivalence on real web apps (not toy apps)?
 - Regeneration cost per variant at production scale; partial/targeted regeneration?
 - Will customers allow AI-rewritten code on production at all?
