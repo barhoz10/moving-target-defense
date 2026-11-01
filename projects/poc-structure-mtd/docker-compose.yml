@@ -16,7 +16,7 @@ services:
       - ./gateway/route-map.json:/app/route-map.json:ro
     ports:
       - "127.0.0.1:8080:8080"   # the only door into the lab
-    networks: [lab]
+    networks: [lab, noegress]
     depends_on: [target]
 
   # M1: first STRUCTURE variant (v1), served behind its own gateway on :8081.
@@ -36,16 +36,74 @@ services:
       - ./target/variants/v1/route-map.json:/app/route-map.json:ro
     ports:
       - "127.0.0.1:8081:8080"   # public door to the v1 variant
-    networks: [lab]
+    networks: [lab, noegress]
     depends_on: [target_v1]
+
+  # M3: bug-preserving test fixture v2-buggy (keeps the SQLi on purpose).
+  # Built as its own service; no host port, reachable only via its gateway.
+  target_v2b:
+    build: ./target/variants/v2-buggy
+    networks: [lab]
+
+  # M3: session-pinning gateways (SESSION_PINNING=1). On top of the static
+  # per-variant route-map (Layer B) they add a per-session rotating token layer
+  # (Layer A) so each client sees its own public tokens. Plain :8080/:8081
+  # gateways above are untouched (SESSION_PINNING off).
+  gateway_v1_sp:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v1:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+    volumes:
+      - ./target/variants/v1/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8091:8080"   # session-pinned door to v1 (fixed)
+    networks: [lab, noegress]
+    depends_on: [target_v1]
+
+  gateway_v2b_sp:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v2b:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+    volumes:
+      - ./target/variants/v2-buggy/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8092:8080"   # session-pinned door to v2-buggy (kept-SQLi)
+    networks: [lab, noegress]
+    depends_on: [target_v2b]
 
   attacker:
     build: ./attacker
-    networks: [lab]
-    # red-team runs sqlmap/curl from here, against target/gateway only
-    depends_on: [gateway]
+    # M2 egress deferral: the attacker sits ONLY on `noegress` (internal:true),
+    # so it has NO route off the Docker host during measurement (cannot phone
+    # home / exfiltrate). It still reaches every gateway, which are dual-homed on
+    # `noegress` too. See the networks block for why `lab` itself stays non-
+    # internal (host port publishing needs it).
+    networks: [noegress]
+    depends_on: [gateway, gateway_v1_sp, gateway_v2b_sp]
 
 networks:
   lab:
     driver: bridge
-    internal: false   # attacker needs egress for tool updates; target has no host port
+    # Host-facing door network: gateways publish 127.0.0.1:{8080,8081,8091,8092}
+    # here and reach the target_* upstreams. Kept internal:false ON PURPOSE:
+    # an `internal:true` bridge cannot publish ports to the host (Docker drops
+    # the mappings), which would make the gateway doors unreachable from the
+    # host and break the proof + the :8080/:8081 identity doors. Only gateways
+    # and targets are on this network; the attacker is NOT, so this egress is
+    # not reachable by the attacker.
+    internal: false
+  noegress:
+    driver: bridge
+    # M2 egress deferral: internal:true = no route off-host. The attacker lives
+    # here (and only here) during attack runs, so it cannot exfiltrate; the
+    # gateways are dual-homed (lab + noegress) so the attacker can still reach
+    # them. internal:true does NOT affect image builds (RUN steps use Docker's
+    # default build network), so `docker compose build attacker` still reaches
+    # PyPI to install sqlmap. Verified in this sandbox (M3).
+    internal: true
