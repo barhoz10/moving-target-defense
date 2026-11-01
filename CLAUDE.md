@@ -284,6 +284,10 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - No secrets, passwords or API keys in Notion or this file.
 - Repo layout: `CLAUDE.md` (this file), `docs/` (source docs), `projects/` (code, one
   folder per project).
+- **[Idea] Agent team for the PoC** (Claude Code subagents in `.claude/agents/`): planner,
+  builder, variant-generator, verifier, red-team, reviewer. One loop = `/poc-loop`
+  (`.claude/commands/poc-loop.md`), works on a `poc/*` branch, founders merge to `main`.
+  Plan and results: `projects/poc-structure-mtd/`.
 
 ## 12. Reference docs (`docs/`)
 
