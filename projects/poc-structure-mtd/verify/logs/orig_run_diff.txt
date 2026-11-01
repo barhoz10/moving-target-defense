@@ -1,7 +1,7 @@
 ok    home (status 200)
 ok    lookup_valid (status 200)
 ok    lookup_missing (status 200)
-ok    lookup_sqli (status 200) [identity baseline: expected-diff case, no fix on either side]
+ok    lookup_sqli (status 200) [no expected diff for original; expected only for ['v1']]
 ok    not_found (status 404)
 ok    guestbook_post (status 200)
 

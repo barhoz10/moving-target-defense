@@ -138,29 +138,36 @@ def main():
     rma, rmb = load_route_map(a_build), load_route_map(b_build)
     base_a, base_b = f"http://127.0.0.1:{pa}", f"http://127.0.0.1:{pb}"
 
-    # Diff classification (FINDING 3):
-    # A case may carry "expected_diff": true (e.g. an intended, pre-authorized
-    # security fix like parameterizing a SQLi sink). Such a diff is detected and
-    # PRINTED like any other, but it does NOT fail the run. Only *unexpected*
-    # diffs fail. This keeps the verdict honest and automatable: M4's unattended
-    # FAIL-rate loop keys on the exit code, so a correctly-SQLi-fixed variant must
-    # exit 0, not be counted as broken.
+    # Diff classification (FINDING 3; PER-VARIANT refinement):
+    # A case may carry "expected_diff_for": [<variant names>] - the list of
+    # variant builds for which this case is EXPECTED to differ from the original
+    # (e.g. an intended, pre-authorized security fix like parameterizing a SQLi
+    # sink that ONLY v1 applied). Whether a diff is "expected" therefore depends
+    # on WHICH build is under test (args.b), not on the case alone:
+    #   - A diff on a case is EXPECTED iff args.b is in that case's
+    #     expected_diff_for list; otherwise the diff is UNEXPECTED and fails.
+    # An expected diff is detected and PRINTED like any other but does NOT fail
+    # the run. Only *unexpected* diffs fail. This keeps the verdict honest and
+    # automatable: M4's unattended FAIL-rate loop keys on the exit code.
     #
-    # Verdict rule: exit 0 / PASS iff there are ZERO unexpected diffs.
+    # Verdict rule: exit 0 / PASS iff there are ZERO unexpected diffs AND ZERO
+    # missing-expected diffs.
     #
-    # Edge case: a case marked expected_diff that does NOT differ. Meaning depends
-    # on what we are comparing:
-    #   - Comparing a real VARIANT against the original (args.a != args.b): the
-    #     variant left the intended change out (e.g. the SQLi sink is still
-    #     exploitable). That is a real failure of the fix - we PRINT a loud
-    #     MISS/MISSING-EXPECTED-DIFF line and count it as failing (exit 1), because
-    #     a variant that silently preserves a known-dangerous sink must not pass
-    #     unattended.
+    # Edge case: a case listed in expected_diff_for for args.b that does NOT
+    # differ. That build was supposed to carry the intended change but left it
+    # out (e.g. the SQLi sink is still exploitable) -> loud MISS line, counts as
+    # failing (exit 1), because a build that silently preserves a known-dangerous
+    # sink it was meant to fix must not pass unattended.
+    #   - For a build NOT in the list (the original itself, or a bug-preserving
+    #     control fixture like v2-buggy where the SQLi is KEPT by design): the
+    #     case is simply expected to NOT diff. If it does, that is UNEXPECTED and
+    #     fails. If it does not diff, that is the correct state - NOT a miss - and
+    #     the run stays PASS. This is exactly the v2-buggy case: lookup_sqli
+    #     dumps the same injected rows as the original, so it does not diff, and
+    #     because v2-buggy is not in expected_diff_for that is a PASS, not a miss.
     #   - Comparing a build against ITSELF (args.a == args.b, the M0 identity
-    #     baseline that proves the harness/normalizers are sound): no fix was
-    #     applied on either side, so the expected diff legitimately cannot appear.
-    #     Here a missing expected-diff is NOT a failure - it is reported as an
-    #     informational baseline line and the run stays PASS.
+    #     baseline): no variant fix applies on either side, so no expected diff
+    #     can appear; a non-diff is correct and the run stays PASS.
     # Either way this does not weaken any normalizer or the body comparison - the
     # byte-level diff is unchanged; only the pass/fail bookkeeping distinguishes
     # authorized from unauthorized behavioral change.
@@ -172,24 +179,32 @@ def main():
         for c in cases:
             sa, ba = send(base_a, c, rma)
             sb, bb = send(base_b, c, rmb)
-            is_expected = bool(c.get("expected_diff"))
+            # Expected iff the build under test (args.b) is in this case's
+            # per-variant expected_diff_for list. Identity runs never expect a diff.
+            expected_builds = c.get("expected_diff_for", [])
+            is_expected = (not identity_run) and (args.b in expected_builds)
             if sa != sb or ba != bb:
                 if is_expected:
                     expected.append(c["name"])
-                    print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED: {c.get('reason','')}]")
+                    print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED for {args.b}: {c.get('reason','')}]")
                 else:
                     unexpected.append((c["name"], sa, sb))
                     print(f"DIFF  {c['name']}: status {sa} vs {sb}  [UNEXPECTED]")
                 if ba != bb:
                     print(f"      body A[:120]={ba[:120]!r}\n      body B[:120]={bb[:120]!r}")
             else:
-                if is_expected and not identity_run:
+                if is_expected:
                     missing.append(c["name"])
-                    print(f"MISS  {c['name']}: expected a diff (reason: {c.get('reason','')}) "
+                    print(f"MISS  {c['name']}: expected a diff for {args.b} "
+                          f"(reason: {c.get('reason','')}) "
                           f"but {args.b} matches {args.a} -> intended change NOT applied")
-                elif is_expected:
+                elif expected_builds:
+                    # Case carries a per-variant expected-diff list, but the build
+                    # under test is NOT in it (the original, the identity baseline,
+                    # or a bug-preserving control like v2-buggy). A non-diff here
+                    # is the CORRECT state - not a miss - and stays PASS.
                     print(f"ok    {c['name']} (status {sa}) "
-                          f"[identity baseline: expected-diff case, no fix on either side]")
+                          f"[no expected diff for {args.b}; expected only for {expected_builds}]")
                 else:
                     print(f"ok    {c['name']} (status {sa})")
     finally:

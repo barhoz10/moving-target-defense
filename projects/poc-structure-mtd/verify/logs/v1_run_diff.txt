@@ -1,7 +1,7 @@
 ok    home (status 200)
 ok    lookup_valid (status 200)
 ok    lookup_missing (status 200)
-DIFF  lookup_sqli: status 200 vs 200  [EXPECTED: SQLi sink parameterized; original dumps injected rows, variant returns none]
+DIFF  lookup_sqli: status 200 vs 200  [EXPECTED for v1: SQLi sink parameterized; original dumps injected rows, variant returns none]
       body A[:120]='<h2>Details</h2><pre>admin admin\ngordonb abc123\nsmithy password\n</pre>'
       body B[:120]='<h2>Details</h2><pre></pre>'
 ok    not_found (status 404)
