@@ -29,7 +29,12 @@ FORBIDDEN_COLUMNS = {"username", "password"}
 def _load_broker():
     spec = importlib.util.spec_from_file_location("gn_broker_projection", BROKER_SRC)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)  # module top-level only defines functions/consts
+    # Read-only on broker/: never drop a __pycache__ into a tree we do not own.
+    prev, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(mod)  # module top-level only defines functions/consts
+    finally:
+        sys.dont_write_bytecode = prev
     return mod
 
 

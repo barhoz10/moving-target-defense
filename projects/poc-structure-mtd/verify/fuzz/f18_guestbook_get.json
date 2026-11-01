@@ -1,0 +1,7 @@
+{
+ "name": "f18_guestbook_get",
+ "path": "/index.php",
+ "params": {
+  "page": "guestbook"
+ }
+}

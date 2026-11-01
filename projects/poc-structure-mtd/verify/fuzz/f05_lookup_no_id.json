@@ -1,0 +1,7 @@
+{
+ "name": "f05_lookup_no_id",
+ "path": "/index.php",
+ "params": {
+  "page": "lookup"
+ }
+}

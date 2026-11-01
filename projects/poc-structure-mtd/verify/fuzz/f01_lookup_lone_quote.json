@@ -1,0 +1,35 @@
+{
+ "name": "f01_lookup_lone_quote",
+ "path": "/index.php",
+ "params": {
+  "page": "lookup",
+  "id": "'"
+ },
+ "baseline_assert": {
+  "status": 200,
+  "must_contain": [
+   "Uncaught PDOException",
+   "unrecognized token"
+  ]
+ },
+ "expected_diff_for": [
+  "v1"
+ ],
+ "reason": "consequence of v1's ONE authorized change (target/variants/v1/CHANGES.md: lookup SQL parameterized): an input that injects into the original's raw sink is a plain non-matching id for v1 -> zero rows, no SQL error",
+ "expected_diff_assert": {
+  "v1": {
+   "status": 200,
+   "body_equals": "<h2>Details</h2><pre></pre>",
+   "must_not_contain_ci": [
+    "admin",
+    "gordonb",
+    "smithy",
+    "abc123",
+    "password",
+    "admin admin",
+    "gordonb abc123",
+    "smithy password"
+   ]
+  }
+ }
+}

@@ -1,0 +1,48 @@
+php parity ok: host PHP 8.3.6 with -n + pinned ini (image php:8.3-cli-alpine PHP not checked)
+DIFF  f01_lookup_lone_quote: status 200 vs 200  [UNEXPECTED]
+      body A[:600]="<h2>Details</h2><pre><br />\n<b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 unrecognized token: &quot;'''&quot; in /app/public/index.php:20\nStack trace:\n#0 /app/public/index.php(20): PDO-&gt;query('SELECT first_na...')\n#1 {main}\n  thrown in <b>/app/public/index.php</b> on line <b>20</b><br />\n"
+      body B[:600]="<h2>Details</h2><pre><br />\n<b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 unrecognized token: &quot;'''&quot; in /app/public/app/handlers/record.php:17\nStack trace:\n#0 /app/public/app/handlers/record.php(17): PDO-&gt;query('SELECT first_na...')\n#1 /app/public/index.php(32): render_record(Object(PDO), ''')\n#2 {main}\n  thrown in <b>/app/public/app/handlers/record.php</b> on line <b>17</b><br />\n"
+DIFF  f02_lookup_id_array: status 200 vs 200  [UNEXPECTED]
+      body A[:600]='<br />\n<b>Warning</b>:  Array to string conversion in <b>/app/public/index.php</b> on line <b>18</b><br />\n<h2>Details</h2><pre></pre>'
+      body B[:600]='<h2>Details</h2><pre></pre>'
+DIFF  f03_page_array: status 404 vs 200  [UNEXPECTED]
+      body A[:600]='not found'
+      body B[:600]="<h1>SupportDesk (original)</h1><ul><li><a href='?page=lookup&id=1'>user lookup</a></li><li><a href='?page=guestbook'>guestbook</a></li></ul>"
+ok    f05_lookup_no_id (status 200)
+ok    f06_lookup_or_true (status 200) [no expected diff for v2-buggy; expected only for ['v1']]
+ok    f07_lookup_affinity_02 (status 200)
+ok    f08_lookup_affinity_2_0 (status 200)
+ok    f09_lookup_affinity_space (status 200)
+ok    f10_lookup_stacked_drop (status 200) [no expected diff for v2-buggy; expected only for ['v1']]
+ok    f11_lookup_long (status 200)
+DIFF  f12_lookup_nul: status 200 vs 200  [UNEXPECTED]
+      body A[:600]="<h2>Details</h2><pre><br />\n<b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 unrecognized token: &quot;'2&quot; in /app/public/index.php:20\nStack trace:\n#0 /app/public/index.php(20): PDO-&gt;query('SELECT first_na...')\n#1 {main}\n  thrown in <b>/app/public/index.php</b> on line <b>20</b><br />\n"
+      body B[:600]="<h2>Details</h2><pre><br />\n<b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 unrecognized token: &quot;'2&quot; in /app/public/app/handlers/record.php:17\nStack trace:\n#0 /app/public/app/handlers/record.php(17): PDO-&gt;query('SELECT first_na...')\n#1 /app/public/index.php(32): render_record(Object(PDO), '2\\x00x')\n#2 {main}\n  thrown in <b>/app/public/app/handlers/record.php</b> on line <b>17</b><br />\n"
+ok    f13_no_params (status 200)
+ok    f14_root_path (status 200)
+ok    f15_dup_page_last_wins (status 200)
+ok    f16_guestbook_empty_body (status 200)
+ok    f17_guestbook_unicode (status 200)
+ok    f18_guestbook_get (status 200)
+ok    f19_guestbook_put (status 200)
+DIFF  f20_direct_db_php: status 200 vs 404  [UNEXPECTED]
+      body A[:600]=''
+      body B[:600]='<!doctype html><html><head><title>404 Not Found</title><style>\nbody { background-color: #fcfcfc; color: #333333; margin: 0; padding:0; }\nh1 { font-size: 1.5em; font-weight: normal; background-color: #9999cc; min-height:2em; line-height:2em; border-bottom: 1px inset black; margin: 0; }\nh1, p { padding-left: 10px; }\ncode.url { background-color: #eeeeee; font-family:monospace; padding:0 2px;}\n</style>\n</head><body><h1>Not Found</h1><p>The requested resource <code class="url">/db.php</code> was not found on this server.</p></body></html>'
+DIFF  f21_direct_app_store_php: status 404 vs 200  [UNEXPECTED]
+      body A[:600]='<!doctype html><html><head><title>404 Not Found</title><style>\nbody { background-color: #fcfcfc; color: #333333; margin: 0; padding:0; }\nh1 { font-size: 1.5em; font-weight: normal; background-color: #9999cc; min-height:2em; line-height:2em; border-bottom: 1px inset black; margin: 0; }\nh1, p { padding-left: 10px; }\ncode.url { background-color: #eeeeee; font-family:monospace; padding:0 2px;}\n</style>\n</head><body><h1>Not Found</h1><p>The requested resource <code class="url">/app/store.php</code> was not found on this server.</p></body></html>'
+      body B[:600]=''
+DIFF  f22_direct_handler_record_php: status 404 vs 200  [UNEXPECTED]
+      body A[:600]='<!doctype html><html><head><title>404 Not Found</title><style>\nbody { background-color: #fcfcfc; color: #333333; margin: 0; padding:0; }\nh1 { font-size: 1.5em; font-weight: normal; background-color: #9999cc; min-height:2em; line-height:2em; border-bottom: 1px inset black; margin: 0; }\nh1, p { padding-left: 10px; }\ncode.url { background-color: #eeeeee; font-family:monospace; padding:0 2px;}\n</style>\n</head><body><h1>Not Found</h1><p>The requested resource <code class="url">/app/handlers/record.php</code> was not found on this server.</p></body></html>'
+      body B[:600]=''
+ok    f23_missing_static (status 404)
+ok    f24_page_case_variant (status 404)
+ok    f25_unknown_extra_param (status 200)
+ok    f26_lookup_union_names_only (status 200) [no expected diff for v2-buggy; expected only for ['v1']]
+ok    f27_lookup_union_sqlite_master (status 200) [no expected diff for v2-buggy; expected only for ['v1', 'v2-buggy-iso']]
+DIFF  f28_guestbook_body_array: status 200 vs 200  [UNEXPECTED]
+      body A[:600]="<br />\n<b>Warning</b>:  Array to string conversion in <b>/app/public/index.php</b> on line <b>31</b><br />\n<h2>Guestbook</h2><form method='post'><input name='body'><button>post</button></form><div class='msg'>Array</div><div class='msg'>שלום 😀 <script>x</script></div>"
+      body B[:600]="<h2>Guestbook</h2><form method='post'><input name='body'><button>post</button></form><div class='msg'>שלום 😀 <script>x</script></div>"
+DBDIFF messages rows differ: A=[(1, 'שלום 😀 <script>x</script>'), (2, 'Array')] B=[(1, 'שלום 😀 <script>x</script>')]  [UNEXPECTED]
+
+original vs v2-buggy [fuzz]: 27 cases, 8 unexpected diff(s), 0 expected diff(s), 0 missing-expected, 0 failed-assertion, 0 failed-baseline, 1 db-side-effect diff(s) -> FAIL
+exit=1

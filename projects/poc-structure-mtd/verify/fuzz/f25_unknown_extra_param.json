@@ -1,0 +1,9 @@
+{
+ "name": "f25_unknown_extra_param",
+ "path": "/index.php",
+ "params": {
+  "page": "lookup",
+  "id": "1",
+  "x": "y"
+ }
+}

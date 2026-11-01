@@ -1,0 +1,18 @@
+{
+ "name": "f15_dup_page_last_wins",
+ "path": "/index.php",
+ "query_pairs": [
+  [
+   "page",
+   "home"
+  ],
+  [
+   "page",
+   "lookup"
+  ],
+  [
+   "id",
+   "3"
+  ]
+ ]
+}

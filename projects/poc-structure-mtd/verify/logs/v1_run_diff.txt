@@ -1,11 +1,13 @@
+php parity ok: host PHP 8.3.6 with -n + pinned ini (image php:8.3-cli-alpine PHP 8.3.36)
 ok    home (status 200)
 ok    lookup_valid (status 200)
 ok    lookup_missing (status 200)
 DIFF  lookup_sqli: status 200 vs 200  [EXPECTED for v1: v1: SQLi sink parameterized, returns no rows. v2-buggy-iso: sink UNCHANGED but the app's data window (broker projection) has no username/password columns, so the UNION errors instead of dumping credentials; assertions ok]
-      body A[:120]='<h2>Details</h2><pre>admin admin\ngordonb abc123\nsmithy password\n</pre>'
-      body B[:120]='<h2>Details</h2><pre></pre>'
+      body A[:600]='<h2>Details</h2><pre>admin admin\ngordonb abc123\nsmithy password\n</pre>'
+      body B[:600]='<h2>Details</h2><pre></pre>'
 ok    not_found (status 404)
 ok    guestbook_post (status 200)
 ok    db side effects (messages rows; users rows)
 
-original vs v1: 6 cases, 0 unexpected diff(s), 1 expected diff(s), 0 missing-expected, 0 failed-assertion, 0 db-side-effect diff(s) -> PASS
+original vs v1 [cases]: 6 cases, 0 unexpected diff(s), 1 expected diff(s), 0 missing-expected, 0 failed-assertion, 0 failed-baseline, 0 db-side-effect diff(s) -> PASS
+exit=0

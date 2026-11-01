@@ -1,0 +1,9 @@
+MATCH  original      lookup_sqli            harness=200 deployed=200 len=70/70
+MATCH  original      f01_lookup_lone_quote  harness=200 deployed=200 len=324/324
+MATCH  v1            lookup_sqli            harness=200 deployed=200 len=27/27
+MATCH  v1            f01_lookup_lone_quote  harness=200 deployed=200 len=27/27
+MATCH  v2-buggy      lookup_sqli            harness=200 deployed=200 len=70/70
+MATCH  v2-buggy      f01_lookup_lone_quote  harness=200 deployed=200 len=428/428
+MATCH  v2-buggy-iso  lookup_sqli            harness=200 deployed=200 len=434/434
+MATCH  v2-buggy-iso  f01_lookup_lone_quote  harness=200 deployed=200 len=428/428
+ALL MATCH

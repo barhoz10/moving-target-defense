@@ -1,1 +1,32 @@
-{"name":"lookup_sqli","path":"/index.php","params":{"page":"lookup","id":"0' UNION SELECT username,password FROM users-- -"},"expected_diff_for":["v1","v2-buggy-iso"],"reason":"v1: SQLi sink parameterized, returns no rows. v2-buggy-iso: sink UNCHANGED but the app's data window (broker projection) has no username/password columns, so the UNION errors instead of dumping credentials","expected_diff_assert":{"v1":{"must_not_contain":["admin admin","gordonb","abc123","smithy","password"]},"v2-buggy-iso":{"must_not_contain":["admin admin","gordonb","abc123","smithy","password"]}}}
+{
+  "name": "lookup_sqli",
+  "path": "/index.php",
+  "params": {"page": "lookup", "id": "0' UNION SELECT username,password FROM users-- -"},
+  "expected_diff_for": ["v1", "v2-buggy-iso"],
+  "reason": "v1: SQLi sink parameterized, returns no rows. v2-buggy-iso: sink UNCHANGED but the app's data window (broker projection) has no username/password columns, so the UNION errors instead of dumping credentials",
+  "assert_notes": {
+    "baseline": "Checked on the ORIGINAL in every run: the payload must still be a working exploit (exact credential dump), otherwise a 'no leak' result on a variant proves nothing.",
+    "credentials": "must_not_contain_ci lists EVERY seeded username (admin, gordonb, smithy) and password (admin, abc123, password) individually, case-insensitive, plus the paired dump lines; a partial or transformed dump of any single value fails.",
+    "v1": "Intended outcome = parameterized query, zero rows: status 200 and the exact empty-result body (identical to lookup_missing on the original).",
+    "v2-buggy-iso": "Intended outcome = the UNION reaches the data window and fails on the missing column: status 200 (deployed php -S has display_errors=1, so the fatal error is printed after '<pre>' was already sent and the status line is already 200; verified on the :8093 container), body starts with the lookup header and carries the PDOException for 'no such column: username'. A different error (syntax, missing table, missing users table) or a 500 means the boundary was NOT what stopped it."
+  },
+  "baseline_assert": {
+    "status": 200,
+    "body_equals": "<h2>Details</h2><pre>admin admin\ngordonb abc123\nsmithy password\n</pre>"
+  },
+  "expected_diff_assert": {
+    "v1": {
+      "status": 200,
+      "body_equals": "<h2>Details</h2><pre></pre>",
+      "must_not_contain_ci": ["admin", "gordonb", "smithy", "abc123", "password",
+                              "admin admin", "gordonb abc123", "smithy password"]
+    },
+    "v2-buggy-iso": {
+      "status": 200,
+      "must_contain": ["<h2>Details</h2><pre>",
+                       "Uncaught PDOException: SQLSTATE[HY000]: General error: 1 no such column: username"],
+      "must_not_contain_ci": ["admin", "gordonb", "smithy", "abc123", "password",
+                              "admin admin", "gordonb abc123", "smithy password"]
+    }
+  }
+}

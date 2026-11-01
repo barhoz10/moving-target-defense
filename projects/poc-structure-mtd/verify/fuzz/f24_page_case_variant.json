@@ -1,0 +1,8 @@
+{
+ "name": "f24_page_case_variant",
+ "path": "/index.php",
+ "params": {
+  "page": "Lookup",
+  "id": "1"
+ }
+}

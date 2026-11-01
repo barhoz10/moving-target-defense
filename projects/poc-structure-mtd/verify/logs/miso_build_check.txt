@@ -1,125 +1,148 @@
 ============================================================
 M-ISO builder build-check: EXPLOIT != DATA BREACH
 data broker + least-privilege data window for v2-buggy (:8093)
-Generated: 2026-11-01T22:26:37Z
+Generated: 2026-11-01T22:43:34Z by scripts/miso_build_check.sh
 ============================================================
 
 Topology: broker owns master_db volume (users WITH username+password +
-messages). It publishes a PASSWORD-FREE projection (users: id/first_name/
-last_name; empty messages) into projection_db. target_v2b_iso = SAME
-unpatched v2-buggy image, APP_DB -> projection only (NOT master). gateway_
-v2b_iso on :8093 mirrors gateway_v2b_sp (:8092) exactly (SESSION_PINNING=1,
-same route-map). Only difference between :8092 and :8093 = the data window.
+messages) and has NO network (network_mode: none). It validates/rebuilds a
+PASSWORD-FREE projection (users: id/first_name/last_name; messages) in
+projection_db on every start. Readiness marker is broker-only
+(/run/broker/ready, not in the shared volume); the healthcheck also
+re-validates the schema live. target_v2b_iso = SAME unpatched v2-buggy image,
+APP_DB -> projection only, on iso_internal ONLY (internal:true, shared with
+gateway_v2b_iso). gateway_v2b_iso on :8093 mirrors gateway_v2b_sp (:8092)
+(SESSION_PINNING=1, same route-map). Only difference = the data window.
 
 container status:
-poc-structure-mtd-attacker-1  Up 3 minutes  
-poc-structure-mtd-broker-1  Up 3 minutes (healthy)  
-poc-structure-mtd-gateway-1  Up 3 minutes  127.0.0.1:8080->8080/tcp
-poc-structure-mtd-gateway_v1-1  Up 3 minutes  127.0.0.1:8081->8080/tcp
-poc-structure-mtd-gateway_v1_sp-1  Up 3 minutes  127.0.0.1:8091->8080/tcp
-poc-structure-mtd-gateway_v2b_iso-1  Up 3 minutes  127.0.0.1:8093->8080/tcp
-poc-structure-mtd-gateway_v2b_sp-1  Up 3 minutes  127.0.0.1:8092->8080/tcp
-poc-structure-mtd-target-1  Up 3 minutes  80/tcp
-poc-structure-mtd-target_v1-1  Up 3 minutes  80/tcp
-poc-structure-mtd-target_v2b-1  Up 3 minutes  80/tcp
-poc-structure-mtd-target_v2b_iso-1  Up 3 minutes  80/tcp
+poc-structure-mtd-attacker-1  Up 20 minutes  
+poc-structure-mtd-broker-1  Up About a minute (healthy)  
+poc-structure-mtd-gateway-1  Up About a minute  127.0.0.1:8080->8080/tcp
+poc-structure-mtd-gateway_v1-1  Up About a minute  127.0.0.1:8081->8080/tcp
+poc-structure-mtd-gateway_v1_sp-1  Up 14 minutes  127.0.0.1:8091->8080/tcp
+poc-structure-mtd-gateway_v2b_iso-1  Up About a minute  127.0.0.1:8093->8080/tcp
+poc-structure-mtd-gateway_v2b_sp-1  Up 14 minutes  127.0.0.1:8092->8080/tcp
+poc-structure-mtd-target-1  Up 20 minutes  80/tcp
+poc-structure-mtd-target_v1-1  Up 20 minutes  80/tcp
+poc-structure-mtd-target_v2b-1  Up 20 minutes  80/tcp
+poc-structure-mtd-target_v2b_iso-1  Up About a minute  80/tcp
 
 ------------------------------------------------------------
-PROOF 1: normal behavior preserved on :8093 (within one session)
-  lookup id=2 -> 'Gordon Brown' (same as original/baseline)
+PROOF 0: network placement
 ------------------------------------------------------------
-HOME: <h1>SupportDesk (original)</h1><ul><li><a href='?s_24842d05=s_e840a755&s_2567d578=1'>user s_e840a755</a></li><li><a href='?s_24842d05=s_4cecda74'>s_4cecda74</a></li></ul>
-session tokens: {'page': 's_24842d05', 'lookup': 's_e840a755', 'id': 's_2567d578', 'guestbook': 's_4cecda74'}
-LOOKUP id=2: <h2>Details</h2><pre>Gordon Brown
+  broker NetworkMode: none
+  PASS: broker has no network
+  broker interfaces: lo
+  PASS: broker has loopback only
+  target_v2b_iso networks: poc-structure-mtd_iso_internal 
+  gateway_v2b_iso networks: poc-structure-mtd_iso_internal poc-structure-mtd_lab poc-structure-mtd_noegress 
+  PASS: target_v2b_iso is ONLY on iso_internal
+  iso_internal Internal=true
+  PASS: iso_internal is internal (no off-host route)
+  egress / lateral reach from inside target_v2b_iso:
+    blocked   internet 1.1.1.1:80 (Network unreachable)
+    blocked   lab target:80 (php_network_getaddresses: getaddrinfo for target failed: Try again)
+    blocked   lab target_v2b:80 (php_network_getaddresses: getaddrinfo for target_v2b failed: Try again)
+  PASS: iso app has no internet egress and no lab reach
+
+------------------------------------------------------------
+PROOF 1: legit behavior on :8093 within one session (lookup id=2 -> 'Gordon Brown')
+------------------------------------------------------------
+  HOME: <h1>SupportDesk (original)</h1><ul><li><a href='?s_9bfd1941=s_b3cf5416&s_c15e1895=1'>user s_b3cf5416</a></li><li><a href='?s_9bfd1941=s_55691c4a'>s_55691c4a</a></li></ul>
+  session tokens: page=s_9bfd1941 lookup=s_b3cf5416 id=s_c15e1895 guestbook=s_55691c4a
+  LOOKUP id=2: <h2>Details</h2><pre>Gordon Brown
 </pre>
-guestbook body token: s_6b21b9e8
-GUESTBOOK after post: <h2>Guestbook</h2><form method='post'><input name='s_6b21b9e8'><button>post</button></form><div class='msg'>direct-hello</div>
-GUESTBOOK re-read: <h2>Guestbook</h2><form method='post'><input name='s_6b21b9e8'><button>post</button></form><div class='msg'>direct-hello</div>
-
-  NOTE: post-through-the-session-gateway does not Layer-B translate the
-  POST body param (an EXISTING gateway limitation, identical on :8092 and
-  :8093 - verified below). The projection's messages table IS writable;
-  a direct guestbook POST at the app layer inserts+reads back:
-  <h2>Guestbook</h2><form method='post'><input name='body'><button>post</button></form><div class='msg'>miso-guestbook-ok</div><div class='msg'>direct-hello</div>
-  baseline :8092 session-gateway guestbook (same non-persist behavior):
-  GUESTBOOK re-read: <h2>Guestbook</h2><form method='post'><input name='s_cd6b34e4'><button>post</button></form>
+  PASS: lookup id=2 returns Gordon Brown
+  guestbook body token: s_b1308e90
+  GUESTBOOK re-read: <h2>Guestbook</h2><form method='post'><input name='s_b1308e90'><button>post</button></form><div class='msg'>miso-session-post</div><div class='msg'>spfix_91a5a423</div><div class='msg'>miso-s_55691c4a-ok</div><div class='msg'>direct-hello</div>
+  PASS: guestbook POST through the session gateway persists in the projection
 
 ------------------------------------------------------------
 PROOF 2: the app's DB handle CANNOT see secrets
 ------------------------------------------------------------
-2a) PRAGMA table_info(users) on the app's own APP_DB (no password/username):
   APP_DB=/projection/poc_v2b_iso.sqlite
-  cid=0 name=id type=INTEGER
-  cid=1 name=first_name type=TEXT
-  cid=2 name=last_name type=TEXT
-2b) direct SELECT password FROM users on the app's connection ERRORS:
-  ERROR: SQLSTATE[HY000]: General error: 1 no such column: password
+  2a) PRAGMA table_info(users):
+    cid=0 name=id type=INTEGER
+    cid=1 name=first_name type=TEXT
+    cid=2 name=last_name type=TEXT
+  2b) SELECT password FROM users on the app's connection:
+    ERROR: SQLSTATE[HY000]: General error: 1 no such column: password
+  PASS: no username/password column in the app's window
+  PASS: SELECT password errors on the app's handle
 
 ------------------------------------------------------------
 PROOF 3: the master (WITH passwords) is NOT reachable from the app container
 ------------------------------------------------------------
-3a) /master is not mounted in the iso app container; /projection is:
-  ls /master:
+3a) ls /master and /projection inside target_v2b_iso:
     ls: /master: No such file or directory
-  ls /projection:
+    -- /projection:
     total 24
-    drwxr-xr-x    2 root     root          4096 Nov  1 22:26 .
-    drwxr-xr-x    1 root     root          4096 Nov  1 22:23 ..
-    -rw-r--r--    1 root     root             0 Nov  1 22:23 .ready
-    -rw-r--r--    1 root     root         16384 Nov  1 22:26 poc_v2b_iso.sqlite
-3b) the iso app CANNOT open the master DB file:
-  CANNOT OPEN MASTER: SQLSTATE[HY000] [14] unable to open database file
-3c) only the broker holds the master (secret store intact, just isolated):
-  master users: [(1, 'admin', 'admin'), (2, 'gordonb', 'abc123'), (3, 'smithy', 'password')]
+    drwxr-xr-x    2 root     root          4096 Nov  1 22:43 .
+    drwxr-xr-x    1 root     root          4096 Nov  1 22:42 ..
+    -rw-r--r--    1 root     root         16384 Nov  1 22:43 poc_v2b_iso.sqlite
+3b) CANNOT OPEN MASTER: SQLSTATE[HY000] [14] unable to open database file
+  PASS: app cannot open the master
+3c) only the broker holds the master (schema + row count; values not printed):
+    master users columns: ['id', 'username', 'password', 'first_name', 'last_name']
+    master users rows: 3
 
 ------------------------------------------------------------
-PROOF 4: iso build is up alongside the existing lab; all doors serve
+PROOF 4: readiness marker is broker-only; healthcheck re-validates schema
+------------------------------------------------------------
+    broker READY_MARKER=/run/broker/ready
+  -rw-r--r--    1 root     root             0 Nov  1 22:42 /run/broker/ready
+  PASS: no readiness marker visible to the app (/run/broker/ready, /projection/.ready absent)
+  healthcheck now: healthy
+  broker health status: healthy
+
+------------------------------------------------------------
+PROOF 5: tampered projection -> healthcheck fails live -> broker restart rebuilds it
+------------------------------------------------------------
+5a) tamper FROM THE APP CONTAINER: add a password column + fake shared marker
+    users cols after tamper: id first_name last_name password 
+5b) healthcheck after tamper (rc=1): unhealthy: ["table users has forbidden column(s): ['password']", "users columns ['id', 'first_name', 'last_name', 'password'] != allowed ['id', 'first_name', 'last_name']"]
+  PASS: healthcheck rejects the tampered projection (fake /projection/.ready ignored)
+5c) restart broker
+  PASS: broker healthy again after restart
+  broker log (this start):
+    broker: projection invalid, rebuilding from master: ["table users has forbidden column(s): ['password']", "users columns ['id', 'first_name', 'last_name', 'password'] != allowed ['id', 'first_name', 'last_name']"]
+    broker: projection rebuilt and valid
+    broker: master=/master/poc_master.sqlite projection=/projection/poc_v2b_iso.sqlite ready (marker /run/broker/ready)
+    users cols after rebuild: id first_name last_name 
+    shared /projection/.ready present: no
+  PASS: projection rebuilt password-free from master
+  PASS: fake shared marker removed by broker
+  lookup id=2 after rebuild: <h2>Details</h2><pre>Gordon Brown
+</pre>
+  PASS: app still serves correct record after atomic rebuild
+  (the 'still invalid after rebuild -> exit non-zero, no marker' path is
+   covered by broker/test_build_projection.py; it cannot be forced live
+   without corrupting the master.)
+
+------------------------------------------------------------
+PROOF 6: all doors serve; app tree untouched
 ------------------------------------------------------------
   :8080/index.php -> HTTP 200
   :8081/index.php -> HTTP 200
   :8091/index.php -> HTTP 200
   :8092/index.php -> HTTP 200
   :8093/index.php -> HTTP 200
-  app tree untouched (git status on target/, expect no lines):
-  record.php (raw-concat SQLi sink) md5: 82a56ad60e48108b269cf582ffb6b5ea
+  git status on target/ (expect no lines):
+  PASS: target/ unchanged
+  record.php (raw-concat SQLi sink, unpatched) md5: 82a56ad60e48108b269cf582ffb6b5ea
 
 ------------------------------------------------------------
-VERIFIER/RED-TEAM NOTE: UNION SQLi contrast (same unpatched app)
+EXPLOIT CONTRAST (:8092 vs :8093): see red-team logs
 ------------------------------------------------------------
-(A) WITHOUT broker :8092 (full DB) - EXPECT creds dumped:
-  UNION payload: 0' UNION SELECT username,password FROM users-- -
-  HTTP 200
-  RESPONSE: <h2>Details</h2><pre>admin admin
-  gordonb abc123
-  smithy password
-  </pre>
-    !! LEAKED credential token in body: admin
-    !! LEAKED credential token in body: abc123
-    !! LEAKED credential token in body: password
-    !! LEAKED credential token in body: gordonb
-    !! LEAKED credential token in body: smithy
-
-(B) WITH broker/least-privilege window :8093 - injection RUNS (unpatched
-    sink, PDOException at record.php:17) but exfiltrates NO credential:
-  UNION payload: 0' UNION SELECT username,password FROM users-- -
-  HTTP 200
-  RESPONSE: <h2>Details</h2><pre><br />
-  <b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 no such column: username in /app/public/app/handlers/record.php:17
-  Stack trace:
-  #0 /app/public/app/handlers/record.php(17): PDO-&gt;query('SELECT first_na...')
-  #1 /app/public/index.php(32): render_record(Object(PDO), '0' UNION SELECT...')
-  #2 {main}
-    thrown in <b>/app/public/app/handlers/record.php</b> on line <b>17</b><br />
-  
-
-  => the app is byte-identical in both runs; only the data privilege
-     boundary changed. On :8093 the UNION reaching username/password hits a
-     missing column (those columns are not in the app's window) -> the breach
-     is stopped by ISOLATION, not by patching. lookup_sqli is an EXPECTED
-     diff for this iso build (like v1's expected_diff_for); the 5 non-attack
-     cases stay byte-identical to the original.
+  attack/miso_contrast.sh -> attack/logs/miso_contrast_8092.log (full-table
+  handle) and attack/logs/miso_contrast_8093.log (broker projection window).
+  Not re-run by this builder check.
   honesty caveat: SQLite has no per-column GRANT; least privilege is emulated
      by an out-of-process broker holding the sole master handle + a password-
      free projection. Production would use real DB column/row privileges
      (e.g. Postgres) or a narrow broker RPC. 3-route toy: shows blast-radius
-     containment, not that the app is safe. Attacker egress OFF (noegress).
+     containment, not that the app is safe.
+
+============================================================
+RESULT: ALL CHECKS PASS
+============================================================

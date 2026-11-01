@@ -1,0 +1,11 @@
+{
+ "name": "f17_guestbook_unicode",
+ "path": "/index.php",
+ "method": "POST",
+ "params": {
+  "page": "guestbook"
+ },
+ "body": {
+  "body": "שלום 😀 <script>x</script>"
+ }
+}

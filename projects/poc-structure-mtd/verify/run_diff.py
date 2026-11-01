@@ -16,6 +16,12 @@ Usage:
   python run_diff.py --a original --b original
   python run_diff.py --a original --b v1
   python run_diff.py --a original --b v2-buggy-iso   # M-ISO data-window build
+  python run_diff.py --a original --b v1 --cases-dir verify/fuzz   # fuzz suite
+  python run_diff.py --a original --b v1 --check-image  # also re-verify ini baseline
+
+Apps run under host `php -n` + the image's extension set + pinned ini so they
+behave like the deployed php:8.3-cli-alpine containers (see PHP runtime parity
+block below; the run fails closed if parity drifts).
 
 M-ISO: "v2-buggy-iso" is NOT a separate code tree. It is the SAME
 target/variants/v2-buggy app (same public/, same route-map.json), started with
@@ -33,6 +39,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 import urllib.error
@@ -86,10 +93,195 @@ def free_port() -> int:
     return p
 
 
+# --- PHP runtime parity with the DEPLOYED containers (reviewer note 1) -------
+# Every target image is `FROM php:8.3-cli-alpine` and ships NO php.ini
+# ("Loaded Configuration File: (none)"), so the deployed apps run on PHP's
+# COMPILED DEFAULTS (+ the image's conf.d: opcache, sodium). The host `php -S`
+# used to load the host's Debian php.ini, which differs in ways that change
+# what a client receives:
+#   display_errors      host Off   vs container 1 (STDOUT): uncaught errors /
+#                       warnings are PRINTED INTO THE HTTP BODY in deployment;
+#                       with Off the harness saw a truncated body and could not
+#                       compare error pages at all.
+#   log_errors          host On    vs container 0
+#   short_open_tag      host Off   vs container 1 (`<?` parses as PHP in prod)
+#   zend.assertions     host -1    vs container 1 (assert() executes in prod)
+#   zend.exception_ignore_args host 1 vs container 0 (stack trace shows args)
+#   variables_order     host GPCS  vs container EGPCS ($_ENV populated)
+#   request_order       host GP    vs container "" (follows variables_order)
+#   error_reporting     host 22527 vs container default E_ALL (32767)
+#   memory_limit        host -1    vs container 128M
+#   session.save_path   host /var/lib/php/sessions (Debian compile-time
+#                       default, survives -n) vs container "" (= sys temp dir)
+# html_errors is NOT a host-ini difference but a SAPI one: the cli-server SAPI
+# defaults it to 1 (errors are HTML: "<br />\n<b>Fatal error</b>: ..."),
+# while `php -r` (CLI SAPI) reports 0. Verified against the deployed
+# poc-structure-mtd-target_v2b_iso-1 container. Any parity check MUST therefore
+# probe through `php -S`, never through `php -r`.
+# Fix: `-n` (ignore the host php.ini and conf.d entirely, i.e. compiled
+# defaults exactly like the image), then load the image's extension set
+# explicitly, then pin the behavior-relevant settings with -d so the intent is
+# visible and survives a future default change. check_php_parity() starts a
+# throwaway `php -S` with the SAME flags on a scratch docroot (nothing under
+# target/ is touched), reads the effective values over HTTP and refuses to run
+# if they drift from CONTAINER_INI. CONTAINER_INI was read the same way
+# (php -S inside php:8.3-cli-alpine); --check-image re-reads it from the local
+# image and fails if the baseline is stale.
+# Known residual gap (not fixable via ini): host PHP patch version (8.3.6) is
+# older than the image's (8.3.36); printed in the run header.
+PHP_EXTENSIONS = [  # load order matters (pdo before pdo_sqlite, xml before dom...)
+    "mysqlnd", "pdo", "xml", "ctype", "curl", "dom", "fileinfo", "iconv",
+    "mbstring", "pdo_sqlite", "phar", "posix", "readline", "simplexml",
+    "sqlite3", "tokenizer", "xmlreader", "xmlwriter",
+]
+PINNED_INI = {
+    "display_errors": "1",
+    "display_startup_errors": "1",
+    "html_errors": "1",          # cli-server SAPI default in the image
+    "log_errors": "0",
+    "short_open_tag": "1",
+    "variables_order": "EGPCS",
+    "zend.assertions": "1",
+    "zend.exception_ignore_args": "0",
+    "memory_limit": "128M",
+    "date.timezone": "UTC",
+    "session.save_path": "",
+}
+# Effective values inside the image's cli-server SAPI (ini_get strings;
+# error_reporting and request_order are "no value" there, so they are left at
+# the compiled default; error_reporting is also checked via its runtime value).
+CONTAINER_INI = {
+    **PINNED_INI,
+    "error_reporting": "", "request_order": "",
+    "zend.exception_string_param_max_len": "15", "output_buffering": "0",
+    "default_charset": "UTF-8", "precision": "14", "serialize_precision": "-1",
+    "max_input_vars": "1000", "max_input_time": "-1", "max_execution_time": "30",
+    "post_max_size": "8M", "upload_max_filesize": "2M",
+    "implicit_flush": "0", "expose_php": "1", "opcache.enable": "1",
+    "opcache.enable_cli": "0", "sqlite3.defensive": "1",
+    "register_argc_argv": "1", "error_log": "", "docref_root": "",
+    "docref_ext": "", "arg_separator.output": "&", "session.use_cookies": "1",
+}
+CONTAINER_ERROR_REPORTING = 32767  # E_ALL
+CONTAINER_EXTENSIONS = sorted([
+    "Core", "PDO", "Phar", "Reflection", "SPL", "SimpleXML", "Zend OPcache",
+    "cli_server",
+    "ctype", "curl", "date", "dom", "fileinfo", "filter", "hash", "iconv", "json",
+    "libxml", "mbstring", "mysqlnd", "openssl", "pcre", "pdo_sqlite", "posix",
+    "random", "readline", "session", "sodium", "sqlite3", "standard",
+    "tokenizer", "xml", "xmlreader", "xmlwriter", "zlib"])
+# Extensions compiled statically into the host binary that the image lacks.
+# They cannot be unloaded with -n; pcntl is CLI-only process control and is
+# unused by every build under test (grep target/ for pcntl_ before changing).
+HOST_ONLY_STATIC_EXTENSIONS = {"pcntl"}
+CONTAINER_IMAGE = "php:8.3-cli-alpine"
+
+
+def php_flags() -> list:
+    flags = ["-n", "-d", "zend_extension=opcache"]
+    for ext in PHP_EXTENSIONS:
+        flags += ["-d", f"extension={ext}"]
+    for k, v in PINNED_INI.items():
+        flags += ["-d", f"{k}={v}"]
+    return flags
+
+
+def _probe_script() -> str:
+    keys = json.dumps(sorted(CONTAINER_INI))
+    return ("<?php $o=[];foreach(json_decode('" + keys + "') as $k){$o[$k]=ini_get($k);}"
+            "$e=get_loaded_extensions();sort($e);"
+            "echo json_encode(['ini'=>$o,'ext'=>$e,'err'=>error_reporting(),"
+            "'ver'=>PHP_VERSION,'sapi'=>PHP_SAPI]);")
+
+
+def _http_get_retry(fetch, tries=50):
+    for _ in range(tries):
+        try:
+            return fetch()
+        except Exception:
+            time.sleep(0.1)
+    return fetch()
+
+
+def _probe_host() -> dict:
+    """Effective config of `php <php_flags()> -S` (cli-server SAPI, same flags
+    as start_app) on a scratch docroot."""
+    with tempfile.TemporaryDirectory(prefix="gn_php_probe_") as d:
+        Path(d, "p.php").write_text(_probe_script())
+        port = free_port()
+        proc = subprocess.Popen(["php"] + php_flags() + ["-S", f"127.0.0.1:{port}", "-t", d],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            body = _http_get_retry(lambda: urllib.request.urlopen(
+                f"http://127.0.0.1:{port}/p.php", timeout=1).read())
+        finally:
+            proc.terminate()
+            proc.wait()
+    return json.loads(body)
+
+
+def _probe_image() -> dict:
+    """Effective config of `php -S` inside the deployed base image (exactly the
+    Dockerfiles' CMD shape, no extra flags)."""
+    with tempfile.TemporaryDirectory(prefix="gn_php_probe_img_") as d:
+        Path(d, "p.php").write_text(_probe_script())
+        os.chmod(d, 0o755)
+        name = f"gn_php_probe_{os.getpid()}"
+        subprocess.run(["docker", "run", "-d", "--rm", "--name", name, "-v", f"{d}:/p:ro",
+                        CONTAINER_IMAGE, "php", "-S", "127.0.0.1:9999", "-t", "/p"],
+                       check=True, capture_output=True)
+        try:
+            fetch = ["docker", "exec", name, "php", "-r",
+                     "echo file_get_contents('http://127.0.0.1:9999/p.php');"]
+
+            def once():
+                out = subprocess.run(fetch, check=True, capture_output=True, text=True).stdout
+                if not out:
+                    raise RuntimeError("image probe not ready")
+                return out
+            out = _http_get_retry(once)
+        finally:
+            subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+    return json.loads(out)
+
+
+def check_php_parity(check_image: bool) -> str:
+    """Fail closed if the host PHP the harness launches does not match the
+    deployed container's effective config. Returns a header line."""
+    host = _probe_host()
+    problems = []
+    if host["sapi"] != "cli-server":
+        problems.append(f"probe SAPI is {host['sapi']!r}, expected 'cli-server'")
+    for k, want in CONTAINER_INI.items():
+        got = host["ini"].get(k)
+        if got != want:
+            problems.append(f"ini {k}: harness={got!r} container={want!r}")
+    if host["err"] != CONTAINER_ERROR_REPORTING:
+        problems.append(f"error_reporting(): harness={host['err']} "
+                        f"container={CONTAINER_ERROR_REPORTING}")
+    ext = sorted(set(host["ext"]) - HOST_ONLY_STATIC_EXTENSIONS)
+    if ext != CONTAINER_EXTENSIONS:
+        problems.append(f"extensions: missing={sorted(set(CONTAINER_EXTENSIONS)-set(ext))} "
+                        f"extra={sorted(set(ext)-set(CONTAINER_EXTENSIONS))}")
+    img_ver = "not checked"
+    if check_image:
+        img = _probe_image()
+        img_ver = img["ver"]
+        if img["ini"] != CONTAINER_INI or img["err"] != CONTAINER_ERROR_REPORTING \
+                or sorted(img["ext"]) != CONTAINER_EXTENSIONS:
+            problems.append(f"CONTAINER_INI baseline is stale vs {CONTAINER_IMAGE}: "
+                            f"ini={img['ini']} err={img['err']} ext={img['ext']}")
+    if problems:
+        sys.exit("PHP runtime parity check FAILED (harness would not match the "
+                 "deployed containers):\n  " + "\n  ".join(problems))
+    return (f"php parity ok: host PHP {host['ver']} with -n + pinned ini "
+            f"(image {CONTAINER_IMAGE} PHP {img_ver})")
+
+
 def start_app(build: Path, port: int, db: str) -> subprocess.Popen:
     env = {**os.environ, "APP_DB": db}
     proc = subprocess.Popen(
-        ["php", "-S", f"127.0.0.1:{port}", "-t", str(build / "public")],
+        ["php"] + php_flags() + ["-S", f"127.0.0.1:{port}", "-t", str(build / "public")],
         env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     for _ in range(50):
         try:
@@ -118,8 +310,22 @@ NORMALIZERS = [
 ]
 
 
-def normalize(body: bytes) -> str:
+# Docroot of the deployed images (Dockerfiles: WORKDIR /app, `-t public`).
+CONTAINER_DOCROOT = "/app/public"
+
+
+def normalize(body: bytes, docroot: str = "") -> str:
     text = body.decode("utf-8", "replace")
+    # NORMALIZATION (explicit): with display_errors matching the containers,
+    # PHP error pages contain absolute script paths. The harness serves each
+    # build from its own host checkout path (.../target/original/public vs
+    # .../target/variants/v1/public), whereas EVERY deployed image serves from
+    # /app/public. That prefix difference is a harness artifact, not behavior,
+    # so ONLY the exact docroot prefix of the build is rewritten to the
+    # container's. Everything below the docroot (file names, line numbers,
+    # function names in stack traces) is left untouched and still diffed.
+    if docroot:
+        text = text.replace(docroot, CONTAINER_DOCROOT)
     for pat, repl in NORMALIZERS:
         text = pat.sub(repl, text)
     return text
@@ -178,28 +384,76 @@ def diff_db_side_effects(dba: str, dbb: str, b_name: str) -> list:
     return diffs
 
 
-def send(base: str, case: dict, rmap: dict):
-    params = translate(case.get("params", {}), rmap)
+def translate_pairs(pairs: list, rmap: dict) -> list:
+    """Pairwise translation, byte-for-byte the rule of gateway/proxy.py
+    translate_query(): a key/value not in the route-map passes through
+    UNCHANGED (so `id[]` reaches a variant as `id[]`, exactly as the deployed
+    gateway forwards it). Allows duplicate keys and PHP array syntax."""
+    pmap, vmap = rmap.get("params", {}), rmap.get("values", {})
+    return [(pmap.get(k, k), vmap.get(k, {}).get(str(v), v)) for k, v in pairs]
+
+
+def send(base: str, case: dict, rmap: dict, docroot: str = ""):
+    # Query string: "params" (dict) or "query_pairs" (list of [k, v]).
+    # BUGFIX: the query string used to be sent ONLY for GET, so a POST case
+    # like 06_guestbook_post hit /index.php with no page=guestbook, fell
+    # through to the default home route and never exercised the guestbook
+    # insert at all (both sides rendered home; the messages-table side-effect
+    # check compared two empty tables). It is now sent for every method, like
+    # a browser form POST to ?page=guestbook.
+    if "query_pairs" in case:
+        qpairs = translate_pairs(case["query_pairs"], rmap)
+    else:
+        qpairs = list(translate(case.get("params", {}), rmap).items())
     path = case["path"]
     method = case.get("method", "GET")
-    if method == "GET":
-        url = f"{base}{path}?{urlencode(params)}" if params else f"{base}{path}"
-        data = None
-    else:
-        url = f"{base}{path}"
-        data = urlencode(translate(case.get("body", {}), rmap)).encode()
+    url = f"{base}{path}?{urlencode(qpairs)}" if qpairs else f"{base}{path}"
+    data = None
+    if method != "GET" and method != "HEAD":
+        if "body_pairs" in case:
+            data = urlencode(translate_pairs(case["body_pairs"], rmap)).encode()
+        else:
+            data = urlencode(translate(case.get("body", {}), rmap)).encode()
     req = urllib.request.Request(url, data=data, method=method)
     try:
         with urllib.request.urlopen(req, timeout=10) as r:
-            return r.status, normalize(r.read())
+            return r.status, normalize(r.read(), docroot)
     except urllib.error.HTTPError as e:
-        return e.code, normalize(e.read())
+        return e.code, normalize(e.read(), docroot)
+
+
+def check_assert(rule: dict, status: int, body: str) -> list:
+    """Evaluate an assertion rule on one side's (status, normalized body).
+    Returns a list of violations (empty = ok). Keys:
+      status            exact HTTP status pin
+      body_equals       exact normalized body
+      must_contain      each string must appear (case-sensitive)
+      must_not_contain  no string may appear (case-sensitive)
+      must_not_contain_ci  no string may appear, case-INSENSITIVE (used for
+                        seeded credentials, so e.g. an UPPER()-ed dump or a
+                        partial dump of a single username/password is caught)
+    """
+    bad = []
+    if "status" in rule and status != rule["status"]:
+        bad.append(f"<status {status} != {rule['status']}>")
+    if "body_equals" in rule and body != rule["body_equals"]:
+        bad.append(f"<body != {rule['body_equals']!r}>")
+    bad += [f"<missing {t!r}>" for t in rule.get("must_contain", []) if t not in body]
+    bad += [f"<contains {t!r}>" for t in rule.get("must_not_contain", []) if t in body]
+    low = body.lower()
+    bad += [f"<contains(ci) {t!r}>" for t in rule.get("must_not_contain_ci", [])
+            if t.lower() in low]
+    return bad
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--a", default="original")
     ap.add_argument("--b", default="original")
+    ap.add_argument("--cases-dir", default=str(CASES_DIR),
+                    help="case directory (default verify/cases; fuzz suite: verify/fuzz)")
+    ap.add_argument("--check-image", action="store_true",
+                    help=f"also re-read the ini baseline from the local {CONTAINER_IMAGE} image")
     args = ap.parse_args()
 
     a_build, b_build = build_dir(args.a), build_dir(args.b)
@@ -207,9 +461,11 @@ def main():
         if not (b / "public").exists():
             sys.exit(f"build not found: {b}")
 
-    cases = [json.loads(p.read_text()) for p in sorted(CASES_DIR.glob("*.json"))]
+    print(check_php_parity(args.check_image))
+    cases_dir = Path(args.cases_dir)
+    cases = [json.loads(p.read_text()) for p in sorted(cases_dir.glob("*.json"))]
     if not cases:
-        sys.exit("no cases in verify/cases/")
+        sys.exit(f"no cases in {cases_dir}")
 
     pa, pb = free_port(), free_port()
     dba = f"/tmp/verify_{args.a}_a.sqlite"
@@ -221,6 +477,7 @@ def main():
     proc_b = start_app(b_build, pb, dbb)
     rma, rmb = load_route_map(a_build), load_route_map(b_build)
     base_a, base_b = f"http://127.0.0.1:{pa}", f"http://127.0.0.1:{pb}"
+    root_a, root_b = str(a_build / "public"), str(b_build / "public")
 
     # Diff classification (FINDING 3; PER-VARIANT refinement):
     # A case may carry "expected_diff_for": [<variant names>] - the list of
@@ -265,10 +522,24 @@ def main():
     # carry "expected_diff_assert": {<build>: {"must_not_contain": [...],
     # "must_contain": [...]}} - checked on B's normalized body whenever the diff
     # is expected for that build. A violated assertion fails the run.
+    # Full key set (status / body_equals / must_contain / must_not_contain /
+    # must_not_contain_ci): see check_assert().
+    #
+    # "baseline_assert" (same keys) is checked on A (the original) in EVERY run.
+    # It proves the case still exercises what it claims to (e.g. the SQLi
+    # payload really dumps credentials on the original); without it, an
+    # expected "no leak" diff on B could be satisfied by a payload that is no
+    # longer an exploit at all. A violation fails the run.
+    baseline_bad = []
     try:
         for c in cases:
-            sa, ba = send(base_a, c, rma)
-            sb, bb = send(base_b, c, rmb)
+            sa, ba = send(base_a, c, rma, root_a)
+            sb, bb = send(base_b, c, rmb, root_b)
+            if "baseline_assert" in c:
+                bbad = check_assert(c["baseline_assert"], sa, ba)
+                if bbad:
+                    baseline_bad.append((c["name"], bbad))
+                    print(f"BASE  {c['name']}: baseline assertion on {args.a} FAILED: {bbad}")
             # Expected iff the build under test (args.b) is in this case's
             # per-variant expected_diff_for list. Identity runs never expect a diff.
             expected_builds = c.get("expected_diff_for", [])
@@ -276,8 +547,7 @@ def main():
             if sa != sb or ba != bb:
                 if is_expected:
                     rule = c.get("expected_diff_assert", {}).get(args.b, {})
-                    bad = [t for t in rule.get("must_not_contain", []) if t in bb]
-                    bad += [f"<missing {t!r}>" for t in rule.get("must_contain", []) if t not in bb]
+                    bad = check_assert(rule, sb, bb)
                     if bad:
                         wrong.append((c["name"], bad))
                         print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED for {args.b} "
@@ -290,7 +560,7 @@ def main():
                     unexpected.append((c["name"], sa, sb))
                     print(f"DIFF  {c['name']}: status {sa} vs {sb}  [UNEXPECTED]")
                 if ba != bb:
-                    print(f"      body A[:120]={ba[:120]!r}\n      body B[:120]={bb[:120]!r}")
+                    print(f"      body A[:600]={ba[:600]!r}\n      body B[:600]={bb[:600]!r}")
             else:
                 if is_expected:
                     missing.append(c["name"])
@@ -318,11 +588,13 @@ def main():
               f"{' on projected columns' if args.b in DATA_WINDOW_BUILDS else ''})")
 
     # Missing expected diffs fail only on a variant comparison (see note above).
-    failing = len(unexpected) + len(missing) + len(wrong) + len(db_diffs)
+    failing = (len(unexpected) + len(missing) + len(wrong) + len(db_diffs)
+               + len(baseline_bad))
     verdict = "PASS" if failing == 0 else "FAIL"
-    print(f"\n{args.a} vs {args.b}: {len(cases)} cases, "
+    print(f"\n{args.a} vs {args.b} [{cases_dir.name}]: {len(cases)} cases, "
           f"{len(unexpected)} unexpected diff(s), {len(expected)} expected diff(s), "
           f"{len(missing)} missing-expected, {len(wrong)} failed-assertion, "
+          f"{len(baseline_bad)} failed-baseline, "
           f"{len(db_diffs)} db-side-effect diff(s) -> {verdict}")
     sys.exit(0 if verdict == "PASS" else 1)
 
