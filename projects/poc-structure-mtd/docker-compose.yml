@@ -77,6 +77,60 @@ services:
     networks: [lab, noegress]
     depends_on: [target_v2b]
 
+  # M-ISO: data broker + least-privilege data window (proves EXPLOIT != DATA
+  # BREACH). The broker is the SOLE holder of the master DB (users WITH
+  # username+password + messages, seeded exactly like target/original's
+  # store.php) in a volume the app container CANNOT mount. It publishes a
+  # PASSWORD-FREE PROJECTION (users: id/first_name/last_name only; empty
+  # messages) into a separate volume for the app. See broker/build_projection.py.
+  broker:
+    build: ./broker
+    volumes:
+      - master_db:/master           # secret-bearing master, broker-only
+      - projection_db:/projection   # password-free window, shared with the iso app
+    networks: [lab]
+    # Gate the app on the projection being pre-seeded: v2-buggy/store.php only
+    # seeds when the DB file is ABSENT, so the broker MUST create+seed it first,
+    # otherwise the app would recreate the password column and defeat the test.
+    healthcheck:
+      test: ["CMD", "test", "-f", "/projection/.ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  # M-ISO: the SAME unpatched v2-buggy image (raw-concat SQLi sink byte-identical
+  # to :8092), but its APP_DB points at the broker's password-free projection.
+  # Its DB handle has NO path to username/password -> the kept injection still
+  # runs but exfiltrates no secret. NOTE: projection_db only (NOT master_db).
+  target_v2b_iso:
+    build: ./target/variants/v2-buggy
+    environment:
+      APP_DB: /projection/poc_v2b_iso.sqlite
+    volumes:
+      - projection_db:/projection
+    networks: [lab]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  # M-ISO: gateway for the iso app on :8093. Mirrors gateway_v2b_sp (:8092)
+  # EXACTLY (same SESSION_PINNING, same route-map); the ONLY difference between
+  # :8092 and :8093 is the data window behind the app.
+  gateway_v2b_iso:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v2b_iso:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+    volumes:
+      - ./target/variants/v2-buggy/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8093:8080"   # session-pinned door to broker-backed v2-buggy
+    networks: [lab, noegress]
+    depends_on: [target_v2b_iso]
+
   attacker:
     build: ./attacker
     # M2 egress deferral: the attacker sits ONLY on `noegress` (internal:true),
@@ -107,3 +161,9 @@ networks:
     # default build network), so `docker compose build attacker` still reaches
     # PyPI to install sqlmap. Verified in this sandbox (M3).
     internal: true
+
+volumes:
+  # M-ISO: master_db is mounted ONLY by the broker (secret boundary). The iso
+  # app mounts projection_db only, so it has no filesystem path to the master.
+  master_db:
+  projection_db:
