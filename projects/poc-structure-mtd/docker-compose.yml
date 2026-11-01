@@ -141,6 +141,27 @@ services:
     networks: [lab, noegress, iso_internal]
     depends_on: [target_v2b_iso]
 
+  # M5a: the DECEPTIVE door. SAME ORIGINAL app as :8080 (UPSTREAM target), but
+  # the gateway runs with SESSION_PINNING + DECEPTION + ENFORCE on: it serves a
+  # fixed decoy/honeytoken surface no legit client ever sees and, on any decoy /
+  # honeytoken / stale-token signal, quarantines THAT session and force-rotates
+  # ONLY its map. All existing doors (:8080-:8093) are untouched (flags off).
+  gateway_decoy:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+      DECEPTION: "1"
+      ENFORCE: "1"
+    volumes:
+      - ./gateway/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8094:8080"   # deceptive + enforcing door to the ORIGINAL app
+    networks: [lab, noegress]
+    depends_on: [target]
+
   attacker:
     build: ./attacker
     # M2 egress deferral: the attacker sits ONLY on `noegress` (internal:true),
@@ -149,7 +170,7 @@ services:
     # `noegress` too. See the networks block for why `lab` itself stays non-
     # internal (host port publishing needs it).
     networks: [noegress]
-    depends_on: [gateway, gateway_v1_sp, gateway_v2b_sp, gateway_v2b_iso]
+    depends_on: [gateway, gateway_v1_sp, gateway_v2b_sp, gateway_v2b_iso, gateway_decoy]
 
 networks:
   lab:
