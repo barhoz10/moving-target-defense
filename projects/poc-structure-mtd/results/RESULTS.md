@@ -107,3 +107,40 @@ the run; gateways were reached only by service name.
   node after rotation, and attempting to reuse it is self-announcing. That is a detection
   and map-sharing-denial win, not an exploit-prevention win (v2-buggy proves the exploit
   still lands once each attacker independently re-maps).
+
+## Isolation: exploit vs data breach (M-ISO, 2026-11-01)
+
+Controlled contrast of the SAME unpatched app behind two different data windows. The app
+image is **byte-identical** on both rows (`target/variants/v2-buggy`, raw-concat
+`WHERE id='$uid'` sink, NOT patched); only the DB handle behind it changes. The exact
+Phase D UNION payload from `attack/m3_experiment.sh` was reused verbatim through a
+freshly-mapped session on each gateway - no new payload invented. Attacker ran from the
+`attacker` container on the `noegress` internal network (egress OFF: no route off-host,
+no exfiltration/phone-home during the run), reaching gateways by service name only.
+
+Payload (both rows): `id=1' UNION ALL SELECT username,password FROM users-- -`
+
+| Port | Data window behind the app | App patched? | Injection executed at app layer? | Credential tokens in response | Credentials exfiltrated? | Legit lookup OK? | So-what |
+|---|---|---|---|---|---|---|---|
+| :8092 (gateway_v2b_sp) | FULL master table (id/first_name/last_name **+ username+password**) | NO | YES (UNION dumped rows) | **6** (`admin admin`, `gordonb abc123`, `smithy password`) | **YES** | YES (id=2 -> Gordon Brown) | Classic breach: the unpatched sink dumps every credential pair. |
+| :8093 (gateway_v2b_iso) | BROKER projection (id/first_name/last_name only; **no username/password column**) | NO | YES (UNION reached the DB engine -> `PDOException ... no such column: username`) | **0** | **NONE** | YES (id=2 -> Gordon Brown) | Same exploit still runs, but the app's handle has no path to the secret columns, so zero credential bytes leave. Breach stopped by the **data boundary, not a patch**. |
+
+**The app is identical in both rows; only the data privilege boundary changed, so the
+breach was stopped by isolation, not by patching.** The :8093 PDOException stack trace
+confirms the sink is unchanged: it shows `render_record()` at `record.php:17` passing the
+injected `'1' UNION ALL SE...'` string straight into `PDO->query('SELECT first_na...')` -
+the raw-concat injection point is live and the attacker SQL executed; it simply cannot
+name a column that isn't in the app's window.
+
+Key counts: credential tokens = **6 on :8092, 0 on :8093**. Legit lookup correct on both.
+Logs: `attack/logs/miso_contrast_8092.log`, `attack/logs/miso_contrast_8093.log`;
+driver `attack/miso_contrast.sh`.
+
+**Caveats:** (1) SQLite has no per-column/per-role GRANT, so the password-free projection
+built by the broker stands in for a least-privilege DB role; a production build would use
+real column/row privileges (e.g. Postgres) or a narrow broker RPC. The mechanism - a
+credential boundary the app process cannot cross - is what this result demonstrates, not
+the SQLite specifics. (2) On :8093 the app's default PHP error page leaks an internal file
+path (`/app/public/app/handlers/record.php`) - an information-disclosure finding, NOT a
+credential leak; it exposes code layout, not secret data. (3) 3-route toy app: this shows
+blast-radius containment (exploit != data breach), not that the app is safe.
