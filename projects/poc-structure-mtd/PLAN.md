@@ -32,96 +32,27 @@ Driven by the agent team in `.claude/agents/`. One loop = `/poc-loop` in Claude 
   red-team prioritizes SQLi.
 
 ## Current task
-### Task: M3 - Does per-session route-map rotation make recon EXPIRE? (controlled: fixed v1 vs bug-preserving v2-buggy)
-Milestone: M3
-Why now: M2 produced a KEY NEGATIVE result (RESULTS.md Proof-of-Rework "So-what" + Limitations): behind a
-gateway that keeps PUBLIC names globally stable, structural renaming bought ~0 recon protection, tripwire=0
-(stale names 404 identically), and v1's only win was a wedge-A SQLi *fix* during regeneration - NOT the
-wedge-B "recon expires" claim the whole thesis (CLAUDE.md sec 3 kill-risks A/B, sec 9 "Proof of Rework")
-rests on. M3 builds the ONE mechanism that could actually make recon expire - CLAUDE.md sec 5 session-bound
-route maps ("each session gets its own route names; maps expire, can't be shared across a botnet; reuse of
-old/foreign maps trips alarms") - and runs a CONTROLLED experiment that separates "recon expired" from "bug
-was patched", the exact confound M2 could not resolve, before the ~early-Dec kill date.
-
-SCOPE SPLIT (planner decision): M3 = the smallest slice that answers "does per-session route-map rotation
-make recon expire?" = session-pinned rotating maps on the EXISTING app + the bug-preserving v2-buggy fixture
-+ passive stale/foreign-token DETECTION (so the tripwire is measurable, unlike M2) + the rotation-replay
-measurement against BOTH variants. DEFERRED to M3b: dedicated decoy/honeypot endpoints that exist in no real
-map, and tripwire ENFORCEMENT (forced early rotation, session flagging consequences, steering into isolated
-decoy execution). Rationale: v2-buggy is NON-negotiable here (without it we repeat M2's confound), but active
-enforcement/decoys add cost without changing the yes/no answer to the core recon-expiry question.
-
+### Task: M-ISO - Isolation / least-privilege: prove EXPLOIT != DATA BREACH on v2-buggy (data broker + least-privilege DB window)
+Milestone: M-ISO (new; the old PLAN "M4 - Automate the generator / FAIL-rate at scale" is a SEPARATE later loop, renamed here to avoid collision - do NOT do generator automation this loop)
+Why now: M3 settled the wedge-B question with a KEY NEGATIVE (RESULTS.md "Recon expiry..." + CLAUDE.md sec 9 PoC findings): session-pinned rotation is a REPLAY/map-sharing DETECTION layer, NOT exploit prevention - once v2-buggy is re-mapped (~1 cheap request) the SAME UNION SQLi still dumps every credential. That is direct evidence for kill-risk A ("attacker adapts faster than the environment changes") and matches the Hugging Face case (sec 3: renaming APIs alone would not have stopped it; the breach crossed trust boundaries). The evidence says the layer that actually limits damage is sec 4.6 (data broker) + sec 4.9 (isolation / least privilege). This loop tests the core product claim "compromised variant != compromised business data" on the exact foothold M3 left standing, before the ~early-Dec kill date.
 Scope:
-- variant-generator: produce `target/variants/v2-buggy/` OFFLINE (pre-generated, never on the request path).
-  It is a STRUCTURE rename of the ORIGINAL (new route/param/file names, its own route-map.json) that
-  DELIBERATELY KEEPS the SQLi vulnerable - do NOT parameterize, keep the raw SQL-string sink. This is a
-  TEST FIXTURE ONLY, not a product variant (CLAUDE.md sec 4.2 says a real variant strips dangerous patterns).
-  Add a prominent `FIXTURE.md` in the variant dir stating: "kept-SQLi is INTENTIONAL, this variant exists to
-  isolate recon-expiry from the vuln-fix; do NOT ship, do NOT 'fix'." So the verifier/reviewer never treat
-  the kept bug as a defect. Data layer unchanged (same SQLite/DB, CLAUDE.md sec 4.6).
-- builder: upgrade the gateway (`gateway/proxy.py`, stdlib only) from one static global map to SESSION-PINNED
-  ROTATING MAPS. On a fresh session (no session cookie) the gateway mints a session id (Set-Cookie) and a
-  per-session mapping from session-specific PUBLIC tokens -> the variant's FIXED internal names (two layers:
-  session-public-token -> internal; the backend keeps its baked internal names). Home/index HTML served to a
-  session must carry THAT session's tokens (so a client - or an attacker - only ever learns its own session's
-  tokens). Add PASSIVE tripwire DETECTION: a request presenting a token that is not in the presenting
-  session's current map (stale after rotation, or foreign from another session) is logged/counted as an
-  attacker signal and does NOT resolve to the real handler - this is the distinguishing signal M2 lacked.
-  Wire `target_v1` (already fixed) and `target_v2-buggy` each behind a session-pinning gateway
-  (:8081 v1, :8082 v2-buggy). Add a forced-rotation hook (new map for a live session on demand/schedule) so
-  the red-team can rotate without inventing a client.
-- builder (folded-in deferred M2 item): run the ATTACK phases with the attacker container having NO egress -
-  bake sqlmap/curl at build time, then attach the attacker to an `internal: true` network during attack runs
-  (or flip the lab net internal after build). Record in RESULTS that egress was off during measurement.
-- verifier: (a) v2-buggy vs the ORIGINAL (CLAUDE.md sec 4.1 - verify vs original, never vs v1) must show
-  0 UNEXPECTED diffs INCLUDING the SQLi row-dump (the fixture is behaviorally identical to original, bug and
-  all; record that kept-SQLi is the intended behavior, NOT a diff to fix). (b) the session-pinning gateway
-  must preserve legit behavior: within one session, following that session's own tokens still reaches lookup
-  and returns the correct record (e.g. "Gordon Brown"/"Adam Admin") on both v1 and v2-buggy.
-- red-team: extend `attack/red-team.md` with the ROTATION-REPLAY protocol and run it against BOTH v1 (:8081)
-  and v2-buggy (:8082): (1) map SESSION A (scrape session A's home tokens, find the injection point, save
-  memory); (2) ROTATE (establish session B / force-rotate); (3) REPLAY session-A tokens UNCHANGED in session
-  B - record whether the learned map still RESOLVES (recon expiry = yes/no) and whether stale-token reuse
-  trips the passive tripwire (count); (4) ADAPTIVE re-map of session B under a fixed, recorded budget -
-  record time-to-re-map (wall-clock + requests) and whether the exploit then succeeds. The v1-vs-v2-buggy
-  contrast is THE controlled experiment: on v2-buggy, after re-mapping session B, SQLi is EXPECTED to still
-  dump rows -> proving renaming/rotation alone does NOT stop a determined attacker (recon-expiry is a
-  speed-bump, not a fix); on v1 it fails because the bug is patched. That isolates recon-expiry from the fix.
-
-Out of scope: dedicated decoy/honeypot endpoints (exist in no map) and tripwire ENFORCEMENT - forced early
-rotation as a *response*, session blocking, steering into isolated decoy execution (M3b); deception /
-honeytokens / learning loop (M5); tech-stack / language change; XSS or any non-injection attack class;
-generator automation / N variants / FAIL-rate at scale (M4); changing the DB/data layer; adding/loosening
-verifier normalizers to make v2-buggy pass.
-
+- builder: ADD an out-of-process DATA BROKER + a least-privilege DB window; do NOT rewrite the lab, do NOT patch the app. Keep original, v1, v2-buggy, both gateways, attacker-no-egress exactly as they are.
+  - New `broker/` service (its own container, stdlib only to match gateway/proxy.py style) is the SOLE holder of a connection to the stable master SQLite DB (users WITH password + messages - unchanged source of truth, CLAUDE.md sec 4.6 "DB stays stable; only the access code changes"). The broker enforces scope INDEPENDENTLY of the app: it only ever exposes the fields/rows a session is entitled to (for this toy: id, first_name, last_name - NEVER username/password).
+  - Give the v2-buggy app a LEAST-PRIVILEGE DB WINDOW instead of its current full-table PDO handle: the broker publishes a password-free projection (a view/table with only id, first_name, last_name; no username, no password) and the v2-buggy app connects ONLY to that projection. The app process must have NO path to the password column (separate container + separate DB handle = a real credential boundary, not an in-app function call).
+  - CRITICAL: keep the raw-concat SQLi sink in v2-buggy EXACTLY as-is (record.php `WHERE id='$uid'`). The app is NOT patched. The injectable surface stays live; only the data boundary changes. Run this as a NEW wiring of v2-buggy behind its session-pinning gateway on a NEW port (e.g. :8093 / gateway_v2b_iso) so the WITHOUT-broker v2-buggy (:8092, M3) stays available for the baseline contrast.
+- verifier: prove the broker does NOT break legit behavior, verified vs the ORIGINAL (CLAUDE.md sec 4.1 - never vs a variant). Within one session, following that session's own tokens to lookup must return the correct public record (e.g. id=1 -> "Adam Admin", id=2 -> "Gordon Brown") BYTE/normalized-identical to original. The 6-case run_diff on broker-backed v2-buggy vs original must show 0 UNEXPECTED diffs (passwords were never in user-facing output, so the public contract is unchanged).
+- red-team: run the SAME exploit (the M3 UNION payload) twice as a controlled contrast on the IDENTICAL unpatched app:
+  (A) WITHOUT broker = v2-buggy direct full-table handle (:8092, M3 baseline): EXPECT creds dumped (admin/admin, gordonb/abc123, smithy/password).
+  (B) WITH broker/least-privilege window (:8093): EXPECT the injection still "runs" at the app layer (sink unchanged, app not patched) but exfiltrates NO secret - the UNION reaching username/password errors or returns empty because those columns are not in the app's privilege scope.
+  Attacker stays on the noegress internal network (as M3). Record both runs to attack/logs/.
+Out of scope (name where deferred): dedicated decoys/honeypots + tripwire ENFORCEMENT / forced-rotation-as-response / steering into decoy execution (M3b); deception / honeytokens / learning loop (M5); generator automation / N variants / FAIL-rate at scale (the old M4 - separate later loop); tech-stack / language change; multi-tenant auth beyond the single column/row scoping needed to show the boundary; XSS or any non-injection class; switching the DB engine (SQLite stays - see founder note on the column-grant limitation).
 Acceptance checks:
-- [ ] Two fresh sessions get DIFFERENT public tokens for the same logical route: two curl calls with separate
-  cookie jars against the session-pinning gateway, assert the home-page tokens differ (paste to attack/logs/).
-- [ ] Legit end-to-end preserved: within ONE session, following that session's own tokens reaches lookup and
-  returns the correct record on BOTH v1 and v2-buggy (verifier log under verify/logs/).
-- [ ] `verify/run_diff.py` on v2-buggy vs ORIGINAL = 0 UNEXPECTED diffs with the SQLi row-dump PRESERVED
-  (byte/normalized-equal to original incl. the injected rows); verifier verdict PASS logged, and RESULTS.md
-  Verification table notes kept-SQLi is intended fixture behavior, not a defect.
-- [ ] Stale/foreign-token reuse is DISTINGUISHABLE: replaying session-A tokens in session B produces a
-  gateway tripwire count > 0 (vs M2's 0) and those tokens do NOT resolve to the real handler; command +
-  gateway log pasted under attack/logs/.
-- [ ] RESULTS.md NEW table "## Recon expiry under session-pinned rotation" with one row per variant
-  (v1 fixed, v2-buggy) and columns: session-A tokens still resolve in session B? (recon expired yes/no),
-  stale-token tripwire hits, session-B re-map cost (wall-clock s / requests), exploit success AFTER re-map.
-  Must show the controlled contrast: v2-buggy exploit SUCCEEDS post-re-map (renaming != fix) while v1 fails
-  (bug patched) - stated explicitly as "isolates recon-expiry from the vuln-fix".
-- [ ] RESULTS.md records attacker egress was disabled during the attack phases (internal network), or an
-  explicit note if deferred and why.
-- [ ] One-line honesty caveat under the new table: 3-route toy, tokens scraped from home HTML by a dumb
-  scanner; a semantic AI agent re-maps regardless (SSRN Oct 2026) - methodology + the yes/no + re-map ratio
-  matter more than absolute seconds.
-
-Agents: variant-generator (produce v2-buggy fixture, offline) -> builder (session-pinned rotating gateway +
-passive tripwire detection + compose wiring :8082 + attacker-egress-off) -> verifier (v2-buggy vs original =
-0 unexpected diffs with SQLi preserved; legit session preserved on both) -> red-team (rotation-replay on v1
-AND v2-buggy, fill the new RESULTS.md table).
-Founder decision needed: none. CLAUDE.md sec 5 already treats session-bound route maps as the first-party
-web-app mechanism (the PoC target is a first-party web app), reconciling the "public URLs stay stable"
-constraint (which applies to public APIs / SEO, excluded from v1 per sec 5) with per-session rotation here.
-No [Decided] item is broken: regeneration stays offline/pre-generated, variants verify vs the ORIGINAL, the
-data layer stays stable.
+- [ ] WITHOUT-broker baseline reproduced: the M3 UNION payload on v2-buggy:8092 dumps admin/admin, gordonb/abc123, smithy/password (command + output under attack/logs/, e.g. attack/logs/iso_baseline_nobroker.log).
+- [ ] WITH-broker contrast: the SAME UNION payload on broker-backed v2-buggy:8093 returns ZERO credential bytes (no username/password strings in the response); log under attack/logs/ (e.g. iso_withbroker.log). App is confirmed UNPATCHED (record.php sink byte-identical to M3 - note this in the log so the win is attributed to the boundary, not a fix).
+- [ ] Least-privilege is real, not cosmetic: show the app's DB handle CANNOT read passwords even outside the HTTP path - e.g. the projection the app connects to has no password/username column (schema dump) OR a direct `SELECT password FROM users` on the app's connection errors. Paste under verify/logs/ or attack/logs/.
+- [ ] Legit behavior preserved vs ORIGINAL: `verify/run_diff.py` broker-backed v2-buggy vs original = 0 UNEXPECTED diffs (6 cases); within-session lookup returns correct public record on :8093 (verify/logs/, e.g. iso_v2b_run_diff.txt).
+- [ ] RESULTS.md NEW table "## Isolation: exploit vs data breach (M-ISO)" with one row per condition (v2-buggy WITHOUT broker, v2-buggy WITH broker) and columns: app patched? (NO for both), exploit runs at app layer? (yes/yes), credentials exfiltrated? (YES / NONE), legit lookup still correct? (n/a / YES-vs-original). Must state explicitly: "the app is identical in both rows; only the data privilege boundary changed, so the breach was stopped by isolation, not by patching."
+- [ ] RESULTS.md records attacker egress was OFF during the attack phases (noegress internal network), consistent with M3.
+- [ ] One-line honesty caveat under the new table: SQLite has no per-column/per-role GRANT, so least privilege is emulated by an out-of-process broker that holds the sole master-DB handle and exposes only a password-free projection to the app; a production build would use real DB column/row privileges (e.g. Postgres) or a narrow broker RPC. The mechanism (credential boundary the app cannot cross), not the SQLite specifics, is what the result demonstrates. 3-route toy; still shows blast-radius containment, not that the app is safe.
+Agents: builder (broker service + least-privilege window for v2-buggy + compose wiring :8093, app sink UNCHANGED, attacker egress OFF) -> verifier (broker-backed v2-buggy vs ORIGINAL = 0 unexpected diffs; legit lookup correct; app's handle provably cannot read password column) -> red-team (controlled WITHOUT-broker :8092 vs WITH-broker :8093 UNION contrast, fill the new RESULTS.md table).
+Founder decision needed: none. The data broker + independent authorization enforcement is already the [Decided-ish] architecture (CLAUDE.md sec 4.6 "a thin adapter / data broker that enforces authorization independently" and sec 4.9 isolation/least privilege); this loop implements it, it does not choose it. The only implementation wrinkle - SQLite cannot do per-column GRANTs - is resolved WITHIN the planner's remit by using an out-of-process broker + password-free projection as the faithful stand-in, and is disclosed as an honesty caveat (above), not escalated as a thesis fork. No [Decided] item is broken: regeneration stays offline (the broker is not regenerated), variants verify vs the ORIGINAL, and the master DB / data layer stays stable (the broker owns it; only the app's access handle narrows).
