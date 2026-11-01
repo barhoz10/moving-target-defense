@@ -1,4 +1,4 @@
-__TEST__# Project: Self-Regenerating Web Apps (AI Moving Target Defense)
+# Project: Self-Regenerating Web Apps (AI Moving Target Defense)
 
 > Status: ideation / early validation (Nov 2026). Nothing is built yet.
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
