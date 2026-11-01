@@ -279,10 +279,15 @@ Sellable metric: **"X% of your attack surface is now moving."**
   exploit. Same unpatched SQLi app, same request: full DB -> 6 credential tokens leaked;
   broker projection (app's handle has no secret columns, no path to the master DB) ->
   injection still executes, 0 leaked, legit traffic unchanged (verified vs original).
-  **Exploit != breach when the data boundary is enforced outside the app.** (Toy;
-  SQLite projection stands in for column-level DB grants.)
-- **Synthesis so far:** verified regeneration works (moat holds); rotation = detection;
-  isolation = containment. The product story is the combination, not rotation alone.
+  **For a data-read SQLi on the 3-route toy, enforcing the data boundary outside the
+  app turned the exploit into no breach.** Not tested: RCE or file-read footholds
+  (the app's source still holds the toy seed credentials, so the HF-style path is
+  not covered). SQLite projection stands in for column-level DB grants.
+- **[Idea] Synthesis / product story (founders to confirm):** verified regeneration
+  (works on the toy; real-app equivalence still open, see section 10) + rotation as a
+  detection layer + isolation as containment - the combination, not rotation alone.
+  Possible reframe: "verified automatic hardening of legacy apps" (wedge A), with
+  rotation as a detection add-on.
 - **Next candidates:** decoys + tripwire enforcement (M3b), generator automation +
   FAIL-rate at scale (old M4), a real app instead of the 3-route toy.
 

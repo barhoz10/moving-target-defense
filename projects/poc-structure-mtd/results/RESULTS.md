@@ -108,6 +108,12 @@ the run; gateways were reached only by service name.
   and map-sharing-denial win, not an exploit-prevention win (v2-buggy proves the exploit
   still lands once each attacker independently re-maps).
 
+**Erratum (found in M-ISO, fixed in commit 6232002):** during M3 the session-pinned doors
+(:8091/:8092) silently dropped legit guestbook POSTs - form bodies were not translated to
+the variant's internal param names. M3's red-team only used GETs, so this was missed. Impact
+on legit users during M3: guestbook writes through session-pinned doors failed. The M3
+recon-expiry and exploit results above are GET-only and unaffected.
+
 ## Isolation: exploit vs data breach (M-ISO, 2026-11-01)
 
 Controlled contrast of the SAME unpatched app behind two different data windows. The app
@@ -142,5 +148,14 @@ real column/row privileges (e.g. Postgres) or a narrow broker RPC. The mechanism
 credential boundary the app process cannot cross - is what this result demonstrates, not
 the SQLite specifics. (2) On :8093 the app's default PHP error page leaks an internal file
 path (`/app/public/app/handlers/record.php`) - an information-disclosure finding, NOT a
-credential leak; it exposes code layout, not secret data. (3) 3-route toy app: this shows
-blast-radius containment (exploit != data breach), not that the app is safe.
+credential leak - but for moving-target defense the variant's internal structure
+(handler names, file layout, partial SQL) is exactly what is meant to stay hidden, so this
+leak undercuts the rotation layer and should be suppressed (display_errors off) in any
+real deployment. (3) 3-route toy app: this shows blast-radius containment (exploit != data
+breach) for a **data-read SQLi only**, not that the app is safe. (4) **Not covered:** an RCE
+or file-read foothold (the Hugging Face path). The toy app's source
+(`target/variants/v2-buggy/public/app/store.php`) still contains the seed credentials, so
+an attacker who can read files gets them regardless of the data window. A real build must
+keep secrets out of the app image entirely. (5) The "0 credentials" result rests on one
+fixed payload plus the structural proof (no secret column, no master path); an adversarial
+dump-everything run against :8093 is the stronger test.
