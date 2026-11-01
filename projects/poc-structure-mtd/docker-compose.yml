@@ -19,6 +19,26 @@ services:
     networks: [lab]
     depends_on: [target]
 
+  # M1: first STRUCTURE variant (v1), served behind its own gateway on :8081.
+  # The original lab on :8080 is untouched.
+  target_v1:
+    build: ./target/variants/v1
+    networks: [lab]
+    # no published port: reachable only via gateway_v1 / from inside the lab
+
+  gateway_v1:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v1:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+    volumes:
+      - ./target/variants/v1/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8081:8080"   # public door to the v1 variant
+    networks: [lab]
+    depends_on: [target_v1]
+
   attacker:
     build: ./attacker
     networks: [lab]

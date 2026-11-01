@@ -1,0 +1,8 @@
+ok    home (status 200)
+ok    lookup_valid (status 200)
+ok    lookup_missing (status 200)
+ok    lookup_sqli (status 200) [identity baseline: expected-diff case, no fix on either side]
+ok    not_found (status 404)
+ok    guestbook_post (status 200)
+
+original vs original: 6 cases, 0 unexpected diff(s), 0 expected diff(s), 0 missing-expected -> PASS

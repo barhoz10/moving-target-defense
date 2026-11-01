@@ -36,7 +36,11 @@ HOP_BY_HOP = {"connection", "keep-alive", "transfer-encoding", "te",
 
 
 def translate_query(query: str) -> str:
-    """Rename public param names/values to the variant's internal ones."""
+    """Rename public param names/values to the variant's internal ones.
+
+    Shared by URL query strings and application/x-www-form-urlencoded POST
+    bodies: both are `key=value&...` pairs and use the same route-map.
+    """
     pmap = ROUTE_MAP.get("params", {})
     vmap = ROUTE_MAP.get("values", {})
     out = []
@@ -45,6 +49,12 @@ def translate_query(query: str) -> str:
         nv = vmap.get(k, {}).get(v, v)
         out.append((nk, nv))
     return urlencode(out)
+
+
+def is_form_body(headers) -> bool:
+    """True if the Content-Type is application/x-www-form-urlencoded."""
+    ctype = headers.get("Content-Type", "")
+    return ctype.split(";", 1)[0].strip().lower() == "application/x-www-form-urlencoded"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -58,10 +68,22 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", 0) or 0)
         body = self.rfile.read(length) if length else None
 
+        # Translate application/x-www-form-urlencoded POST bodies with the same
+        # route-map used for the query string. Non-form bodies pass untouched.
+        if body is not None and is_form_body(self.headers):
+            translated = translate_query(body.decode("latin-1"))
+            body = translated.encode("latin-1")
+
         req = urllib.request.Request(url, data=body, method=self.command)
         for k, v in self.headers.items():
-            if k.lower() not in HOP_BY_HOP and k.lower() != "host":
-                req.add_header(k, v)
+            lk = k.lower()
+            if lk in HOP_BY_HOP or lk == "host":
+                continue
+            if lk == "content-length":
+                continue  # recompute below from the (possibly rewritten) body
+            req.add_header(k, v)
+        if body is not None:
+            req.add_header("Content-Length", str(len(body)))
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 status, hdrs, payload = resp.status, resp.headers, resp.read()

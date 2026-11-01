@@ -138,24 +138,70 @@ def main():
     rma, rmb = load_route_map(a_build), load_route_map(b_build)
     base_a, base_b = f"http://127.0.0.1:{pa}", f"http://127.0.0.1:{pb}"
 
-    diffs = []
+    # Diff classification (FINDING 3):
+    # A case may carry "expected_diff": true (e.g. an intended, pre-authorized
+    # security fix like parameterizing a SQLi sink). Such a diff is detected and
+    # PRINTED like any other, but it does NOT fail the run. Only *unexpected*
+    # diffs fail. This keeps the verdict honest and automatable: M4's unattended
+    # FAIL-rate loop keys on the exit code, so a correctly-SQLi-fixed variant must
+    # exit 0, not be counted as broken.
+    #
+    # Verdict rule: exit 0 / PASS iff there are ZERO unexpected diffs.
+    #
+    # Edge case: a case marked expected_diff that does NOT differ. Meaning depends
+    # on what we are comparing:
+    #   - Comparing a real VARIANT against the original (args.a != args.b): the
+    #     variant left the intended change out (e.g. the SQLi sink is still
+    #     exploitable). That is a real failure of the fix - we PRINT a loud
+    #     MISS/MISSING-EXPECTED-DIFF line and count it as failing (exit 1), because
+    #     a variant that silently preserves a known-dangerous sink must not pass
+    #     unattended.
+    #   - Comparing a build against ITSELF (args.a == args.b, the M0 identity
+    #     baseline that proves the harness/normalizers are sound): no fix was
+    #     applied on either side, so the expected diff legitimately cannot appear.
+    #     Here a missing expected-diff is NOT a failure - it is reported as an
+    #     informational baseline line and the run stays PASS.
+    # Either way this does not weaken any normalizer or the body comparison - the
+    # byte-level diff is unchanged; only the pass/fail bookkeeping distinguishes
+    # authorized from unauthorized behavioral change.
+    identity_run = (args.a == args.b)
+    unexpected = []   # diffs that fail the run
+    expected = []     # authorized diffs that occurred as intended
+    missing = []      # cases that were supposed to differ but did not
     try:
         for c in cases:
             sa, ba = send(base_a, c, rma)
             sb, bb = send(base_b, c, rmb)
+            is_expected = bool(c.get("expected_diff"))
             if sa != sb or ba != bb:
-                diffs.append((c["name"], sa, sb))
-                print(f"DIFF  {c['name']}: status {sa} vs {sb}")
+                if is_expected:
+                    expected.append(c["name"])
+                    print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED: {c.get('reason','')}]")
+                else:
+                    unexpected.append((c["name"], sa, sb))
+                    print(f"DIFF  {c['name']}: status {sa} vs {sb}  [UNEXPECTED]")
                 if ba != bb:
                     print(f"      body A[:120]={ba[:120]!r}\n      body B[:120]={bb[:120]!r}")
             else:
-                print(f"ok    {c['name']} (status {sa})")
+                if is_expected and not identity_run:
+                    missing.append(c["name"])
+                    print(f"MISS  {c['name']}: expected a diff (reason: {c.get('reason','')}) "
+                          f"but {args.b} matches {args.a} -> intended change NOT applied")
+                elif is_expected:
+                    print(f"ok    {c['name']} (status {sa}) "
+                          f"[identity baseline: expected-diff case, no fix on either side]")
+                else:
+                    print(f"ok    {c['name']} (status {sa})")
     finally:
         proc_a.terminate()
         proc_b.terminate()
 
-    verdict = "PASS" if not diffs else "FAIL"
-    print(f"\n{args.a} vs {args.b}: {len(cases)} cases, {len(diffs)} diffs -> {verdict}")
+    # Missing expected diffs fail only on a variant comparison (see note above).
+    failing = len(unexpected) + len(missing)
+    verdict = "PASS" if failing == 0 else "FAIL"
+    print(f"\n{args.a} vs {args.b}: {len(cases)} cases, "
+          f"{len(unexpected)} unexpected diff(s), {len(expected)} expected diff(s), "
+          f"{len(missing)} missing-expected -> {verdict}")
     sys.exit(0 if verdict == "PASS" else 1)
 
 
