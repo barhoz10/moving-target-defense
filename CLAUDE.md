@@ -1,8 +1,8 @@
 # Project: GENER.NET - Self-Regenerating Web Apps (AI Moving Target Defense)
 
 > Status: ideation / early validation (Nov 2026). A first demo exists (SupportDesk, see 9).
-> STRUCTURE PoC running: M0-M3 done (lab, verified variant, attack-expiry, session-pinned
-> rotation) - see `projects/poc-structure-mtd/` and the PoC findings in section 9.
+> STRUCTURE PoC running: M0-M3 + M-ISO done (lab, verified variant, attack-expiry,
+> session-pinned rotation, isolation/data broker) - see `projects/poc-structure-mtd/` and the PoC findings in section 9.
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
@@ -275,8 +275,16 @@ Sellable metric: **"X% of your attack surface is now moving."**
   still fully exploited once re-mapped. **Conclusion: rotation is a detection /
   map-sharing-denial layer, NOT exploit prevention; it needs the wedge-A fix and/or
   isolation (kill-risks A, B).**
-- **Next:** M4 isolation / least-privilege (capability boundaries, short-lived creds)
-  per the HF case study - where the evidence says the real value is.
+- **M-ISO [evidence]:** a data broker + least-privilege data window CONTAINS a live
+  exploit. Same unpatched SQLi app, same request: full DB -> 6 credential tokens leaked;
+  broker projection (app's handle has no secret columns, no path to the master DB) ->
+  injection still executes, 0 leaked, legit traffic unchanged (verified vs original).
+  **Exploit != breach when the data boundary is enforced outside the app.** (Toy;
+  SQLite projection stands in for column-level DB grants.)
+- **Synthesis so far:** verified regeneration works (moat holds); rotation = detection;
+  isolation = containment. The product story is the combination, not rotation alone.
+- **Next candidates:** decoys + tripwire enforcement (M3b), generator automation +
+  FAIL-rate at scale (old M4), a real app instead of the 3-route toy.
 
 ## 10. Open questions
 
