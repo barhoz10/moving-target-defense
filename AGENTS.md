@@ -11,7 +11,8 @@ Instructions for any AI coding agent (Codex, Claude Code, Cursor, etc.) working 
 
 ## Editing project context
 When adding, editing or reviewing context (CLAUDE.md, docs/, DECISIONS.md), follow
-**`.claude/skills/gener-net-context/SKILL.md`**. Key rules:
+the `gener-net-context` skill - **`.agents/skills/gener-net-context/SKILL.md`** (Codex picks it
+up automatically; identical copy for Claude Code in `.claude/skills/`). Key rules:
 - Merge new facts into the right section of CLAUDE.md; don't append at the end.
 - Mark status: `[Decided]`, `[Decided-ish]`, `[Idea]`. Don't promote an idea to a decision
   unless a founder says so; log real decisions in `DECISIONS.md`.
@@ -24,8 +25,10 @@ When adding, editing or reviewing context (CLAUDE.md, docs/, DECISIONS.md), foll
 - `AGENTS.md` - this file (pointer for all agents)
 - `docs/` - source documents
 - `projects/` - code, one folder per project; each project may have its own README/AGENTS.md
-- `.claude/skills/` - shared skills (Agent Skills format, works in Claude Code and Codex)
+- `.agents/skills/` - shared skills for Codex (Agent Skills format)
+- `.claude/skills/` - the same skills for Claude Code
 
 ## Keep in sync
 Do not duplicate CLAUDE.md content here. If the layout or rules change, update CLAUDE.md
-and the skill first, then adjust the pointers in this file.
+and the skill first, then adjust the pointers in this file. The two skill copies
+(`.agents/skills/` and `.claude/skills/`) must stay identical - change both in one commit.
