@@ -1,7 +1,8 @@
-# Project: Self-Regenerating Web Apps (AI Moving Target Defense)
+# Project: GENER.NET - Self-Regenerating Web Apps (AI Moving Target Defense)
 
-> Status: ideation / early validation (Nov 2026). Nothing is built yet.
+> Status: ideation / early validation (Nov 2026). A first demo exists (SupportDesk, see 9).
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
+> Long-form source docs live in `docs/` (load on demand, see 12).
 
 ## 1. The idea (one paragraph)
 
@@ -9,6 +10,21 @@ Use AI to continuously regenerate a web application's internals (routes, paramet
 code structure, even language/framework) while keeping its behavior identical for real
 users. Anything an attacker learned during reconnaissance goes stale within hours.
 Pitch: **"AI attackers learn your site; we make sure what they learn expires."**
+
+Broader thesis ("The Generated Internet", `docs/THE_GENERATED_INTERNET.md`): regeneration
+alone is not enough. Each generated environment also ships with its own deception
+(honeypots, honeytokens, decoy APIs), isolation and short-lived permissions, and a
+learning loop that improves the next generation from observed attacks.
+Tagline: **"The attacker learns the environment. The environment learns the attacker."**
+Working name: **GENER.NET**.
+
+### Two axes of change [Decided-ish]
+- **STRUCTURE** - API shape, routes, parameter names, code/module structure, call
+  graph, internal interfaces. Same language and framework.
+- **TECH STACK** - different language/framework/runtime per variant (e.g. PHP ->
+  FastAPI, or several full-stack implementations).
+- **Focus first on STRUCTURE** and build a PoC for it. Tech-stack diversity is a later
+  layer (harder correctness problem, see risk C in section 3).
 
 ## 2. Prior art (what already exists)
 
@@ -31,6 +47,24 @@ The concept is called **Moving Target Defense (MTD)**. Existing work:
   performance, with strong verification (100% correct vs ~56-59% for general coding
   agents). Not security, not web. Relevant as proof that verified AI code rewriting
   works; possible future competitor; good people to talk to about verification.
+  https://www.doubleai.com/research/doubleais-maxwell-surpassing-expert-written-kernels-at-scale
+- **Pearl Research** - https://pearlresearch.ai/ - to review (why it is relevant: TBD).
+- **"Service-Preserving Generative Moving Target Defense for Web Applications"
+  (Oct 2026)** - https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7611201
+  Closest academic work to us. GenAI produced 60 valid variants of two web apps with the
+  same functionality. API-structure knowledge from one variant was useless after
+  27/27 variant switches tested. BUT agents that understood the app semantically still
+  succeeded, and switching added up to 26% to the attacker's task time.
+  Takeaway: proves feasibility of AI-generated rotating web environments, does NOT prove
+  resistance to attack. Our opportunity: go beyond structural change - truly different
+  full-stack implementations, plus deception and isolation, plus learning from attacks.
+- **Ayzenshteyn et al., USENIX Security 2025** (Dr. Yisroel Mirsky's group, BGU
+  Offensive AI Lab) - https://www.usenix.org/conference/usenixsecurity25/presentation/ayzenshteyn
+  Cheap defense against malicious LLM agents via deception and counter-attacks that
+  exploit LLM weaknesses (biases, memory limits, tokenization): cloaking assets with
+  misdirection, LLM-specific honeytokens, trapping agents in loops, even inducing the
+  agent to run untrusted code (reverse access to attacker infra). 6 strategies,
+  15 techniques, mostly not prompt injection. Direct input for our deception layer.
 
 **Gap:** no commercial product does AI-driven regeneration of the web backend with
 verified behavioral equivalence, aimed at AI-agent attackers.
@@ -41,21 +75,54 @@ verified behavioral equivalence, aimed at AI-agent attackers.
   framework/version-specific exploits, reconnaissance by bots and AI agents, credential
   stuffing automation, scraping.
 - **Weak against:** business-logic flaws and broken access control (e.g. IDOR) - the
-  regenerated app must keep the same behavior, so the bug survives.
+  regenerated app must keep the same behavior, so the bug survives. Also weak against
+  attackers that understand the app semantically (SSRN Oct 2026 paper, section 2).
 - **Main risks:** regeneration silently breaking functionality; AI attackers that
   re-map the site fast enough; LLM cost and latency.
+
+### What could kill the thesis (take these seriously)
+- **A. Attacker adapts faster than the environment changes.** If an AI agent can find
+  and exploit a bug in one action, rotation won't save us. The product must also include
+  permission boundaries, isolation and independent protection of the data.
+- **B. All variants share the same vulnerability.** E.g. an authorization flaw that
+  comes from a wrong description of the business behavior. Variants generated by the
+  same model from the same assumptions can replicate bugs. Code diversity is not
+  necessarily security diversity.
+- **C. The converter creates more bugs than it fixes.** Automatic conversion between
+  languages/architectures is a hard correctness problem. Automated Program Repair
+  research shows real ability but also patch overfitting and fixes that miss the root
+  cause. (Main argument for STRUCTURE-first.)
+- **D. Defender cost exceeds attacker cost.** If every attack attempt triggers an
+  expensive LLM call, a rebuild and cloud spend, the attacker can turn the defense into
+  an exhaustion attack. => regeneration must be offline / pre-generated, never on the
+  hot path; runtime only selects among pre-validated variants.
+
+### Case study: Hugging Face agent intrusion (July 2026)
+Per HF's technical timeline (https://huggingface.co/blog/agent-intrusion-technical-timeline),
+an AI-agent campaign (~17,600 reconstructed attacker actions) chained: malicious dataset
+config -> Dataset Processing API -> HDF5 local-file disclosure (worker secrets/env) +
+Jinja2 template injection (code execution) -> production worker -> credentials ->
+lateral movement to internal services.
+Lesson: it succeeded because several trust boundaries were crossed (user input became a
+system action; the component handling untrusted input also held sensitive access; leaked
+info helped plan next steps; one compromised component led to others).
+**Renaming APIs alone would not have reliably stopped it** -> rotation must be combined
+with real capability boundaries.
 
 ## 4. Architecture [Idea]
 
 Two halves: an offline pipeline that produces/validates variants, and a runtime.
+Core principle: **AI generates or selects defensive strategies; a deterministic security
+kernel verifies and enforces them.** The AI stays off the critical request path.
 
 ### Pipeline
 1. **Source of truth** - original code, tests, API contract, recorded real traffic.
    Every variant is checked against this, never against the previous variant
    (prevents drift accumulating across generations).
 2. **Regeneration engine** - LLM + random seed produce variant N: new route names,
-   parameter names, file layout, possibly different language/framework; removes
-   dangerous patterns (eval, unsafe include, raw SQL string building).
+   parameter names, file layout (STRUCTURE first), later possibly a different
+   language/framework; removes dangerous patterns (eval, unsafe include, raw SQL string
+   building).
 3. **Verifier** - THE CORE / MOAT. Differential testing (same inputs to original and
    variant, compare outputs), traffic replay, fuzzing, generated hard test cases.
    Any behavioral difference -> variant rejected.
@@ -66,14 +133,38 @@ Two halves: an offline pipeline that produces/validates variants, and a runtime.
 5. **Live variant** - rotates on a schedule; old variant keeps serving its existing
    sessions until they drain.
 6. **Data layer** - does NOT regenerate. DB stays stable; only the access code changes
-   via a thin adapter.
+   via a thin adapter / data broker that enforces authorization independently.
 7. **Tripwires** - requests to stale routes or decoy endpoints = near-certain attacker
    signal. Flag the session and force early rotation.
+8. **Deception layer** [Idea] - generated per variant: honeypots, honeytokens (incl.
+   LLM-specific ones), decoy APIs, canaries; steer suspicious sessions into isolated
+   decoy execution ("attack-path engineering", not just blocking). Techniques from
+   Mirsky's USENIX'25 paper.
+9. **Isolation / least privilege** [Idea] - each runtime with minimal privileges,
+   restricted network, short-lived credentials, so a compromised variant != compromised
+   business (addresses kill-risk A and the HF case).
+10. **Defense learning engine** [Idea] - attack telemetry from decoys feeds evaluation of
+    which defensive configurations work; improves selection of the next generation.
 
 ### What must stay stable
 Public URLs (bookmarks, SEO), login flow, APIs used by mobile apps/partners, database.
 => Realistic design moves the **internals behind a stable front door**. The stable
 parts remain attack surface to defend conventionally.
+
+### Open design ideas [Idea]
+- **Use the attacker's resources for regeneration** - make the attacker pay part of the
+  cost (e.g. Proof-of-Work / client-side computation that feeds generation), without
+  exposing too much of the site's internals. Also a direct answer to kill-risk D.
+- **Blockchain-like hardening** - a learning mechanism that gets *more* protected the
+  more it is attacked (the more attempts, the stronger it becomes). Technically still
+  open: what exactly accumulates (defense recipes? variant pool? signed evolution log?).
+- **Cross-customer learning (network effect)** - share successful defense strategies
+  across deployments without sharing customer data. "Attackers learn individual
+  targets; the network learns attackers." Hypothesis only - valuable only if defenses
+  demonstrably transfer.
+- **Unique "security DNA" per deployment** - same functionality, different verified
+  implementation + decoys + permissions, so an exploit found on one site doesn't
+  transfer to another (break software monoculture).
 
 ## 5. Impact on API clients
 
@@ -103,8 +194,14 @@ gambling (bonus abuse), healthcare/insurance portals, government portals
 - This is Shape Security's customer list -> money is real, but customers already pay
   F5/Akamai/Cloudflare/DataDome/HUMAN for bot defense.
 - **Differentiation:** (1) AI-agent attackers that defeat classic bot detection;
-  (2) backend regeneration, which incumbents don't do.
+  (2) backend regeneration, which incumbents don't do; (3) generated deception +
+  learning loop.
 - **[Idea] Suggested first segment:** fintech / banking web portals (Israel = easy access).
+- **[Idea] Alternative entry (from "Generated Internet" doc):** legacy web apps -
+  WordPress / PHP / Laravel - via a "Website Conversion Kit" (plugin + gateway):
+  Install -> Discover -> Isolate -> Diversify -> Defend. Subscription per protected app
+  + usage-based pricing. Long term: a network of apps sharing verified modules and
+  defense recipes.
 
 ## 7. Mapping the customer's app (building the source of truth)
 
@@ -127,22 +224,40 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - **A. Injection defense for legacy web apps** (old PHP, internal apps). Clear pain,
   proven mechanism (Polyscripting), easier to prove.
 - **B. Make recon useless against AI attackers.** Newer, fits AI-security story,
-  harder to prove (adaptive agents may just re-map).
+  harder to prove (adaptive agents may just re-map; SSRN paper shows semantic agents
+  still succeed -> B alone is weak, needs deception/isolation on top).
 
 ## 9. Validation plan / next steps
 
-1. **Narrow** to one layer + one attack class (pick wedge A or B).
+1. **Narrow** to one layer + one attack class (pick wedge A or B). PoC layer =
+   **STRUCTURE** (section 1).
 2. **PoC (1-2 weeks):** take DVWA or OWASP Juice Shop -> LLM regenerates it ->
    verify with tests + traffic replay -> attack original vs variants with sqlmap and an
    AI pentest agent. Measure: % attacks broken, % regenerations that broke the app,
    cost per regeneration.
-3. **Buyer conversations (10-15, in parallel):** AppSec leads / CISOs.
+   - **Existing demo: SupportDesk / "Transform Defense Lab"** (partner's draft,
+     `docs/generative-security-poc-notes.md`): customer-support app in Classic vs
+     Protected versions; FastAPI + SQLite + web UI + transformation layer + safe attack
+     simulations. Surfaces: frontend (XSS), REST API (BOLA, authz bypass), DB
+     (cross-user leaks), data import (file disclosure, injection - mirrors the HF case),
+     LLM assistant (prompt injection), sessions.
+3. **Controlled experiment (proves the thesis):** three identical apps -
+   **Static** (conventional security), **Deceptive** (honeypots + adaptive defenses),
+   **Generative** (verified diversity + deception + short-lived permissions + isolation).
+   Attack all three with autonomous agents. Measure: success rate, exploit reuse,
+   attacker tokens, cost per successful compromise, lateral movement, defender cost,
+   impact on legit users.
+   - Key metric: **Attacker cost / Defender cost** ("Proof of Rework": force the
+     attacker to rebuild knowledge again and again).
+   - Targets (hypotheses, not results): MVP >=2x attacker cost and -50% attack success
+     at equal budget, with <20% added median latency; ambition 10x.
+4. **Buyer conversations (10-15, in parallel):** AppSec leads / CISOs.
    - Would you let this run on production? On which apps?
    - Which attacks does your WAF/bot vendor not stop?
    - What would you need to see to trust it?
-4. **Expert conversations:** doubleAI (verification), an offensive-AI researcher
-   (e.g. BGU Offensive AI Lab) on whether AI attackers adapt.
-5. **Kill date ~early Dec 2026:** drop the idea if the PoC can't stop real attacks
+5. **Expert conversations:** doubleAI (verification), BGU Offensive AI Lab / Mirsky
+   (whether AI attackers adapt; deception against LLM agents).
+6. **Kill date ~early Dec 2026:** drop the idea if the PoC can't stop real attacks
    without breaking the app, or buyers refuse to run it on production.
 
 ## 10. Open questions
@@ -152,6 +267,12 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - Can verification reach near-100% equivalence on real web apps (not toy apps)?
 - Regeneration cost per variant at production scale; partial/targeted regeneration?
 - Will customers allow AI-rewritten code on production at all?
+- How do we get *security* diversity, not just code diversity (kill-risk B)?
+  Different models / prompts / specs per variant?
+- How to make the attacker pay for generation without leaking site internals?
+- What concretely is the "gets stronger when attacked" mechanism?
+- STRUCTURE-first vs the PRD v1.2 MVP, which converts the full stack (PHP -> React +
+  FastAPI). Align the PRD scope with the STRUCTURE focus.
 
 ## 11. Team workflow
 
@@ -161,3 +282,18 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - Update by **merging into existing sections, not appending**; keep a separate decision
   log; mark ideas vs decisions; clean up every 1-2 weeks.
 - No secrets, passwords or API keys in Notion or this file.
+- Repo layout: `CLAUDE.md` (this file), `docs/` (source docs), `projects/` (code, one
+  folder per project).
+
+## 12. Reference docs (`docs/`)
+
+- `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
+  (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
+  Sigstore), commercial path, the 3-app experiment.
+- `GENER-NET-PRD-v1-2.md` - MVP PRD: CONVERT -> DEPLOY -> ATTACK -> EVOLVE -> VERIFY;
+  PHP -> React/FastAPI conversion, rotating runtimes, Claude Code as attack agent with
+  persistent memory, signed evolution ledger (SHA-256 + Ed25519), single-server sizing
+  (16 vCPU / 64 GB), management API, acceptance criteria.
+- `generative-security-poc-notes.md` (Hebrew) - HF July 2026 case study + SupportDesk
+  demo description. Note: the source text was cut off mid-way; the demo zip is not in
+  the repo yet.
