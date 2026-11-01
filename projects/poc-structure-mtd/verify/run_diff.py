@@ -15,6 +15,16 @@ deterministic and independent. Stdlib only.
 Usage:
   python run_diff.py --a original --b original
   python run_diff.py --a original --b v1
+  python run_diff.py --a original --b v2-buggy-iso   # M-ISO data-window build
+
+M-ISO: "v2-buggy-iso" is NOT a separate code tree. It is the SAME
+target/variants/v2-buggy app (same public/, same route-map.json), started with
+APP_DB pointing at a fresh password-free PROJECTION built by the broker's own
+logic (verify/iso_projection.py loads broker/build_projection.py). So the only
+difference vs the plain v2-buggy run is the data window.
+
+After the HTTP cases, DB side effects are diffed too (messages + users rows),
+see diff_db_side_effects().
 """
 import argparse
 import json
@@ -26,16 +36,38 @@ import sys
 import time
 import urllib.request
 import urllib.error
+import sqlite3
 from pathlib import Path
 from urllib.parse import urlencode
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "target"
 CASES_DIR = Path(__file__).resolve().parent / "cases"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from iso_projection import build_fresh_projection, FORBIDDEN_COLUMNS  # noqa: E402
+
+
+# Builds that reuse another build's code tree but run against a different,
+# pre-built data window. name -> code tree under target/variants/.
+DATA_WINDOW_BUILDS = {"v2-buggy-iso": "v2-buggy"}
 
 
 def build_dir(name: str) -> Path:
-    return TARGET / "original" if name == "original" else TARGET / "variants" / name
+    if name == "original":
+        return TARGET / "original"
+    return TARGET / "variants" / DATA_WINDOW_BUILDS.get(name, name)
+
+
+def prepare_db(name: str, path: str) -> None:
+    """Fresh DB per run. Plain builds self-seed on first request (file absent).
+    Data-window builds get the broker's projection PRE-CREATED, exactly like the
+    compose wiring (store.php only seeds when the file is absent, so a
+    pre-existing projection is used as-is and never gains a password column)."""
+    for f in (path, path + ".master"):
+        if os.path.exists(f):
+            os.remove(f)
+    if name in DATA_WINDOW_BUILDS:
+        build_fresh_projection(path)
 
 
 def load_route_map(build: Path) -> dict:
@@ -93,6 +125,59 @@ def normalize(body: bytes) -> str:
     return text
 
 
+def _rows(db: str, sql: str):
+    con = sqlite3.connect(db)
+    try:
+        return con.execute(sql).fetchall()
+    finally:
+        con.close()
+
+
+def _cols(db: str, table: str) -> list:
+    return [r[1] for r in _rows(db, f"PRAGMA table_info({table})")]
+
+
+def diff_db_side_effects(dba: str, dbb: str, b_name: str) -> list:
+    """Compare persisted state after all cases ran (DB side effects).
+    Returns a list of human-readable diff strings (empty = identical)."""
+    diffs = []
+    # messages: full rows, must be identical (guestbook writes).
+    ma = _rows(dba, "SELECT id, body FROM messages ORDER BY id")
+    mb = _rows(dbb, "SELECT id, body FROM messages ORDER BY id")
+    if ma != mb:
+        diffs.append(f"messages rows differ: A={ma!r} B={mb!r}")
+    # users: full rows when schemas match.
+    ca, cb = _cols(dba, "users"), _cols(dbb, "users")
+    if ca == cb:
+        ua = _rows(dba, "SELECT * FROM users ORDER BY id")
+        ub = _rows(dbb, "SELECT * FROM users ORDER BY id")
+        if ua != ub:
+            diffs.append(f"users rows differ: A={ua!r} B={ub!r}")
+    elif b_name in DATA_WINDOW_BUILDS:
+        # NORMALIZATION (explicit, M-ISO only): the data-window build's DB is a
+        # PROJECTION that by design omits username/password (those live only in
+        # the broker's master). The schema difference IS the security boundary
+        # under test, not app behavior, so users is compared on the projected
+        # columns only. The projection must still contain EVERY column of B and
+        # B must not contain any forbidden column (checked below), and the
+        # projected rows must be identical.
+        missing_in_a = [c for c in cb if c not in ca]
+        if missing_in_a:
+            diffs.append(f"projection has columns not in original users: {missing_in_a}")
+        else:
+            sel = ", ".join(cb)
+            ua = _rows(dba, f"SELECT {sel} FROM users ORDER BY id")
+            ub = _rows(dbb, f"SELECT {sel} FROM users ORDER BY id")
+            if ua != ub:
+                diffs.append(f"users projected rows differ: A={ua!r} B={ub!r}")
+        leaked = set(cb) & FORBIDDEN_COLUMNS
+        if leaked:
+            diffs.append(f"data window LEAKS forbidden columns after run: {sorted(leaked)}")
+    else:
+        diffs.append(f"users schema differs: A={ca} B={cb}")
+    return diffs
+
+
 def send(base: str, case: dict, rmap: dict):
     params = translate(case.get("params", {}), rmap)
     path = case["path"]
@@ -129,9 +214,8 @@ def main():
     pa, pb = free_port(), free_port()
     dba = f"/tmp/verify_{args.a}_a.sqlite"
     dbb = f"/tmp/verify_{args.b}_b.sqlite"
-    for f in (dba, dbb):
-        if os.path.exists(f):
-            os.remove(f)
+    prepare_db(args.a, dba)
+    prepare_db(args.b, dbb)
 
     proc_a = start_app(a_build, pa, dba)
     proc_b = start_app(b_build, pb, dbb)
@@ -175,6 +259,12 @@ def main():
     unexpected = []   # diffs that fail the run
     expected = []     # authorized diffs that occurred as intended
     missing = []      # cases that were supposed to differ but did not
+    wrong = []        # expected diffs that occurred but in the WRONG way
+    # An "expected diff" alone only proves the response CHANGED, not that it
+    # changed in the intended way (any breakage would also "differ"). A case may
+    # carry "expected_diff_assert": {<build>: {"must_not_contain": [...],
+    # "must_contain": [...]}} - checked on B's normalized body whenever the diff
+    # is expected for that build. A violated assertion fails the run.
     try:
         for c in cases:
             sa, ba = send(base_a, c, rma)
@@ -185,8 +275,17 @@ def main():
             is_expected = (not identity_run) and (args.b in expected_builds)
             if sa != sb or ba != bb:
                 if is_expected:
-                    expected.append(c["name"])
-                    print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED for {args.b}: {c.get('reason','')}]")
+                    rule = c.get("expected_diff_assert", {}).get(args.b, {})
+                    bad = [t for t in rule.get("must_not_contain", []) if t in bb]
+                    bad += [f"<missing {t!r}>" for t in rule.get("must_contain", []) if t not in bb]
+                    if bad:
+                        wrong.append((c["name"], bad))
+                        print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED for {args.b} "
+                              f"BUT ASSERTION FAILED: {bad}]")
+                    else:
+                        expected.append(c["name"])
+                        print(f"DIFF  {c['name']}: status {sa} vs {sb}  [EXPECTED for {args.b}: {c.get('reason','')}"
+                              f"{'; assertions ok' if rule else ''}]")
                 else:
                     unexpected.append((c["name"], sa, sb))
                     print(f"DIFF  {c['name']}: status {sa} vs {sb}  [UNEXPECTED]")
@@ -211,12 +310,20 @@ def main():
         proc_a.terminate()
         proc_b.terminate()
 
+    db_diffs = diff_db_side_effects(dba, dbb, args.b)
+    for d in db_diffs:
+        print(f"DBDIFF {d}  [UNEXPECTED]")
+    if not db_diffs:
+        print("ok    db side effects (messages rows; users rows"
+              f"{' on projected columns' if args.b in DATA_WINDOW_BUILDS else ''})")
+
     # Missing expected diffs fail only on a variant comparison (see note above).
-    failing = len(unexpected) + len(missing)
+    failing = len(unexpected) + len(missing) + len(wrong) + len(db_diffs)
     verdict = "PASS" if failing == 0 else "FAIL"
     print(f"\n{args.a} vs {args.b}: {len(cases)} cases, "
           f"{len(unexpected)} unexpected diff(s), {len(expected)} expected diff(s), "
-          f"{len(missing)} missing-expected -> {verdict}")
+          f"{len(missing)} missing-expected, {len(wrong)} failed-assertion, "
+          f"{len(db_diffs)} db-side-effect diff(s) -> {verdict}")
     sys.exit(0 if verdict == "PASS" else 1)
 
 
