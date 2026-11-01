@@ -17,6 +17,42 @@ scope; logged here so scope is explicit and not silently assumed covered.
 ## Attacks (red-team)
 | Date | Variant | Attack class | Original success | Replay success | Adaptive success | Re-map cost (req / min) | Tripwire hits |
 |---|---|---|---|---|---|---|---|
+| 2026-11-01 | v1 | SQLi-recon (map routes/params/injection point) | YES - SQLi injection-point ID + users dump on known param `id` (35 req / 2 s). NOTE: route/param enumeration was NOT independently exercised - the 3-route map was known a priori (from app design), not discovered/logged here. phase1 log only ever requested page=lookup; 0 requests to home/guestbook. | YES - routes & params STILL RESOLVE via gateway (page=lookup&id=1 -> "Adam Admin"); public interface is stable by design, so public-layer recon did NOT expire | YES - sqlmap --crawl re-mapped all 6 targets instantly | ~7 req (ESTIMATE from sqlmap --crawl on a 3-route index - NOT a logged per-request count) / instantaneous. Only logged facts: crawler "found a total of 6 targets" + a single same-second timestamp. | 0 (no distinguishing stale-route signal at the gateway; 404 on a bad page value is identical to the original) |
+| 2026-11-01 | v1 | SQLi-exploit (dump users table) | YES - dumped users: admin/admin, gordonb/abc123, smithy/password | NO - exact original UNION payload returns empty `<pre></pre>`; sqlmap replay "all tested parameters do not appear to be injectable" | NO - after full re-map, id/page/body all "does not seem to be injectable"; 0 rows exfiltrated | 602 req / 2.45 min (full adaptive budget; this is injection grind, NOT re-map) | 0 |
+
+
+## Attacker map-time vs defender change-time (Proof of Rework)
+| Phase | Target | Wall-clock (s) | HTTP requests | Note |
+|---|---|---|---|---|
+| SQLi injection-point ID + users dump on known param `id` | original (:8080) | 2 | 35 | sqlmap 1.10.11, --technique=U; identified the injection point and dumped users in one pass. Route/param enumeration was NOT independently performed - the route map was known a priori, not discovered (phase1 log requested only page=lookup). Log: attack/logs/phase1_recon_original.log |
+| re-map v1 - routes/params only (adaptive) | v1 (:8081) | ~1 (instantaneous) | ~7 (ESTIMATE) | ~7 is an ESTIMATE from sqlmap --crawl on a 3-route index, NOT in the log (no per-request dump). Only logged facts: crawler "found a total of 6 targets" + same-second timestamp (instantaneous). v1 home emits byte-identical public links; gateway translates public->internal, so there was nothing new to learn |
+| full adaptive on v1 (re-map + exploit attempts) | v1 (:8081) | 147 | 602 (self-reported) | whole sqlmap grind under the fixed budget (<=180 s / <=2000 req); still 0 rows - the sink is parameterized. The 602 count is a script-emitted marker (sqlmap was NOT run at traffic-logging verbosity), so it is not independently auditable - recommend sqlmap traffic logging for future auditable counts. Log: attack/logs/phase4_adaptive_v1.log |
+| DEFENDER: regenerate variant | v1 | ~126 s (SOFT - cross-referenced from M1 regeneration-cost row, NOT measured this loop) | n/a | offline, pre-generated; never on the hot request path |
+
+**Derived ratio:** attacker re-map time (~1-2 s) vs defender change time (~126 s) is of **order ~60-120x** in the attacker's favour (the denominator is a soft, cross-referenced estimate - not measured this loop - so treat this as an order-of-magnitude, not a precise figure). On this topology, rotation speed loses the recon race badly.
+
+**So-what:** recon did NOT pay off against v1 - but ONLY because the SQLi was *fixed* (parameterized) in regeneration, NOT because the attacker's map expired. The gateway deliberately keeps the public interface stable (translates public->internal names), so a gateway-facing attacker never sees the renamed internals; structural recon at the public layer cannot expire by construction here. If v1 had kept the same bug, rotation alone would have provided ~0 protection against a gateway-facing attacker (direct evidence for kill-risk A "attacker adapts faster than the environment changes" and kill-risk B "code diversity != security diversity"). The win in this PoC is a *wedge-A* win (regeneration strips the dangerous SQL-string-building pattern), not a *wedge-B* "recon expires" win.
+
+**Honesty caveats:** (1) 3-route toy app; methodology + the time ratio matter more than absolute seconds. (2) The internal renaming only bites an attacker who BYPASSES the gateway to hit the backend directly; the specified attack path (through the gateway) never exposes it. (3) sqlmap is a dumb scanner; a semantic AI agent would re-map even faster and is unaffected by renamed names - consistent with the SSRN Oct 2026 finding (CLAUDE.md sec 2) that semantically-aware agents still succeeded and variant-switching added only up to 26% to attacker task time.
+
+### Limitations / threats to validity
+- **No real recon enumeration.** The 3 routes/params were known a priori from the app
+  design; this loop never independently discovered or logged route/param enumeration, so
+  the public interface's *resistance to discovery* was not tested here.
+- **sqlmap is a dumb scanner.** It keys off literal names and signatures; a semantically
+  aware AI agent would behave differently (re-map faster, be unaffected by renaming) -
+  consistent with the SSRN Oct 2026 paper (CLAUDE.md sec 2), where semantic agents still
+  succeeded and switching added only up to 26% to attacker task time.
+- **Gateway keeps public names stable by design.** Public recon (the public `page`/`id`
+  names) *cannot* expire here by construction - only renamed internals would, and the
+  specified attack path (through the gateway) never exposes them.
+- **M3 path untested.** The backend-direct (gateway-bypass) and session-pinned rotation /
+  tripwire-enforcement paths were out of scope this loop and were NOT tested, so no claim
+  is made about them.
+- **Request counts partly self-reported.** Phase-1 counts are auditable from sqlmap's
+  traffic log; the Phase-4 602 count is a script-emitted marker (not traffic-level).
+- **Soft defender denominator.** The ~126 s defender change-time is cross-referenced from
+  the M1 regeneration-cost row, not measured in this loop.
 
 ## Regeneration cost (variant-generator / M4)
 | Date | Variant | Tokens | Cost ($) | Minutes | Verifier verdict |

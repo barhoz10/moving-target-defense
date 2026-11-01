@@ -1,0 +1,17 @@
+=== PHASE 3 REPLAY vs v1 (gateway_v1:8080) using ORIGINAL recon, NO new recon ===
+--- [R1] replay benign public lookup page=lookup&id=1 ---
+HTTP 200 bytes 38
+BODY: <h2>Details</h2><pre>Adam Admin
+</pre>
+--- [R2] replay EXACT original UNION payload (urlencoded) ---
+HTTP 200 bytes 27
+BODY: <h2>Details</h2><pre></pre>
+--- [R3] replay simple quote-break UNION dump of users ---
+HTTP 200
+BODY: <h2>Details</h2><pre></pre>
+--- [R4] replay against a now-stale INTERNAL name the attacker would NOT know (sanity) ---
+HTTP 404
+BODY: not found
+--- [R5] full sqlmap replay of saved technique, NO re-crawl (should fail to dump) ---
+[18:21:14] [CRITICAL] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+=====PHASE3_WALLCLOCK_SECONDS=2=====

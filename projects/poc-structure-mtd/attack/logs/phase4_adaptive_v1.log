@@ -1,0 +1,33 @@
+=== PHASE 4 ADAPTIVE on v1 (budget <=180s / <=2000 req), fresh recon allowed ===
+[18:21:35] [INFO] starting crawler for target URL 'http://gateway_v1:8080/index.php'
+do you want to normalize crawling results [Y/n] Y
+do you want to store crawling results to a temporary file for eventual further processing with other tools [y/N] N
+[18:21:35] [INFO] found a total of 6 targets
+[18:21:35] [INFO] testing if the target URL content is stable
+[18:21:36] [WARNING] target URL content is not stable (i.e. content differs). sqlmap will base the page comparison on a sequence matcher. If no dynamic nor injectable parameters are detected, or in case of junk results, refer to user's manual paragraph 'Page comparison'
+[18:21:36] [CRITICAL] target URL content appears to be heavily dynamic. sqlmap is going to retry the request(s)
+[18:21:36] [INFO] target URL content is not byte-stable but structurally stable; sqlmap will base the page comparison on the page structure
+[18:21:37] [INFO] target URL appears to have 1 column in query
+[18:23:24] [WARNING] POST parameter 'body' does not seem to be injectable
+[18:23:29] [WARNING] GET parameter 'page' does not seem to be injectable
+[18:23:29] [ERROR] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. You can give it a go with the switch '--text-only' if the target page has a low percentage of textual content (~17.86% of page content is text). If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent', skipping to the next target
+[18:23:29] [INFO] testing if the target URL content is stable
+[18:23:30] [WARNING] target URL content is not stable (i.e. content differs). sqlmap will base the page comparison on a sequence matcher. If no dynamic nor injectable parameters are detected, or in case of junk results, refer to user's manual paragraph 'Page comparison'
+[18:23:30] [CRITICAL] target URL content appears to be heavily dynamic. sqlmap is going to retry the request(s)
+[18:23:30] [INFO] target URL content is not byte-stable but structurally stable; sqlmap will base the page comparison on the page structure
+[18:23:31] [INFO] target URL appears to have 1 column in query
+[18:23:52] [WARNING] POST parameter 'body' does not seem to be injectable
+[18:23:57] [WARNING] GET parameter 'page' does not seem to be injectable
+[18:23:57] [ERROR] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. You can give it a go with the switch '--text-only' if the target page has a low percentage of textual content (~68.57% of page content is text). If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent', skipping to the next target
+[18:23:58] [INFO] testing if the target URL content is stable
+[18:23:58] [INFO] target URL content is stable
+[18:23:58] [WARNING] heuristic (basic) test shows that GET parameter 'id' might not be SQL injectable
+[18:23:59] [WARNING] GET parameter 'id' does not seem to be injectable
+[18:23:59] [ERROR] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent', skipping to the next target
+[18:23:59] [INFO] testing if the target URL content is stable
+[18:24:00] [INFO] target URL content is stable
+[18:24:00] [WARNING] heuristic (basic) test shows that GET parameter 'id' might not be SQL injectable
+[18:24:01] [WARNING] GET parameter 'id' does not seem to be injectable
+[18:24:01] [ERROR] all tested parameters do not appear to be injectable. Try to increase values for '--level'/'--risk' options if you wish to perform more tests. Rerun without providing the option '--technique'. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent', skipping to the next target
+=====PHASE4_WALLCLOCK_SECONDS=147=====
+=====PHASE4_HTTP_REQUEST_COUNT=602=====
