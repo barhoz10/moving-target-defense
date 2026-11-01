@@ -5,7 +5,9 @@ description: Use when adding, editing, merging or reviewing project context (CLA
 
 # GENER.NET project context manager
 
-Repo: `barhoz10/moving-target-defense` (private). Two founders, each with their own Claude, share context through this repo.
+Repo: `barhoz10/moving-target-defense` (private). Two founders share context through this repo - one works with Claude, the other with Codex.
+
+> This skill exists in two identical copies: `.claude/skills/gener-net-context/SKILL.md` (Claude Code) and `.agents/skills/gener-net-context/SKILL.md` (Codex). Whenever you change one, make the same change to the other in the same commit.
 
 ## Repo layout
 - `CLAUDE.md` - the single short source of truth: current state, decisions, ideas, open questions. Numbered sections.
