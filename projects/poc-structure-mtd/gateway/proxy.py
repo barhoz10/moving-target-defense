@@ -359,7 +359,12 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.dumps(stats).encode()
             self._send(200, {"Content-Type": "application/json"}, body)
             return True
-        if parts.path == "/_gw/rotate_session" and self.command == "POST":
+        if (parts.path == "/_gw/rotate_session" and self.command == "POST"
+                and (DECEPTION or ENFORCE)):
+            # Default-off parity: this endpoint exists ONLY on a deception/
+            # enforcement door. With flags off (plain M3 doors :8091-:8093) it
+            # is not recognized here and falls through to normal proxying, so
+            # those doors behave exactly as M3 (no such endpoint).
             # Per-session force-rotate: re-mint ONLY the calling session's map
             # (identified by its SID cookie). Other sessions are untouched. This
             # is the scoped counterpart to /_gw/rotate (which drops ALL maps).
@@ -385,18 +390,31 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     # -- M5a deception + enforcement helpers -------------------------------
-    def _enforce(self, sid, trigger, detail):
-        """ACT on a high-confidence attacker signal (ENFORCE only): quarantine
-        this session and force-rotate ONLY its map so held tokens go stale."""
+    def _enforce(self, sid, trigger, detail, quarantine=True):
+        """ACT on an attacker signal (ENFORCE only): force-rotate ONLY this
+        session's map so held tokens go stale, and -- for HIGH-CONFIDENCE
+        signals only (decoy hit, honeytoken replay) -- permanently quarantine
+        the session.
+
+        A STALE/foreign token is NOT high-confidence: a legitimate client whose
+        in-flight request still carries old tokens after a global POST
+        /_gw/rotate also trips it. Permanently quarantining that client would
+        brick it (every later request -> not-found) even though the M3 design is
+        that old sessions simply drain and the client recovers on reload. So for
+        trigger="stale" we pass quarantine=False: we still count it and
+        force-rotate its map, but we do NOT add it to QUARANTINED, so the next
+        clean request re-mints and the legit client recovers."""
         global FORCED_ROTATIONS
         if not ENFORCE:
             return
         with _LOCK:
-            QUARANTINED.add(sid)
+            if quarantine:
+                QUARANTINED.add(sid)
             if sid in SESSIONS:
                 SESSIONS[sid] = mint_session_map()
             FORCED_ROTATIONS += 1
-        print(f"ENFORCE action=quarantine+force_rotate sid={sid} "
+        action = "quarantine+force_rotate" if quarantine else "force_rotate"
+        print(f"ENFORCE action={action} sid={sid} "
               f"trigger={trigger} token={detail}", flush=True)
 
     def _not_found(self, extra):
@@ -518,8 +536,10 @@ class Handler(BaseHTTPRequestHandler):
                 TRIPWIRE_HITS += 1
             token = parts.query.split("&", 1)[0][:40]
             print(f"TRIPWIRE sid={sid} token={token}", flush=True)
-            # M5a: a stale/foreign token is also an attacker signal -> enforce.
-            self._enforce(sid, "stale", token)
+            # M5a: a stale/foreign token is a LOW-confidence signal (a legit
+            # client can trip it after a global rotate) -> force-rotate its own
+            # map but do NOT permanently quarantine, so it recovers on reload.
+            self._enforce(sid, "stale", token, quarantine=False)
             nf_query = translate_query("page=__gw_tripwire_nf__")
             try:
                 status, hdrs, payload = self._forward(parts.path, nf_query, None)
