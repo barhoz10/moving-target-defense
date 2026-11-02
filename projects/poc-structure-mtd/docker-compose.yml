@@ -162,6 +162,32 @@ services:
     networks: [lab, noegress]
     depends_on: [target]
 
+  # M5b: the COMBINED "everything" door on :8095. The one setup that did not
+  # exist yet for the four-setup matrix: M-ISO isolation (broker-backed iso app
+  # with the password-free projection, so the data boundary is in play) + M5a
+  # deception/enforcement + session-pinned rotation, all in front of the SAME
+  # broker-backed v2-buggy app that :8093 fronts. UPSTREAM is target_v2b_iso
+  # (projection only, no path to username/password); flags turn on rotation
+  # (SESSION_PINNING), decoys/honeytokens (DECEPTION) and the acting tripwire
+  # (ENFORCE). Route-map is the v2-buggy map, identical to gateway_v2b_iso.
+  gateway_all:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v2b_iso:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+      DECEPTION: "1"
+      ENFORCE: "1"
+    volumes:
+      - ./target/variants/v2-buggy/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8095:8080"   # combined (isolation + deception + rotation) door
+    # Same networks as gateway_v2b_iso: lab = host port publishing; noegress =
+    # attacker reach; iso_internal = the only path to target_v2b_iso.
+    networks: [lab, noegress, iso_internal]
+    depends_on: [target_v2b_iso]
+
   attacker:
     build: ./attacker
     # M2 egress deferral: the attacker sits ONLY on `noegress` (internal:true),
@@ -170,13 +196,13 @@ services:
     # `noegress` too. See the networks block for why `lab` itself stays non-
     # internal (host port publishing needs it).
     networks: [noegress]
-    depends_on: [gateway, gateway_v1_sp, gateway_v2b_sp, gateway_v2b_iso, gateway_decoy]
+    depends_on: [gateway, gateway_v1_sp, gateway_v2b_sp, gateway_v2b_iso, gateway_decoy, gateway_all]
 
 networks:
   lab:
     driver: bridge
     # Host-facing door network: gateways publish
-    # 127.0.0.1:{8080,8081,8091,8092,8093} here and reach the target_*
+    # 127.0.0.1:{8080,8081,8091,8092,8093,8094,8095} here and reach the target_*
     # upstreams (except target_v2b_iso, which is only on iso_internal). Kept internal:false ON PURPOSE:
     # an `internal:true` bridge cannot publish ports to the host (Docker drops
     # the mappings), which would make the gateway doors unreachable from the
