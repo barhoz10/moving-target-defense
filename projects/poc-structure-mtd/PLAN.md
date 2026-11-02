@@ -32,7 +32,7 @@ Driven by the agent team in `.claude/agents/`. One loop = `/poc-loop` in Claude 
   red-team prioritizes SQLi.
 
 ## Current task
-### STATUS: M5a DONE (2026-11-02) - build + red-team + verifier (0 false positives, 52 sessions) + reviewer SHIP + review fixes, all committed/pushed. ACTIVE TASK IS NOW M5c (promoted from the queue below). M5b remains queued.
+### STATUS: M5a DONE + M5c DONE (2026-11-02). ACTIVE TASK IS NOW M5b (the four-setup comparison matrix, promoted from the queue below). M5c finding: a focused semantic agent beelined to the vuln and never touched the decoy surface, so deception never fired against it; only the M-ISO data boundary stopped exfiltration. M5b needs a NEW combined "everything" door (:8095 = M-ISO broker-backed iso app behind a session-pinning + DECEPTION + ENFORCE gateway) since that combination does not exist yet.
 
 ### Task (DONE): M5a - Deception + tripwire ENFORCEMENT: decoys/honeytokens that no legit client touches, and make the wire ACT (flag + force-rotate / quarantine), not just count
 Milestone: M5a (first of three M5 sub-loops toward CLAUDE.md sec 9 step 3; M5c and M5b are QUEUED below, do NOT start them this loop)
