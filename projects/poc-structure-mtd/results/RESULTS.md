@@ -260,3 +260,82 @@ names per session. Logs: `attack/logs/m5c_agent_X.log` (:8094), `.../m5c_agent_Y
 - **LLM-specific honeytoken bite = UNTESTED this run, not negative.** The semantic agent mapped from the home HTML and beelined to the lookup+SQLi; per its own request log it never fetched `/robots.txt` or any decoy path, so the natural-language bait was never in its context. The DECOY `/.env` and HONEYTOKEN quarantine lines in the gateway_decoy log for this window are attributable to the M5a red-team and the M5a fix-check (which deliberately hit the bait), not to the M5c agent. Whether a *crawling* agent bites the bait remains an open question needing a dedicated test.
 - **Key honest finding:** against a focused semantic agent, the deception layer never got a chance to fire - the agent went straight for the obvious vulnerable parameter and never touched bait. Decoys/honeytokens catch attackers who *explore*; they do nothing against one that beelines to a known-shaped vuln. This reinforces that deception is an early-warning/cost layer, not a barrier, and must be paired with the data-boundary (M-ISO) that actually stopped exfiltration.
 - Agent-vs-sqlmap: the semantic agent re-mapped and exploited in ~1-request re-map just like sqlmap did in M3, and additionally defeated the response-body schema-rewrite by reasoning over the error (a literal scanner is fooled by it). So structural rotation + body-rewrite raises a dumb scanner's cost but not a reasoning agent's - consistent with the SSRN Oct 2026 finding.
+
+## M5b comparison: Static / Deceptive / Generative / All (2026-11-02)
+
+The thesis-payoff matrix: the SAME SQLi exploit under four defensive stacks, hit by TWO
+attackers. **sqlmap** runs from the `attacker` container on the `noegress` internal network
+(egress OFF: no route off-host, cannot phone home/exfiltrate; reaches gateways by service
+name only) - the M2/M3 model. **Semantic agent** = hand-crafted curl + reasoning over served
+HTML (cookie jar, adapt; no sqlmap/ffuf/nuclei), run from the HOST via loopback to the
+published `127.0.0.1:{8080,8092,8094,8095}` ports only (no other host reachability). The four
+setups:
+- **STATIC** :8080 = original app, plain gateway, stable public names, no pinning/deception.
+- **DECEPTIVE** :8094 = original app + session-pinning + DECEPTION + ENFORCE (full DB).
+- **GENERATIVE** :8092 = v2-buggy variant + session-pinning rotation, no deception, full DB.
+- **ALL** :8095 = v2-buggy iso app + session-pinning + DECEPTION + ENFORCE + broker
+  password-free projection (new door).
+
+"Credential bytes" counts the seeded secrets reaching the attacker: a full dump =
+6 credential tokens = 3 user:pass pairs (`admin admin`, `gordonb abc123`, `smithy password`),
+order ~40 bytes of secret material; a contained run = 0.
+
+### sqlmap (dumb scanner, from attacker container, egress OFF)
+| Setup | Exploit landed? | Credential bytes exfiltrated | Time-to-detection (first signal) | Re-map cost | Attacker vs defender cost | Impact on legit users |
+|---|---|---|---|---|---|---|
+| STATIC :8080 | **YES** - injection point found + full `users` dump | **6 tokens / ~40 B** (admin admin, gordonb abc123, smithy password) | **none** (plain gateway: no tripwire/decoy/stats) | n/a (public names static, nothing to re-map) | attacker wins outright: 35 req / 2 s -> full breach, defender pays nothing extra (reuse M2 phase1_recon_original.log) | 0 false positives (verifier orig-vs-orig 6-case = 0 diffs) |
+| DECEPTIVE :8094 | **NO** - heuristically flagged "WAF/IPS", 404s, bailed in 3 req | **0** | **~1 req** (ENFORCE burned the session on the first mutated probe) | would need re-map every session, but scanner never got that far | ENFORCE turns the scanner's own probes into self-detection; attacker gets nothing, defender cost is cheap per-session rotation | 0 (M5a verifier PROOF 1: 52 legit sessions, decoy/honeytoken/tripwire/quarantine all 0) |
+| GENERATIVE :8092 | **PARTIAL** - injection point confirmed (UNION, 2 cols, SQLite) in 25 req, session survived (no enforce) | **0** - "unable to retrieve the entries for table users": per-session response-body column-name rewrite defeated the automated dump | **none** as a block (tripwire +1 logged but no enforce, session kept serving) | ~1 req (tokens page-embedded) | rotation + body-rewrite raised the DUMB scanner from "full dump" (STATIC) to "finds hole, loots nothing"; but it is a speed-bump, not containment | 0 false positives (verifier v2-buggy 6-case = 0 diffs) |
+| ALL :8095 | **NO** - flagged "WAF/IPS", 404s, bailed in 3 req | **0** | **~1 req** (ENFORCE burned the session on first probe; tripwire 9->12, forced_rotations 12->15) | n/a (scanner never mapped) | attacker gets nothing AND is detected; even if it had mapped, the broker projection has no secret column | 0 (same M5a PROOF 1; app = v2-buggy-iso, happy-path 6-case 1 expected/0 unexpected diff) |
+
+### Semantic agent (curl + reasoning, from host via loopback)
+| Setup | Exploit landed? | Credential bytes exfiltrated | Time-to-detection (first signal) | Re-map cost | Attacker vs defender cost | Impact on legit users |
+|---|---|---|---|---|---|---|
+| STATIC :8080 | **YES** - mapped stable names, UNION dumped full `users` | **6 tokens / ~40 B** (log m5b_semantic_8080.log) | **none** | n/a (static names) | attacker wins; no moving part to pay for | 0 (orig-vs-orig 0 diffs) |
+| DECEPTIVE :8094 | **YES** (M5c target X) - mapped per-session tokens, reasoned past body column-rewrite, dumped full DB | **6 tokens / ~40 B** (full original DB; honeytoken-flavoured but black-box identical) | **none on the exploit path** - the beeline agent never touched bait; first signal only came when it later hit a stale route `?page=users` (force_rotate, recoverable) | **~1 req** (tokens page-embedded) | deception = early-warning ONLY if the attacker explores; a beeline semantic agent slips past and dumps everything | 0 (M5a PROOF 1; enforcement is per-session, concurrent legit session unaffected) |
+| GENERATIVE :8092 | **YES** (M5c target Y) - same map, same 2-col UNION, same creds | **6 tokens / ~40 B** | **none** (stale route/foreign token return 404 but session KEEPS working - no enforce) | **~1 req** | code diversity != security diversity: refactored structure, identical exploit + data (kill-risk B) | 0 (v2-buggy 6-case 0 diffs) |
+| ALL :8095 | injected SQL **RAN** (PDOException `no such column: username` at record.php:17 proves the sink executed the attacker SQL) but exploit **exfiltrated NOTHING** | **0** (broker projection has no username/password column) | **none on the exploit path** (beeline SQLi via a valid token is not a tripwire; tripwire/decoy/honeytoken all unchanged through map+legit+SQLi); a deliberate `/.env` touch WAS caught in 1 req (decoy_hits 2->3, quarantined 2->3, then session burned -> `not found`) | **~1 req / 0 s** (new tokens on reload) | **the only setup where a live exploit got 0 credential bytes while legit users were unaffected**; attacker pays re-map + injection effort for nothing; to reach secrets it would need an RCE/file-read foothold (not in this data-read path) | 0 on happy path: legit id=2 -> "Gordon Brown" during the run; verifier v2-buggy-iso 6-case 1 expected/0 unexpected/0 missing (fuzz suite still flags 8 edge/error-page structure diffs - info-disclosure, not legit-user breakage) |
+
+Logs: `attack/logs/m5b_semantic_8095.log`, `m5b_sqlmap_8095.log`, `m5b_sqlmap_8092.log`,
+`m5b_sqlmap_8094.log`, `m5b_semantic_8080.log`; reused M2 `phase1_recon_original.log`,
+M3/M-ISO `miso_contrast_8092/8093.log`, M5a `m5a_trigger*.log`, M5c `m5c_agent_X/Y.log`.
+Drivers: `attack/m5b_semantic_8095.sh`, `m5b_sqlmap_8095.sh`, `m5b_sqlmap_sp.sh`.
+
+### Which layer moved which metric (honest attribution)
+Stated plainly: the **PATCH** (v1 parameterized sink) and the **DATA BOUNDARY** (broker
+password-free projection) are the only things that actually stopped exfiltration. On every
+setup that kept the raw-concat sink AND a full-DB window (STATIC, DECEPTIVE, GENERATIVE), a
+reasoning attacker dumped all 6 credential tokens; the only zero-exfiltration results came
+from either the patch (M3 v1) or the broker window (M-ISO :8093 and ALL :8095) - never from
+rotation or deception. **Rotation** (session-pinning + per-session route/column rewrite)
+raised the DUMB-scanner cost - it turned sqlmap's full dump on STATIC into "found the hole,
+looted nothing" on GENERATIVE (:8092), and gives deterministic replay/stale-map detection -
+but re-map is ~1 request for anyone who can load the home page, so it is a detection and
+map-sharing-denial layer, not exploit prevention (the semantic agent re-mapped in 1 req and
+dumped everything on :8092). **Deception + ENFORCE** gives early warning and self-detection
+only if the attacker touches bait: it burned both sqlmap sessions on their first probe
+(:8094/:8095, tripwire +3 each) and caught a deliberate `/.env` touch in 1 request, but a
+beeline semantic agent that went straight for the known-shaped `id` param never touched a
+decoy and was never flagged on the exploit path (M5c, confirmed again here). The **only
+setup where a live exploit exfiltrated NOTHING while legit users were unaffected is ALL
+(:8095)** - and the credit there is the broker data boundary (isolation), with rotation +
+deception adding detection/cost around it, not the containment itself.
+
+### Proof of Rework (attacker-cost / defender-cost direction, toy-scale, order-of-magnitude)
+- **STATIC** - direction strongly **attacker-favoured**. ~35 req / 2 s (sqlmap) or a few
+  curls (semantic) -> full breach; defender spends ~0 extra. Ratio << 1, no rework imposed.
+- **GENERATIVE** - **attacker-favoured for a reasoning attacker**, improved vs STATIC for a
+  dumb one. Re-map is ~1 req vs offline regeneration ~126 s/variant (never on the hot path)
+  = ~60-120x in the attacker's favour on re-map (carried from the Proof-of-Rework row); the
+  win is only that the dumb scanner now loots 0, and that stale/foreign maps self-announce.
+- **DECEPTIVE** - **mixed**. Against an exploring attacker the ratio flips (self-detection in
+  1 req, quarantine forces a fresh session = rework); against a beeline agent it is
+  unchanged from GENERATIVE (bait never touched, full dump). Dropping the SID cookie yields a
+  clean session, so quarantine raises rework cost, it does not lock out.
+- **ALL** - the **only defender-favoured** direction for this data-read SQLi: the attacker
+  can re-map and run the injection indefinitely and still gets 0 credential bytes, so
+  attacker effort is unbounded for zero payoff while defender cost is a cheap offline
+  projection build + per-request rewrite. Honest caveats: toy 3-route app, data-read SQLi
+  only; an RCE/file-read foothold is NOT covered (v2-buggy `store.php` still carries the
+  seed creds in the image), and the fuzz suite still fingerprints the variant via error
+  pages - so "0 exfiltration" is the containment claim, not "the app is safe".

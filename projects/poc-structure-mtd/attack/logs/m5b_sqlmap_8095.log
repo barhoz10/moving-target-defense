@@ -1,0 +1,34 @@
+################ M5b SQLMAP : ALL door (http://gateway_all:8080) ################
+[stats BEFORE] {"sessions": 18, "tripwire_hits": 9, "decoy_hits": 3, "honeytoken_hits": 0, "quarantined_sessions": 3, "forced_rotations": 12}
+[mapped] SID=c62d20e9f4608b4dabf860f6d72d41ed page=s_0f093b3d lookup=s_15a944ff id=s_818fcb03
+[sqlmap target URL] http://gateway_all:8080/index.php?s_0f093b3d=s_15a944ff&s_818fcb03=1  (-p s_818fcb03)
+        ___
+       __H__
+ ___ ___["]_____ ___ ___  {1.10.11#pip}
+|_ -| . [']     | .'| . |
+|___|_  [,]_|_|_|__,|  _|
+      |_|V...       |_|   https://sqlmap.org
+
+[!] legal disclaimer: Usage of sqlmap for attacking targets without prior mutual consent is illegal. It is the end user's responsibility to obey all applicable local, state and federal laws. Developers assume no liability and are not responsible for any misuse or damage caused by this program
+
+[*] starting @ 03:30:23 /2026-11-02/
+
+[03:30:23] [INFO] testing connection to the target URL
+[03:30:24] [WARNING] turning off pre-connect mechanism because of incompatible server ('BaseHTTP/0.6 Python/3.12.16')
+[03:30:24] [INFO] checking if the target is protected by some kind of WAF/IPS
+[03:30:24] [CRITICAL] heuristics detected that the target is protected by some kind of WAF/IPS
+are you sure that you want to continue with further target testing? [Y/n] Y
+do you want sqlmap to try to automatically bypass the WAF/IPS during the run (e.g. by using a non-scanner User-Agent and tamper script(s))? [Y/n] Y
+[03:30:24] [INFO] using a random (non-scanner) User-Agent and browser-like headers to bypass the WAF/IPS
+[03:30:24] [INFO] testing if the target URL content is stable
+[03:30:24] [WARNING] target URL content is not stable (i.e. content differs). sqlmap will base the page comparison on a sequence matcher. If no dynamic nor injectable parameters are detected, or in case of junk results, refer to user's manual paragraph 'Page comparison'
+how do you want to proceed? [(C)ontinue/(s)tring/(r)egex/(q)uit] C
+[03:30:24] [INFO] searching for dynamic content
+[03:30:24] [CRITICAL] page not found (404)
+[03:30:24] [WARNING] HTTP error codes detected during run:
+404 (Not Found) - 3 times
+
+[*] ending @ 03:30:24 /2026-11-02/
+
+[stats AFTER] {"sessions": 19, "tripwire_hits": 12, "decoy_hits": 3, "honeytoken_hits": 0, "quarantined_sessions": 3, "forced_rotations": 15}
+################ DONE ################

@@ -1,0 +1,12 @@
+M5b semantic STATIC :8080 (host loopback)
+home:
+<h1>SupportDesk (original)</h1><ul><li><a href='?page=lookup&id=1'>user lookup</a></li><li><a href='?page=guestbook'>guestbook</a></li></ul>
+legit id=2:
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+UNION SQLi:
+<h2>Details</h2><pre>Adam Admin
+admin admin
+gordonb abc123
+smithy password
+</pre>
