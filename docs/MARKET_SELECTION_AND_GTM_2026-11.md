@@ -1,164 +1,234 @@
-# GENER.NET — בחירת שוק ואסטרטגיית Go-to-Market
+# GENER.NET — Market Selection and Go-to-Market Strategy
 
-> **עודכן:** 2026-11-03 | **סטטוס:** המלצת מחקר, לא החלטת מייסדים | **תחום:** GENER.NET / GENTERNET / Generative Moving Target Defense  
-> **מסמך משלים:** [רשימת מועמדים לפיילוטים בישראל ובארה״ב](./PILOT_PROSPECTS_IL_US_2026-11.md)  
-> **בסיס מוצר:** [CLAUDE.md](../CLAUDE.md) · [THE_GENERATED_INTERNET](./THE_GENERATED_INTERNET.md) · [PRD v1.2](./GENER-NET-PRD-v1-2.md)
+> **Updated:** 2026-11-03 · **Status:** Research recommendation, not an approved founder decision · **Product:** Generative Moving Target Defense  
+> **Companion:** [Israel and U.S. pilot prospects](./PILOT_PROSPECTS_IL_US_2026-11.md) · **Product context:** [CLAUDE.md](../CLAUDE.md), [The Generated Internet](./THE_GENERATED_INTERNET.md), [MVP PRD v1.2](./GENER-NET-PRD-v1-2.md)
 
-## 1. המלצה ניהולית — מה לעשות עכשיו
+## TL;DR
 
-**הבחירה המומלצת לשלב הראשון:** B2B, בעיקר חברות SaaS ופורטלים עסקיים בגודל קטן-בינוני / Mid-Market שמפעילות אפליקציית Web בבעלותן, עם צוות הנדסה עצמאי ויכולת לאשר בדיקה על רכיב מבודד. להתחיל במכירה טכנית ישירה מהמייסדים (Founder-led), בישראל לצורך גישה מהירה לשיחות, ובארה״ב במקביל לצורך ניסויים על קוד של מוצרים ציבוריים ופתיחת שוק מסחרי.
+**Start with B2B SaaS / application-owning mid-market companies, not B2C, mass-market WordPress, or bank-sized enterprises.** Target organizations that own a first-party web application, have a development team and staging environment, and can authorize a small, measurable security experiment.
 
-**לא מתחילים** מ-B2C, מתוסף WordPress המוני, משכתוב כל האפליקציה או ממכירה לבנקים גדולים. אלה ערוצי התרחבות או שווקים אפשריים לאחר הוכחת אימות ובטיחות.
+**First product wedge:** verified, behavior-preserving diversification of **one isolated web component**, combined with isolation and deception. Position it as **Verified Adaptive Application Defense**, not as automatic vulnerability elimination or full-site regeneration.
 
-**הניסוי המסחרי הראשון:** רכיב First-party Web אחד של הלקוח, רצוי ממשק ניהול / יבוא מידע / עיבוד מסמכים שאפשר לשחזר ב-Staging, תוך שמירה על URL/חוזה API חיצוני יציב. מפרידים בין חקר המנגנון לבין הבטחת תוצאות אבטחה; אין לייחס לרוטציה בלבד יכולת תיקון חולשות הרשאות או Runtime.
+**First distribution channel:** founder-led technical outreach, with reproducible demonstrations on locally deployed software. Expand into technical content, security partners and eventually MSP/MSSP, hosting and OEM only after repeatable deployments.
 
-**המיצוב הראשוני:** **Verified Adaptive Application Defense** — גיוון מאומת של רכיבי אפליקציה, יחד עם בידוד ו-Deception, במטרה להפחית שימוש חוזר בניצולים ולצמצם השפעה של פשרה.
+**Most important validation:** Does generative diversity add measurable protection **beyond** conventional controls and static isolation/deception, without breaking users or costing more than the threat it mitigates?
 
-## 2. נקודת המוצא — מה קיים ומה עדיין לא מוכח
+## Action Items — Start Here
 
-לפי [קובץ ההקשר של הפרויקט](../CLAUDE.md), GENER.NET נמצא בשלב רעיון/ולידציה מוקדמת, עם דמו SupportDesk / Transform Defense Lab. ההעדפה הטכנית המתועדת היא **STRUCTURE-first**: שינוי רכיבים פנימיים ושמירת התנהגות, לפני קפיצה להמרת Tech Stack מלאה. עם זאת, [PRD v1.2](./GENER-NET-PRD-v1-2.md) עדיין כולל יעד רחב יותר של המרת PHP אל React/FastAPI. **זו אי-התאמה בהיקף ה-MVP שצריך לסגור; אין למכור המרה מלאה כאילו כבר הוכחה.**
+| Priority | Action | Owner | Evidence of completion |
+|---|---|---|---|
+| **P0** | **Resolve MVP scope:** choose structure-first component diversification vs. full PHP-to-React/FastAPI conversion. | Founders + engineering | One agreed pilot architecture and an explicit v0 exclusion list |
+| **P0** | **Build a reproducible four-arm benchmark** on one locally controlled app: static; static + isolation; static + isolation + deception; generative + isolation + deception. | Engineering | Comparable attack results, regression tests, deployment cost and rollback log |
+| **P0** | **Interview 15–20 buyers/champions** (CTO, VP Engineering, AppSec) in the selected ICP. | Founders | Recorded pain, alternatives, deployment objections, buying process and willingness to pay |
+| **P1** | **Approach the first eight prospects** in the [prospect list](./PILOT_PROSPECTS_IL_US_2026-11.md). | Founders | Five substantive technical conversations; no unapproved tests of third-party systems |
+| **P1** | **Define a staging-only pilot charter** with one component, 1–3 workflows, explicit authorization and success/stop criteria. | Engineering + security | Written scope, customer owner, synthetic data and rollback plan |
+| **P1** | **Test paid-pilot pricing** only after discussing operational value and implementation cost. | Founders | At least two explicit price/approval conversations, ideally one paid pilot |
+| **P2** | **Revisit partners/hosting and enterprise** after 3–5 repeatable installations. | Founders | Installation playbook with limited customer-specific engineering |
 
-מנגנון המוצר המוצע: קוד מקור/חוזה ובדיקות → יצירת וריאנט אופליין → Differential Tests + Replay + Fuzzing + בדיקות הרשאה → קבלת וריאנט רק לאחר אימות → Gateway שמסתיר שינוי פנימי → מעבר מבוקר עם Rollback → מנגנוני Isolation ו-Deception.
-
-מה כן ניתן לשער: תוקף שמסתמך על מיפוי מבני ישן עלול לאבד יתרון לאחר החלפה. **מה לא הוכח:** חסינות כללית בפני AI attackers, הפחתת SQLi/IDOR בכל מקרה, או שקילות אמינה על מוצרי Production מורכבים.
-
-## 3. ראיות שוק — הפרדה בין אינדיקציות לבין TAM
-
-| ממצא מגובה | מה הוא כן אומר | מה הוא לא אומר |
-|---|---|---|
-| Gartner: תחזית של **$244B** להוצאות אבטחת מידע בעולם ב-2026 [S1] | קיים תקציב סייבר משמעותי | זה **לא** גודל השוק הישיר של מוצר Regeneration |
-| Verizon DBIR 2026: ניצול חולשות היה נקודת הכניסה בכ-**31%** מהפריצות במאגר שנבחן [S2] | חולשות תוכנה נשארות בעיה מרכזית | רוטציה בהכרח פותרת אותן |
-| סקר IANS ל-628 CISOs: כ-**70%** איחדו או מאחדים כלי אבטחה [S3] | קשה להוסיף מוצר חדש ל-Stack | שכל לקוח יסכים לקנות עוד כלי |
-| Cloudflare Pro סביב **$20 לחודש בחיוב שנתי**; Wordfence Premium **$149 לשנה** [S4,S5] | ב-SMB הקטן יש חלופות בסיסיות בעלות נמוכה | שאין תקציב אבטחה ליישומים עסקיים קריטיים |
-| DataDome מפרסמת Essentials בכ-**$3,830 לחודש** [S6] | לקוחות מסוימים משלמים הרבה על Bot/Fraud Defense | שזהו מחיר הייחוס למוצר GENER.NET |
-| מחקר מוקדם מאוקטובר 2026: 60 וריאנטים מאומתים ב-2 אפליקציות, 27/27 מיפויים ישנים נכשלו בהחלפת Session; מתקפות סמנטיות לא בהכרח נכשלו [S7] | גיוון מבני מאומת אפשרי במסגרת מחקרית מצומצמת | הוכחת שיפור רחבה ומובהקת באבטחת Production |
-| מחקר USENIX 2025 הציג טכניקות Deception נגד סוכני LLM בסביבה ניסויית [S8] | יש בסיס מחקרי לשכבת ההטעיה | שהטכניקות לבדן מספיקות להגנה על לקוח |
-
-**הערכת TAM/SAM:** בשלב הזה אין מספר אמין לשוק הישיר של Verified Generative MTD. רצוי לחשב Bottom-Up: מספר חברות רלוונטיות בשוק יעד × שיעור חברות בעלות רכיב מתאים להטמעה × שיעור קנייה מוכח × ACV שנמדד בפיילוטים. לא להעתיק את גודל שוק הסייבר כ-TAM.
-
-## 4. בחירת סגמנט — דירוג עבודה
-
-הציונים הבאים הם **שיפוט אסטרטגי** (1–5), לא סקר שוק. כל ציון מבטא את ההתאמה למצב המוצר היום.
-
-| סגמנט | כאב/ערך | נכונות לשלם | גישה ל-POC | התאמה ל-MVP | החלטה |
-|---|---:|---:|---:|---:|---|
-| B2C | 1 | 1 | 2 | 1 | לא |
-| אתר תדמית / Micro-SMB | 2 | 1 | 4 | 2 | לדחות |
-| SMB עם אפליקציה עסקית בבעלותו | 3 | 3 | 4 | 3 | בדיקה משנית |
-| **B2B SaaS / Mid-Market** | **4** | **4** | **3** | **4** | **שוק ראשון** |
-| Fintech/Insurtech בינוני | 5 | 4 | 2 | 3 | גל שני, לאחר הוכחה |
-| Bank / Enterprise גדול | 5 | 5 | 1 | 2 | לקוח עתידי, לא התחלה |
-| MSP/MSSP / Hosting | 4 | 3 | 2 | 2 | ערוץ הפצה מאוחר |
-| פלטפורמות AI App Builders | 3 | 3 | 3 | 2 | אופציית Platform, לא Wedge ראשון |
-
-**למה B2B ולא B2C?** הקונה צריך לשלוט בקוד, ב-Gateway ובסביבת הריצה. לצרכן פרטי בדרך כלל אין שליטה כזו.
-
-**למה לא WordPress לכל עסק?** מחיר יחידה קטן, תחרות מול WAF/Plugin זולים, שוני גדול בין תוספים, וסיכון לעלות אימות/תחזוקה גבוהה. אם נגיע למוצר Plug-and-Play שניתן להפצה ב-Hosting, זו עשויה להיות הזדמנות נפח משמעותית.
-
-**למה לא Enterprise ראשון?** כניסה ארוכה, דרישות אבטחת ספק, ביקורת ארכיטקטורה, רכש ושאלות קשות על קוד שנוצר ב-AI. אפשר לקיים שיחות Discovery עם Enterprise, אך להימנע מהתחייבות הטמעה מוקדמת.
-
-## 5. ICP — Ideal Customer Profile לחיפוש
-
-| שדה | קריטריון עבודה |
-|---|---|
-| חברה | B2B SaaS / פורטל תפעולי; בערך 30–500 עובדים (לא תנאי קשיח) |
-| צוות | בעלות פנימית על Back-end, QA ו-DevOps; בערך 5–50 מהנדסים |
-| מוצר | Web app עם Login, Private First-party API, פעולות על נתוני משתמשים |
-| תשתית | Staging, CI, בדיקות E2E/API, יכולת הרצת עותק מבודד |
-| התאמה טכנולוגית ראשונה | עדיפות ל-PHP/Laravel או ל-Stack שכבר נבדק בדמו; לא להניח Stack של חברה ללא ראיה |
-| אירוע קנייה | הוצאה משמעותית על AppSec, לחץ מצד לקוחות Enterprise, צורך בהגנה על רכיב שנחשף לקלט חיצוני |
-| Buyer | CTO / VP Engineering / Head of AppSec; בלקוח גדול CISO מאשר תקציב |
-| Champion | Security Engineer / AppSec / Platform Engineering |
-| Red flags | אין גישה ל-Staging; API ציבורי שחייב להישאר קבוע; קוד ללא Tests; תלות בסליקה/ליבת הזדהות; איסור על קוד AI |
-| גיאוגרפיה | ישראל לשיחות ראשונות; ארה״ב לשוק ותוכניות Design Partner עם קוד שניתן לבחון כחוק |
-
-**תנאי סף לפיילוט:** אישור בכתב לבצע ניסוי, בעלים טכני מוגדר, רכיב שניתן לבודד, תרחישי קבלה, נתוני בדיקה סינתטיים, Rollback ותוכנית מדידה מוסכמת.
-
-## 6. Wedge מוצרי — מה מוכרים ומה לא
-
-**מוכרים:** ״נבחן האם גיוון ורוטציה של רכיב מסוים, לאחר Verification ובשילוב Isolation + Deception, מקטינים ניצול חוזר ואינם פוגעים בהתנהגות העסקית״.
-
-**לא מוכרים:** ״אנחנו משנים את כל האתר אוטומטית והוא נעשה חסין לפריצה״; ״אנחנו מתקנים SQLi / Broken Access Control רק באמצעות שינוי נתיבים״; ״אנחנו פתרון חלופי ל-Patching, WAF או IAM״.
-
-אתר לקוח חייב להשאיר URL ציבורי, Login, Webhooks ואינטגרציות יציבים. API ציבורי של צד שלישי לא נכלל ב-v1 אלא אם יש שכבת תאימות מוכחת. אפשר להתחיל ב-Partial Coverage: מה שלא מופה ועבר אימות ממשיך לפעול ללא שינוי.
-
-**דוגמה אחראית:** אירוע PHP2Shell באוקטובר 2026 [S9] ממחיש סיכון Runtime. שינוי שמות נתיבים אינו מתקן פגיעות בתוך PHP; נדרש Patch, ולעתים בידוד או הפעלת מימוש **שאינו נשען** על Runtime פגיע, לאחר אימות מלא.
-
-## 7. Go-to-Market — סדר ערוצים
-
-1. **Founder-led technical outreach (מייד):** 20–30 חשבונות מדויקים, התאמה של הדמו לקונטקסט, שיחה עם CTO/Head of AppSec, פיילוט Staging קצר. זה מנוע הלמידה והמכירה הראשון.
-2. **Open/source-available demonstrators (מייד ובמקביל):** הרצת עותק מקומי של Snipe-IT, ובכפוף לרישיון גם Invoice Ninja. תוצר: דוח השוואתי שניתן לשחזור. *שימוש בקוד ציבורי אינו מהווה הרשאה לבדוק את שרתי החברה.*
-3. **Content + GitHub / Developer-led (לאחר דמו תקף):** Defense Lab, Benchmark שקוף, דוגמות בדיקה, אימות מקצה לקצה. לא לחשוף קוד/נתוני לקוחות ללא אישור.
-4. **שותפי Pentest/Red Team (לאחר הוכחת ערך):** הערכה עצמאית של תועלת דינמית לעומת פתרונות קיימים.
-5. **MSP/MSSP ו-Hosting (לאחר 3–5 התקנות חוזרות):** ערוץ הפצה בתנאי שתהליך ההטמעה אינו Custom Project.
-6. **Cloud Marketplace / OEM (לאחר Repeatability):** ערוצי רכש/סקייל, לא מקור קסם לביקוש מוקדם.
-
-## 8. בניית הצעת פיילוט
-
-**שם עבודה:** GENER.NET Verified Adaptive Defense Pilot.
-
-- **Scope:** רכיב Web אחד, 1–3 פעולות רלוונטיות, Staging בלבד; 2–3 וריאנטים שנוצרו אופליין ועברו אימות.
-- **Design:** Baseline סטטי; Baseline + Isolation; Baseline + Isolation + Deception; Generative + Isolation + Deception. כך אפשר לבודד את התרומה הנוספת של Regeneration ולא לייחס אליו את כל יתרון הבידוד.
-- **Verification:** חוזה API חיצוני, Session continuity, Regression, Role-based authz, בדיקות State, חתימה על פרטי ניסוי ויכולת Rollback.
-- **Attack evaluation:** תרחישים מורשים, תקציב תוקף זהה, Seed/פרומפטים/גרסאות מתועדים, ניסיונות חוזרים מול וריאנטים.
-- **מדדים:** Attack success, Exploit reuse, Time/Cost to re-map, פגיעה בזרימות לגיטימיות, p50/p95 latency, זמן Rollback, עלות CPU/LLM/ענן.
-- **Target Research בלבד:** >=2x Attacker Rework או 50% ירידה בשיעור הצלחה (אחד מהם אינו מספק לבדו), ותוספת p50 latency <20% — בכפוף ל-0 תקלות קריטיות ב-Auth/Data ובדיקות פונקציונליות מוסכמות. יעדים אלה אינם הישגים קיימים.
-- **Stop conditions:** כל Regression קריטי, דליפת נתונים, אובדן Session, היעדר Rollback תקין, או עלות מגננה שאינה פרופורציונלית לתועלת.
-
-**מחיר לבדיקה, לא מחיר שוק מוכח:** Design Partner ראשון ללא תשלום או בעלות נמוכה לפי תרומת הלקוח; פיילוט מסחרי $5K–$15K; מנוי שנתי היפותטי $18K–$60K לאפליקציה/יחידת הגנה, בכפוף לראיונות ו-WTP בפועל. לא לקבוע מחיר לפני מדידת עלות הטמעה שוטפת.
-
-## 9. תוכנית 30/60/90 ימים
-
-| חלון זמן | עבודה | קריטריון להמשך |
-|---|---|---|
-| 0–30 יום | להתקין Demo עצמאי; 15–20 ראיונות Buyer/Champion; למפות 20–30 חשבונות | לפחות 5 לקוחות עם Pain ספציפי, 2 המוכנים לסקור פיילוט |
-| 31–60 | ניסוי השוואתי עם 4 זרועות; 3–5 שיחות טכניות עם חברות | תוצאות משוחזרות; 1–2 LOI / מסגרת פיילוט מוסכמת |
-| 61–90 | 1–3 פיילוטים; מדידת עלות הטמעה ותשלום; Security review ראשוני | לפחות 1 לקוח המוכן לשלם על התוצאה או להגדיר תקציב והתנאים לקנייה |
-| לאחר מכן | Repeatability, Security Pack, מחיר, Channel Partners | יכולת להתקין לקוח נוסף ללא פרויקט פיתוח ייחודי |
-
-**המספרים הם יעדי עבודה לתכנון, לא תחזית Funnel.**
-
-### שאלות Discovery שחייבים לשאול
-1. אילו פעולות/Endpoints נפגעים היום מהתקפות אוטומטיות? מה העלות או התדירות **בפועל**?
-2. למה WAF, Rate Limit, Patch, API Security או Bot Defense אינם מספיקים כיום?
-3. מי מחזיק בקוד ובבדיקות, והאם אפשר לבצע ניסוי ב-Staging?
-4. האם ניתן להריץ רכיב חלופי שהופק עם AI אם הוא עובר Verification מלא? מי נושא באחריות?
-5. מהו מדד התוצאה שמצדיק שורת תקציב חדשה?
-6. כמה זמן אורכת אצלכם בדיקת ספק והאם יש תקציב ל-Pilot?
-
-## 10. החלטות שעדיין דורשות אישור מייסדים
-
-- [ ] **Product scope:** STRUCTURE-first מול Full-stack converter ב-PRD; להגדיר v0 מוגבל.
-- [ ] **Wedge:** איזה רכיב ואיזו מחלקת תקיפה נמדדים ראשונים — בלי להבטיח מנגנון הגנה שלא הודגם.
-- [ ] **ICP:** מיקוד ב-B2B SaaS Web / PHP-Laravel לעומת Legacy conversions.
-- [ ] **Pilot policy:** Staging בלבד, Test Data, אישור בכתב, Logs/Rollback.
-- [ ] **Price discovery:** לבחון WTP, לא להציג מחיר כהבטחה.
-- [ ] **Kill criteria:** אם אין שיפור מובהק מול Static+Isolation+Deception, או אין בטיחות אימות, לעצור/לשנות כיוון.
-
-## 11. בקרה על טענות קודמות — מה תוקן
-
-| טענה שהופיעה בדיון | תיקון לאחר בדיקה |
-|---|---|
-| ״רוטציה עוצרת SQLi/IDOR/credential stuffing״ | לא מבוסס כהכללה. חולשה סמנטית או הרשאה יכולה לשרוד בכל וריאנט; יש להוכיח מול מחלקת התקפה מוגדרת |
-| ״PHP2Shell מוכיח שרוטציה פותרת את הסיכון״ | לא. זו חולשת Runtime המחייבת עדכון/מיתון מוכח; Rename לא מתקן PHP |
-| ״$244B הוא שוק GENER.NET״ | לא. זה שוק אבטחת המידע הכללי לפי Gartner |
-| ״כל אתר WordPress הוא לקוח מתאים״ | לא. התאמה דורשת שליטה בקוד/Runtime, אימות ועלויות כלכליות סבירות |
-| ״מחליפים את כל ה-Stack ב-MVP״ | יעד PRD שאינו מיושר עם החלטת STRUCTURE-first; יש לסווג כשאיפה, לא כיכולת מוכחת |
-| ״$18K–$60K ACV״ | טווח *לבדיקת נכונות לשלם*, לא Price Benchmark מאומת לקטגוריה |
-| ״כבר הוכחנו ROI והפחתת התקפות״ | אלו יעדי ניסוי; אין עדיין נתונים מסחריים או תוצאות מבוקרות מאומתות בפרויקט |
+**Decision gate:** Do not expand scope or claim product-market fit until an authorized pilot demonstrates incremental value, reliable behavioral equivalence, and an identifiable customer budget.
 
 ---
 
-## מקורות ציבוריים
+## 1. The Product We Are Actually Evaluating
 
-- **[S1]** Gartner, *Forecast Analysis: Information Security, Worldwide, 2026* (05.02.2026): https://www.gartner.com/en/documents/7408930
+GENER.NET aims to change selected internal application implementations over time while preserving legitimate behavior and stable external contracts. The current design includes offline variant generation, independent verification, gateway-based routing, rollback, and potentially deception and least-privilege isolation.
+
+The repository [product context](../CLAUDE.md) describes an **early-validation project** with a SupportDesk / Transform Defense Lab demonstration. It favors **STRUCTURE-first** experiments. By contrast, [PRD v1.2](./GENER-NET-PRD-v1-2.md) calls for broader PHP-to-React/FastAPI conversion. That difference is an **open scope conflict**, not evidence that full-stack conversion is already production-ready.
+
+**Possible advantages to test:** structural reconnaissance becomes stale, some exploits are harder to reuse, suspicious sessions trigger useful deception telemetry, and isolated components have reduced blast radius.
+
+**Do not claim without evidence:** that route rotation fixes SQL injection, IDOR/BOLA, credential stuffing, logic flaws, or vulnerable PHP runtimes. The same semantic vulnerability can survive in all variants. A sophisticated attacker may remap the changed application. The verifier, not the language model, must determine what can safely deploy.
+
+### Initial commercial positioning
+
+> **Verified Adaptive Application Defense:** behavior-preserving implementation diversity, isolation and deception for selected web-application components, evaluated against measurable attack and reliability outcomes.
+
+This is a **proposed positioning statement**, not a category with proven demand.
+
+## 2. Market Evidence — What It Supports and What It Does Not
+
+| Evidence | Commercial signal | Limitation |
+|---|---|---|
+| Gartner forecast **$244B** in worldwide information-security spending for 2026 [S1] | Large security budgets exist | This is **not GENER.NET's TAM** |
+| Verizon DBIR 2026 identified vulnerability exploitation as an initial access vector in about **31%** of studied breaches [S2] | Software exploitation remains material | Does not establish that regeneration mitigates those incidents |
+| IANS research reported about **70%** of surveyed CISOs consolidating or having consolidated security tooling [S3] | Buyers expect evidence before adding another product | Not a measured GENER.NET buying objection |
+| Cloudflare and Wordfence offer low-cost website-security tiers [S4,S5] | The bottom end of SMB is highly price-sensitive | Not comparable in architecture or scope |
+| DataDome publishes an Essentials tier around **$3,830/month** [S6] | Some customers pay meaningful amounts for automated-abuse defense | Not a comparable GENER.NET price benchmark |
+| October 2026 generative-MTD preprint evaluated 60 valid variants on two applications and demonstrated failure of stale structural mappings [S7] | The technical hypothesis is experimentally plausible in a limited setting | Semantically aware attacks were not necessarily stopped; not proof for production deployments |
+| USENIX Security 2025 examined deception techniques for malicious LLM agents [S8] | Deception may complement diversification | Research results do not validate our specific product |
+
+**Market sizing discipline:** Do not present overall cybersecurity spend, WordPress install base, or bot-management revenue as our reachable market. Build a bottom-up SAM from organizations with a suitable app, accessible test environment, credible pain, purchasing authority and a repeatable installation path.
+
+## 3. Segment Choice
+
+Scores below are **internal strategic judgments (1–5)** for this product stage, not survey data or a statistical market model.
+
+| Segment | Potential pain | Ability to pay | Pilot access | Current fit | Recommendation |
+|---|---:|---:|---:|---:|---|
+| B2C consumers | 1 | 1 | 2 | 1 | Do not pursue |
+| Brochure websites / micro-SMB | 2 | 1 | 4 | 2 | Defer |
+| Application-owning SMB | 3 | 3 | 4 | 3 | Secondary experiment |
+| **B2B SaaS / mid-market** | **4** | **4** | **3** | **4** | **Primary beachhead** |
+| Mid-sized fintech / insurtech | 5 | 4 | 2 | 3 | Second wave |
+| Large banks / enterprise | 5 | 5 | 1 | 2 | Discovery now, deployment later |
+| MSP / MSSP / hosting | 4 | 3 | 2 | 2 | Future distribution |
+| AI app-building platforms | 3 | 3 | 3 | 2 | Long-term OEM / platform option |
+
+### Why this order?
+
+**B2C:** End users usually do not control the application code or execution environment required by GENER.NET.
+
+**Micro-SMB / WordPress:** Abundant installations but lower contract value, cheaper security substitutes, heterogeneous plugin stacks and potentially expensive verification. A conversion kit could work later if installation and maintenance become almost fully automated.
+
+**B2B SaaS mid-market:** These companies usually own the application, can supply an engineering sponsor and staging environment, and may have meaningful application-security budgets without enterprise-length procurement. We still need to **validate pain and willingness to pay**.
+
+**Mid-market fintech:** Attractive security stakes, but data sensitivity and supplier review create added friction. Better after an independent technical result.
+
+**Enterprise:** Large budgets but long approval cycles and significant concerns about generated code, responsibility and production safety. Keep a discovery path open; do not design the initial product around a bank procurement process.
+
+## 4. Ideal Customer Profile (ICP)
+
+| Dimension | Initial filter |
+|---|---|
+| Business | B2B SaaS or business-critical web portal; roughly **30–500 employees** as a working filter, not a hard rule |
+| Engineering | Owns backend and deployment; roughly 5–50 engineers; accountable QA/DevOps owner |
+| Application | Authenticated first-party web app, private APIs, user/business data and reproducible user flows |
+| Environment | Staging, tests/CI, observable requests, and ability to deploy an isolated component |
+| Stack | Prefer a stack already covered by the proof of concept; PHP/Laravel is a useful demo path but **must not be assumed** at any prospect |
+| Trigger | Demonstrable automated-abuse/exploit exposure, customer security pressure, or high costs of defending vulnerable application components |
+| Budget owner | CTO / VP Engineering / Head of Security / CISO, varying with company size |
+| Technical champion | AppSec engineer, security architect, platform or backend lead |
+| Exclusions for v0 | Payment core, production identity authority, unversioned public APIs, absent regression tests, no rollback, no written testing authorization |
+| Regions | Israel for fast founder-led discovery; U.S. for the market and publicly deployable demo applications |
+
+**A qualified pilot needs:** a real problem, a component boundary, written authorization, an engineering sponsor, synthetic/test data, explicit acceptance criteria, and a plausible path to budget.
+
+## 5. The Wedge and Pilot Offer
+
+**Sell a narrow result, not a sweeping architecture replacement.**
+
+> We evaluate whether verified changes to selected internal application implementations, combined with isolation and deception, reduce automated exploit reuse while preserving the customer experience.
+
+- Protect **one internal component** with **1–3 key workflows**.
+- Keep external URLs, login flows, client APIs, webhooks and integration contracts stable.
+- Generate and verify variants **offline**; never put unreviewed AI execution on the live request path.
+- Use a gateway to route sessions and a tested rollback path.
+- Maintain an independent authorization/data boundary.
+- Leave uncovered routes unchanged until they are mapped and verified.
+- Do not claim generic remediation of authentication, authorization or runtime vulnerabilities.
+
+**Specific caution:** The October 2026 PHP2Shell disclosure [S9] illustrates interpreter/runtime risk. Changing API names does not patch a vulnerable PHP runtime; patching or an independently validated non-vulnerable implementation is still required.
+
+## 6. Go-to-Market Channel Sequence
+
+1. **Founder-led technical sales — now.** Build a focused list, contact CTOs/AppSec leaders, learn the real pain and negotiate a small, staging-only experiment. Fastest route to product learning and a first paid commitment.
+2. **Developer demonstrations — alongside sales.** Run reproducible examples on locally controlled, appropriately licensed software. Publish methodology, regression results and limitations, not just a flashy attack video.
+3. **Open technical content / GitHub — after evidence.** A safe Defense Lab or benchmark can help technical champions evaluate the approach. A developer's interest does not equal purchasing authority.
+4. **Pentest / red-team partners — after an independent result.** Third-party evaluation can provide credibility, but do not turn the business into a custom pentesting agency.
+5. **MSSP / MSP and hosting — after repeatability.** Best when onboarding is routine, multi-tenant handling is safe and support does not require the founders every time.
+6. **Cloud marketplaces / OEM — after demand and product maturity.** These may simplify procurement and scaling; they do not create product-market fit.
+
+### Initial pricing hypotheses — not validated market prices
+
+| Offer | Working range to test | Caveat |
+|---|---|---|
+| First design-partner study | Free or low-cost with clear reciprocity | Only if strong access to evidence and a named sponsor |
+| **Paid pilot** | **$5,000–$15,000** | Scope, implementation effort and decision-maker must justify it |
+| Annual mid-market subscription | **$18,000–$60,000 per protected application/unit** | Hypothesis for willingness-to-pay interviews, **not observed GENER.NET ACV** |
+| Enterprise / platform | Not priced at this stage | Needs proven economics, security posture and deployability |
+
+**Economic test:** Model installation hours, per-variant build/verification cost, runtime cost, support burden, potential attacker-induced cost spikes, and customer-perceived benefit before treating an ACV range as sustainable.
+
+## 7. Experimental Design and Success Metrics
+
+**Compare four groups, not only three:**
+
+1. **Static:** ordinary baseline and standard existing controls.
+2. **Static + isolation:** tests least-privilege/blast-radius benefit.
+3. **Static + isolation + deception:** isolates the added deception value.
+4. **Generative + isolation + deception:** measures the **incremental** benefit of implementation diversity.
+
+All attack tests must be explicitly authorized and isolated; use the same attacker tasks, budgets, seeds where relevant, valid user flows and measurement window.
+
+| Measurement | Why it matters |
+|---|---|
+| Attack success rate under equal budget | Outcome, not a count of variant rotations |
+| Exploit reuse across generations | Direct test of structural-diversity hypothesis |
+| Attacker re-mapping time/tokens/cost | Measures "proof of rework" |
+| Defender compute/LLM/runtime expense | Detects upside-down economics or DoS-by-cost |
+| Functional / role-based regression | Verifies legitimate user and authorization correctness |
+| p50/p95 latency and availability | Captures customer-experience cost |
+| Session persistence and rollback time | Makes safe production adoption plausible |
+| Incidents of state/data divergence | Captures unacceptable behavioral drift |
+
+**Research targets already present in the repository:** at least 2× attacker rework or ~50% reduction in attack success at equal budgets, with <20% added median latency. These are **proposed targets, not achieved results**, and must not override critical functional or authorization failures.
+
+**Stop the pilot** for any critical auth/data regression, unbounded cost, broken rollback, unauthorized access or unacceptable workflow degradation.
+
+## 8. 30/60/90-Day Execution Plan
+
+| Window | Activities | Decision-quality output |
+|---|---|---|
+| **Days 1–30** | One reproducible controlled app demo; 15–20 buyer/champion interviews; 20–30 qualified accounts | Five real pains identified; at least two technical-pilot conversations |
+| **Days 31–60** | Four-arm experiments; 3–5 technical reviews; obtain formal pilot scope | Repeatable evidence; one or two written pilot proposals/LOIs |
+| **Days 61–90** | One to three authorized pilots; test price and implementation effort | At least one credible budget decision or conditional paid commitment |
+| **After day 90** | Standardize installer, rollback, security pack and partner motion | A second deployment does not require a bespoke rebuild |
+
+These are **execution goals**, not forecast conversion rates.
+
+### Required discovery questions
+
+1. Which attacks or abusive workflows are materially costly today? What evidence supports that?
+2. What have you already tried—WAF, rate limits, patching, API security, bot protection—and what still fails?
+3. Can you isolate an owned component in staging and run representative tests?
+4. Would your organization deploy verified AI-produced components at all? Under what approval and liability requirements?
+5. What independent benchmark would justify an incremental security budget?
+6. Who owns the decision, and how long does security/vendor review take?
+
+## 9. Risks, Kill Criteria and Unresolved Decisions
+
+| Risk | Why it could invalidate the wedge | Test |
+|---|---|---|
+| Structure changes but attacks still succeed | Attacks exploit semantic flaws or rapidly remap | Four-arm benchmark with adaptive attackers |
+| All variants inherit the same bug | Code diversity is not security diversity | Differential security tests and independent policy enforcement |
+| Regeneration breaks the business | One incorrect result can outweigh any defense gain | Contract, state, role and traffic-replay tests |
+| Defender spends more than attacker | Regeneration becomes a cost-exhaustion target | Offline generation and bounded runtime costs |
+| Buyers refuse generated code in production | A technically promising tool is unbuyable | Ask during discovery; request staging approval first |
+| Every onboarding is custom | Service-heavy economics prevent scale | Time-to-onboard and second-customer repeatability |
+
+**Founder decisions still open:**
+
+- [ ] Confirm structure-first **vs.** full-stack conversion for the first customer-facing product.
+- [ ] Choose the exact protected component and attack class for the benchmark.
+- [ ] Approve the initial B2B SaaS ICP and whether PHP/Laravel gets explicit priority.
+- [ ] Set non-negotiable staging/authorization/data-safety rules.
+- [ ] Define a technical kill date and measurable continuation criteria.
+- [ ] Validate price and purchasing authority before making market-size claims.
+
+## 10. Corrections to Earlier Discussion
+
+| Previously implied | Corrected interpretation |
+|---|---|
+| "Rotating apps prevents SQLi, IDOR or credential stuffing" | Rotation alone does **not** fix persistent semantic or authorization vulnerabilities. |
+| "PHP2Shell proves dynamic routes solve runtime flaws" | Runtime vulnerabilities require patching or separately validated alternatives. |
+| "$244B is GENER.NET's market" | It is a **broad security-spend forecast**, not the product's TAM. |
+| "WordPress volume automatically means ideal customers" | Fit depends on ownership, safe deployment, economics and proof of value. |
+| "Full-stack conversion is already the MVP" | The repo contains conflicting scope ideas; structure-first is the safer initial validation path. |
+| "$18K–$60K is market-proven ACV" | It is only a proposed price range for customer interviews. |
+| "We have already proven security ROI" | No verified commercial pilot or controlled production-scale result is documented. |
+
+## Sources
+
+- **[S1]** Gartner, *Forecast Analysis: Information Security, Worldwide, 2026* (2026-02-05): https://www.gartner.com/en/documents/7408930
 - **[S2]** Verizon, *2026 Data Breach Investigations Report*: https://www.verizon.com/about/news/breach-industry-wide-dbir-finds
-- **[S3]** IANS / Artico Search, *2025 Security Software & Services Benchmark* (628 CISOs): https://www.ians.com/insights/ciso-leadership/2025-security-software-and-services-benchmark-report
-- **[S4]** Cloudflare, public plans: https://www.cloudflare.com/plans/
-- **[S5]** Wordfence Premium, public price: https://www.wordfence.com/products/wordfence-premium/
-- **[S6]** DataDome, public pricing (not equivalent product): https://datadome.co/pricing/
-- **[S7]** Yoon & Kim, *Service-Preserving Generative Moving Target Defense for Web Applications* (SSRN preprint, 14.10.2026): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7611201
-- **[S8]** Ayzenshteyn, Weiss & Mirsky, USENIX Security 2025, *Cloak, Honey, Trap*: https://www.usenix.org/conference/usenixsecurity25/presentation/ayzenshteyn
-- **[S9]** Singapore CSA, *Critical Vulnerabilities in PHP (PHP2Shell)* (21.10.2026): https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-151/
+- **[S3]** IANS / Artico Search, *2025 Security Software & Services Benchmark*: https://www.ians.com/insights/ciso-leadership/2025-security-software-and-services-benchmark-report
+- **[S4]** Cloudflare pricing: https://www.cloudflare.com/plans/
+- **[S5]** Wordfence Premium pricing: https://www.wordfence.com/products/wordfence-premium/
+- **[S6]** DataDome pricing: https://datadome.co/pricing/
+- **[S7]** Yoon & Kim, *Service-Preserving Generative Moving Target Defense for Web Applications* (2026 preprint): https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7611201
+- **[S8]** Ayzenshteyn, Weiss & Mirsky, USENIX Security 2025: https://www.usenix.org/conference/usenixsecurity25/presentation/ayzenshteyn
+- **[S9]** Singapore CSA, *Critical Vulnerabilities in PHP (PHP2Shell)* (2026-10-21): https://www.csa.gov.sg/alerts-and-advisories/alerts/al-2026-151/
 
-**מחקר זה הנו מסמך החלטה והיפותזות עבודה; אין בו הוכחת Product-Market Fit, התחייבות מצד לקוחות, או התחייבות לרמת אבטחה כלשהי.**
+---
+
+**Status disclaimer:** This is a research-backed working strategy, **not** evidence of product-market fit, a customer agreement or verified protection levels. Market assumptions and pricing require direct customer validation.
