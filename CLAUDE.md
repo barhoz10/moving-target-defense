@@ -291,11 +291,33 @@ Sellable metric: **"X% of your attack surface is now moving."**
   coverage, not a happy-path suite (kill-risk C), and structural rotation still leaks
   structure. Also: a harness bug had made the guestbook equivalence check vacuous in
   M0-M3 (now fixed).
-- **[Idea] Synthesis / product story (founders to confirm):** verified regeneration
-  (works on the toy; real-app equivalence still open, see section 10) + rotation as a
-  detection layer + isolation as containment - the combination, not rotation alone.
-  Possible reframe: "verified automatic hardening of legacy apps" (wedge A), with
-  rotation as a detection add-on.
+- **M5a-M5c-M5b [evidence] - deception + the 4-setup comparison (the thesis experiment, miniature):**
+  Added a deception door (decoys + honeytokens + an LLM-specific bait) with an ACTING
+  tripwire (per-session quarantine + force-rotate; 0 false positives over 52 legit
+  sessions). Added a semantic AI-agent attacker (reasoning over HTML, not sqlmap) and ran
+  BOTH attackers against STATIC/DECEPTIVE/GENERATIVE/ALL. Findings:
+  - The PATCH and the DATA BOUNDARY (broker projection) are the ONLY things that stopped
+    exfiltration. A reasoning attacker dumped all credentials on every full-DB setup
+    (STATIC, DECEPTIVE, GENERATIVE); zero-exfiltration came only from the patch (v1) or
+    the broker window (M-ISO :8093, ALL :8095).
+  - Rotation turned a dumb scanner's full dump into "finds the hole, loots nothing" (per-
+    session body-rewrite) and gives replay/map-sharing detection - but the semantic agent
+    reasoned past it and re-mapped in ~1 request. Detection, not prevention.
+  - Deception caught sqlmap on its first probe, but the beeline semantic agent never
+    touched bait, so it was never flagged on the exploit path. Deception = early warning
+    for attackers who EXPLORE, nothing against one that goes straight for the vuln. (The
+    LLM-specific honeytoken is UNTESTED - the agent never fetched the decoy surface.)
+  - The ONLY setup where a live exploit exfiltrated NOTHING while legit users were
+    unaffected is ALL (:8095) - credit to the isolation/data boundary, with rotation +
+    deception adding detection/cost around it.
+- **[Decided-ish] Synthesis / product story:** the value is the COMBINATION, and the load-
+  bearing layer is ISOLATION (a data/capability boundary the app can't cross), not the
+  moving target. Rotation = detection + dumb-scanner cost; deception = early warning if the
+  attacker explores; verified regeneration = the enabler that keeps it all behavior-safe.
+  Leading reframe for the pitch: **"verified automatic hardening of legacy apps"** (wedge A -
+  regenerate to remove dangerous patterns + insert an enforced data boundary, verified
+  equivalent), with rotation/deception as detection add-ons. Founders to ratify vs the
+  "moving target" framing before buyer calls.
 - **Next candidates:** decoys + tripwire enforcement (M3b), generator automation +
   FAIL-rate at scale (old M4), a real app instead of the 3-route toy.
 
