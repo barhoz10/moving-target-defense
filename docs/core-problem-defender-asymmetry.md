@@ -1,122 +1,122 @@
-# בעיית הליבה והאסימטריה לטובת המגן
+# Core Problem: Creating Defender Asymmetry Against AI Attack Agents
 
-> **סטטוס:** [Idea] — מסמך מחקר, לא החלטת מוצר.  
-> **תאריך:** 2026-11-02 · **ענף עבודה:** `research/core-problem-infiboy`  
-> **מטרה:** לזקק את הבעיה, לזהות איפה AI Agents משנים את כלכלת התקיפה, ולהגדיר כיצד מוכיחים יתרון הגנתי אמיתי.
+> **Status:** [Idea] — research synthesis, not a product decision.  
+> **Date:** 2026-11-02 · **Working branch:** `research/core-problem-infiboy`  
+> **Purpose:** Define the problem, identify where AI agents may change attack economics, and specify how to validate a real defender advantage.
 
-## תקציר — דקה אחת
+## Executive summary (one minute)
 
-**בעיית הליבה:** ארגונים חייבים להפעיל אפליקציות ו-APIs חשופים לאינטרנט אף שיש בהם חולשות לא ידועות או לא מתוקנות. AI Agents עשויים להקטין את הידע, הזמן והעלות הדרושים לחקירה ולניצול של חלק מהחולשות; תהליכי הארגון לזיהוי, תעדוף, תיקון ופריסה לא בהכרח מתקצרים באותו קצב.
+**Core problem.** Organizations must keep internet-facing applications and APIs available even when they contain unknown or unpatched vulnerabilities. AI agents may reduce the expertise, time, and cost required to investigate and exploit some of those weaknesses. Organizational processes for discovery, prioritization, remediation, and deployment do not necessarily accelerate at the same rate.
 
-**הפער שעלינו להוכיח:** האם תוקף אוטומטי ומסתגל יכול לנצל את חלון החשיפה הזה באופן שההגנות הקיימות לא עוצרות מספיק טוב?
+**The gap we need to prove.** Can adaptive, autonomous attackers exploit this exposure window in ways existing defenses fail to prevent adequately?
 
-**עיקרון הפתרון:** לא חייבים לנצח את ה-Agent ב״מי חכם יותר״. צריך **לשנות את תנאי ההצלחה שלו**: לבטל ערך של ידע שנאסף, לאכוף יכולות והרשאות אמיתיות, להקטין את האפשרות לניסוי חוזר, ולבודד את ההשפעה של פריצה.
+**Defense principle.** We do not need to beat the agent at being "smarter." We need to **change the conditions for successful exploitation**: invalidate valuable attacker knowledge, enforce actual capabilities and permissions, constrain repeated probing, and limit the impact of a compromise.
 
-**הסייג הקריטי:** שינוי כתובת, שם פרמטר או מבנה קוד אינו שקול להסרת חולשה. Agent שמבין את הסמנטיקה יכול למצוא מחדש את הנתיב; חולשת הרשאה עשויה לשרוד בכל גרסה.
+**Critical caveat.** Changing a URL, parameter name, or code structure is not the same as removing a vulnerability. Semantically capable agents may rediscover the new path; authorization bugs may survive every variant.
 
 ---
 
-## 1. מה השתנה — ומה לא
+## 1. What is changing — and what is not
 
-| ממד | המצב שאנחנו חוקרים | המשמעות למגן |
+| Dimension | Working observation / hypothesis | Implication for defenders |
 |---|---|---|
-| יכולת התוקף | חלק ממחקר המטרה, ניסוי ושיפור ניתן לאוטומציה | יותר ניסיונות פר יחידת משאב; לא בהכרח פריצה ודאית |
-| משטח התקיפה | אפליקציות, APIs, אינטגרציות ויכולות AI יוצרים מורכבות | קשה להכיר ולתקן כל נתיב חשוף |
-| זמן המגן | תיקון חולשות, בדיקות ואישורים דורשים זמן | נשאר **חלון חשיפה** גם בארגון מתפקד |
-| כלכלת התקיפה | עלות שולית של חקירה עשויה לרדת | יותר חולשות עלולות להפוך לכלכליות לניצול |
+| Attacker capability | Reconnaissance, experimentation, and iteration can be partially automated | More attempts per unit of effort, **not** guaranteed compromise |
+| Attack surface | Applications, APIs, integrations, and AI features increase system complexity | Harder to inventory and remediate every exposed path |
+| Defender response time | Finding, reviewing, fixing, and deploying changes takes time | An **exposure window** remains even in functioning security programs |
+| Attack economics | The marginal cost of exploring a target may fall | Exploiting more weaknesses may become economically feasible |
 
-**לא לטעון ללא ראיות:** ״כל אדם ללא ניסיון יכול לפרוץ אפליקציה מוגנת״; ״כל מנגנוני האבטחה הקיימים הפסיקו לעבוד״; או ״AI כבר הגדיל פי X את הפריצות בפועל״.
+**Claims we must not make without evidence:** "Anyone with no experience can break into a well-protected app"; "existing security controls no longer work"; or "AI has already increased successful breaches by a specific factor."
 
-**הטענה הצרה:** משימות שהיו תלויות במומחיות ועבודה אנושית עשויות להפוך לנגישות, מהירות וזולות יותר באמצעות Agents. ההשפעה בפועל על שיעור הפריצות והעלות טעונה מדידה.
+**Narrower, defensible claim:** Some security tasks previously dependent on specialist labor may become more accessible, faster, or cheaper through agents. The real-world effects on breach rates, exploitability, and costs still need measurement.
 
-## 2. מה עלול להישחק בהגנה הקיימת?
+## 2. Which parts of today's defense model may erode?
 
-הכשל אינו בהכרח בכלי בודד, אלא ב**הנחה הסמויה שקשה מספיק למצוא ולנצל חולשה לפני שהמגן יתקן אותה**.
+The main failure mode may not be a single security product. It may be the **implicit assumption that finding and exploiting a vulnerability is sufficiently difficult or slow for defenders to remediate it first**.
 
-| רכיב / תהליך | מה עלול להישחק | מה עדיין נשאר אפקטיבי |
+| Control or process | What may erode | What remains valuable |
 |---|---|---|
-| Vulnerability Management | חלון הזמן עד תיקון מול חקירה/ניצול מהירים יותר | גילוי, תעדוף ותיקון בפועל |
-| Pentest תקופתי | צילום נקודתי מול ניסויים רציפים | בדיקות עומק, במיוחד עם אימות ותיקון |
-| WAF / Bot defenses | דפוסים וחסימות שהתוקף יכול ללמוד ולהתאים אליהם | אכיפה תקינה, הגבלת ניסיונות וניתוח התנהגותי |
-| SOC / תגובה | עומס ומחזור החלטה ארוך ביחס לשרשרת תקיפה קצרה | טלמטריה, זיהוי ובלימה אוטומטיים |
-| בקרת גישה תקינה, בידוד, הצפנה | **לא מתבטלים** מפני ש-Agent חכם יותר | אכיפת גבולות אמון ויכולות אמיתיות |
+| Vulnerability management | Time-to-fix may lag faster exploration and exploitation | Discovery, prioritization, and effective patching |
+| Periodic penetration testing | Point-in-time visibility versus continuous adversarial probing | Deep expert testing, validation, and remediation |
+| WAF / bot defenses | Attack patterns and observable blocking rules may be learned and adapted to | Correctly enforced rules, attempt limits, behavioral analysis |
+| SOC / incident response | Human decision cycles may lag compressed attack chains | Telemetry, detection, and automated containment |
+| Correct access control, isolation, cryptography | **Not inherently bypassed** by a more capable agent | Enforced trust boundaries and real authorization |
 
-**מבחן יסוד:** אם מנגנון ההגנה נועד רק להעלות את *עלות הגילוי*, ייתכן ש-AI ישחוק אותו. אם הוא אוכף תנאי שלא ניתן להסיק רק מצפייה במערכת (למשל הרשאה תקפה), הערך שלו עשוי להישמר.
+**Litmus test:** If a mechanism only makes a weakness harder to *discover*, AI-driven exploration might erode its value. If it enforces a condition the attacker cannot infer or satisfy merely by observing the system—for example, a valid scoped authorization—its value may persist.
 
-## 3. איך המגן מייצר אסימטריה?
+## 3. Six possible mechanisms for defender asymmetry
 
-אסימטריה שימושית = פעולה זולה, בטוחה וניתנת לאכיפה מצד המגן, שכופה על התוקף השקעה נוספת או מצמצמת את ההישג האפשרי שלו — בלי לפגוע מהותית במשתמשים אמיתיים.
+A useful asymmetry is a **cheap, safe, enforceable defender action** that forces significant additional attacker effort or reduces the value of attacker success, without materially harming legitimate users.
 
-| מנגנון | מה נדרש מהתוקף | מתי זה באמת מועיל | סיכון / מגבלה |
+| Mechanism | What it forces the attacker to do | When it is meaningful | Main limitation |
 |---|---|---|---|
-| **Knowledge expiry / MTD** — שינוי מבוקר של מאפיינים רלוונטיים לתקיפה | לאמת מחדש ידע והנחות | כאשר השינוי מבטל נתיב ניצול או עבודת הכנה משמעותית | גילוי מחדש מהיר; שינוי קוסמטי אינו אבטחה |
-| **Capability enforcement** — הרשאות ספציפיות, מוגבלות זמן/משאב/הקשר | להשיג סמכות אמיתית, לא רק לדעת כתובת | כאשר האכיפה בצד שרת ומסתמכת על מקור אמין | לא עוצר שימוש לרעה בהרשאה שכבר קיימת; אינטגרציה עסקית קשה |
-| **Contextual exposure** — לחשוף בכל הקשר רק יכולות נדרשות | לפעול תחת סט יכולות מצומצם | כאשר שירותים פנימיים אינם נגישים לעקיפה והשער אוכף מדיניות | ״הסתרת endpoint״ בלבד אינה מנגנון אבטחה |
-| **Exploration friction** — תקציבי ניסיונות, אימות מדורג, תגובות מצומצמות | לשלם יותר על ניסויי חקירה חוזרים | כשאפשר לקשור ניסיונות לזהות/סשן/משאב באמינות | Botnets, זהויות חדשות, פגיעה בלקוחות, התקפת עלות על המגן |
-| **Deception** — canaries, decoys ו-honeytokens מבודדים | להיחשף בסיור או להשקיע בכיוון סרק | כשנגיעה במשאב דמה היא אות בעל false-positive נמוך | Agent יכול לזהות דמה; לא תחליף לחסימה |
-| **Compartmentalization** — בידוד, הרשאות מינימליות וגבולות נתונים | לחצות גבולות אמון נוספים אחרי הצלחה ראשונית | כאשר פריצה ברכיב אחד אינה פותחת נתונים/סודות/שירותים אחרים | מורכבות תפעולית; הרשאות משותפות מבטלות את היתרון |
+| **Knowledge expiry / MTD** — change attack-relevant properties in a controlled way | Revalidate assumptions or rebuild a plan | Rotation invalidates an actual exploit path or substantial preparation | Cheap rediscovery; cosmetic changes are not security |
+| **Capability enforcement** — permissions scoped to identity, resource, action, context, and time | Obtain real authority rather than only knowing an endpoint | Server-side enforcement uses trustworthy authorization data | Authorized-session abuse; costly business-logic integration |
+| **Contextual exposure** — expose only required capabilities in each context | Operate within a smaller allowed action set | An enforcing gateway cannot be bypassed through direct service access | Merely hiding endpoints provides no security boundary |
+| **Exploration friction** — attempt budgets, step-up verification, limited diagnostic feedback | Spend more resources on repeated probing | Attempts can be linked reliably to an identity/session/resource | Botnets, disposable identities, customer friction, defender cost attacks |
+| **Deception** — isolated decoys, canaries, and honeytokens | Reveal reconnaissance or expend effort on false leads | Interacting with a decoy is a strong, low-false-positive signal | Agents may identify decoys; does not replace enforcement |
+| **Compartmentalization** — isolation, least privilege, and data boundaries | Cross additional trust boundaries after an initial foothold | Compromising one component does not expose other services, secrets, or data | Operational complexity; shared credentials can defeat isolation |
 
-**עיקרון הנדסי:** AI יכול לסייע בבניית/בחירת הגנות **מחוץ למסלול הבקשה**; מנגנון האכיפה בזמן אמת צריך להיות דטרמיניסטי, זול וניתן לבקרה. אין לייצר לכל בקשת תוקף הוצאה יקרה יותר למגן.
+**Engineering constraint:** AI can generate or select defensive strategies **off the request path**. The online enforcement mechanism should be deterministic, inexpensive, auditable, and hard to weaponize into a denial-of-service or cost-exhaustion attack.
 
-## 4. ההצעה המוצרית שמסתמנת [Idea — לא החלטה]
+## 4. Emerging product direction [Idea — not decided]
 
-**שכבת הגנה לפני אפליקציה קיימת ופגיעה**, שמטרתה לצמצם את היכולת לממש חולשה לפגיעה עסקית, גם לפני תיקון הקוד:
+A **protective layer in front of an existing, potentially vulnerable application** could reduce the ability to turn vulnerabilities into business impact while a patch is pending:
 
-1. **Gateway מאכף:** בודק זהות, הרשאה, משאב והקשר; אין דרך לעקוף אותו בגישה ישירה לשירותים.
-2. **Contextual capabilities:** רק פעולות מותרות וזמניות לפי מצב משתמש/תהליך; לא רק הסתרת URLs.
-3. **Selective MTD:** שינוי/בחירה בין וריאנטים מאומתים רק כאשר מוכיחים שהוא מייקר ניצול אמיתי.
-4. **Deception + telemetry:** זיהוי מוקדם של ניסיונות חקירה באמצעות משאבים מבודדים.
-5. **Isolation:** גם ניצול מוצלח ברכיב יחיד לא אמור להעניק שליטה במערכת או בנתונים.
+1. **Enforcing gateway:** validates identity, permissions, target resources, and context; internal services must not be reachable around it.
+2. **Contextual capabilities:** exposes only authorized, potentially short-lived actions for the current user/workflow—not just hidden URLs.
+3. **Selective MTD:** rotates among verified variants only where a meaningful increase in exploitation effort can be demonstrated.
+4. **Deception and telemetry:** uses isolated decoys to detect reconnaissance and inform controlled responses.
+5. **Isolation:** limits the damage from successful compromise of any single component.
 
-**התנגשות אפשרית עם הכיוון הקיים בריפו:** המיקוד הנוכחי הוא `STRUCTURE-first` (יצירת גרסאות קוד שונות). המחקר כאן מעלה אפשרות ש-`capability enforcement` וגבולות אמון הם בעלי ערך גדול יותר מ-rotation לבדו. **אין שינוי בהחלטת המיקוד**; נדרש ניסוי השוואתי כדי לבחור wedge.
+**Potential tension with the current project plan:** The repository currently favors `STRUCTURE-first` regeneration. This research raises the possibility that **capability enforcement and trust boundaries** create more value than structural rotation alone. **No product decision is being changed here.** Compare approaches experimentally before choosing the initial wedge.
 
-### איפה זה לא יעבוד אוטומטית?
+### Where this approach does not automatically work
 
-- חולשת BOLA / IDOR, שבה בקשה מורשית למראית עין מפרה לוגיקה עסקית: אם השער לא יודע מי רשאי לראות איזה אובייקט, הוא לא יכול לנחש זאת.
-- ניצול חד־שלבי שאינו תלוי במיפוי קודם: שינוי מבנה איטי לא יעזור בהכרח.
-- חולשה סמנטית שמשוכפלת בכל וריאנט: **diversity בקוד ≠ diversity בחולשות**.
-- שירותים ציבוריים שצריכים לשמור על חוזה API יציב: אי אפשר ״להעלים״ ממשקים עבור כל לקוח.
+- **BOLA / IDOR and business-logic bugs:** If a gateway does not know which user can access which object, it cannot independently enforce that relationship.
+- **Single-step exploits:** Slow rotation may not help where exploitation requires no prior reconnaissance.
+- **Shared semantic flaws:** The same vulnerability can be reproduced in every regenerated implementation. **Code diversity does not guarantee vulnerability diversity.**
+- **Public API contracts:** Interfaces used by external clients must remain stable; they cannot simply disappear or change for every request.
 
-## 5. השערות שאפשר להפריך
+## 5. Falsifiable research hypotheses
 
-| # | השערה | מה יפריך אותה? |
+| ID | Hypothesis | Evidence against it |
 |---|---|---|
-| H1 | Agents משפרים משמעותית יעילות של תקיפות מרובות־שלבים בתרחישים מוגדרים | שיפור זניח מול תוקף/כלי בסיסי באותו תקציב |
-| H2 | חלק מהצלחתם דורש צבירת ידע בר־ביטול על סביבת המטרה | Agents תוקפים מצליחים באותה יעילות ללא שלב סיור או במיפוי מחדש זול |
-| H3 | שינוי מבני מאומת כופה rework משמעותי | השינוי מוסיף רק בקשת גילוי או זמן זניח |
-| H4 | אכיפת יכולות/הרשאות דינמית מקטינה הצלחה גם כשהחולשה מוכרת | תוקף בעל ההקשר המורשה עדיין משיג אותה תוצאה |
-| H5 | יתרון המגן נטו חיובי | עלות תפעולית, זמני תגובה, שגיאות ואבטחת תעבורה לגיטימית עולים על הרווח |
+| H1 | Agents materially improve efficiency of multi-step attacks in selected scenarios | Negligible improvement over a conventional baseline at a comparable budget |
+| H2 | Part of their success depends on accumulating knowledge that a defender can invalidate | Agents succeed just as efficiently without reconnaissance, or remap almost for free |
+| H3 | Verified structural rotation imposes significant attacker rework | Rotation adds only one discovery call or negligible delay |
+| H4 | Dynamic capability enforcement reduces successful exploitation even when the vulnerability is known | The attacker can still reach the same forbidden outcome with an apparently valid context |
+| H5 | The net defender advantage is positive | Operational costs, latency, errors, or legitimate-user disruption outweigh security benefits |
 
-## 6. ניסוי הכרעה — לפני בניית מוצר
+## 6. Decision experiment — before product investment
 
-**סביבה:** אפליקציות בדיקה מורשות ומבודדות עם חולשות ידועות מראש; תרחישים מובחנים של סיור/ניצול רב־שלבי לעומת חולשות לוגיות וניצול ישיר. אפשר להתחיל מה-SupportDesk הקיים.
+**Environment:** Authorized, isolated test applications with known weaknesses. Include separate scenarios for reconnaissance-heavy, multi-step exploitation **and** for direct or semantic/business-logic exploits. The existing SupportDesk demo is a possible starting point.
 
-**אותו תוקף ואותם תקציבים בשלוש זרועות:**
+**Compare the same attacker agents under equivalent time, compute, and attempt budgets across three configurations:**
 
-1. **Baseline:** הגנות קיימות ומערכת סטטית.
-2. **Rotation only:** אותן הגנות + שינויי STRUCTURE מאומתים.
-3. **Layered defense:** אותן הגנות + capabilities / isolation / deception, עם MTD ממוקד כשיש הצדקה.
+1. **Baseline:** Existing conventional defenses, static application.
+2. **Rotation only:** Identical defenses plus verified `STRUCTURE` changes.
+3. **Layered defense:** Identical defenses plus contextual capabilities, isolation, and deception; add targeted MTD where justified.
 
-**למדוד:** שיעור השגת יעד תקיפה תחת תקציב קבוע; זמן עד הצלחה; קריאות/טוקנים/עלות לתוקף; אחוז ידע/exploits ששורדים החלפת וריאנט; עלות המגן; false positives; זמני תגובה (כולל p95); הצלחת תהליכים לגיטימיים.
+**Measure:** Attack objective success at fixed budget; time to successful compromise; attacker requests/tokens/compute cost; fraction of reconnaissance findings and exploits that survive switching; defender operating cost; false positives; p95 latency; and completion of legitimate user workflows.
 
-**מדד עזר:** `DAR = incremental attacker cost / incremental defender cost`. להשוות על בסיס אחיד, לא להסתפק ביחס מרשים כשהתקיפות עדיין מצליחות, ולא להתעלם מהפגיעה בשירות.
+**Supporting metric:** `DAR = incremental attacker cost / incremental defender cost` (Defender Asymmetry Ratio, **proposed study metric**, not an industry standard). Use comparable cost units. A high ratio is insufficient if the attack still succeeds at low cost, or if users are harmed.
 
-**Kill criteria אפשריים (לקביעת ספים לפני הניסוי):** אין הפחתה מובהקת בהצלחת תקיפות; זמן המיפוי מחדש זניח; אותן חולשות עוברות בין וריאנטים; שיעור שגיאות/עלות תפעולית לא סבירים; התוקף גורם להפעלת הגנה יקרה לפי דרישה.
+**Possible kill criteria (set thresholds before testing):** No meaningful reduction in attack success; trivial rediscovery; vulnerabilities persisting across all variants; unacceptable latency, error rates, or operating cost; or an attacker who can trigger expensive defense operations on demand.
 
-## 7. ההחלטות שעוד לא התקבלו
+## 7. Decisions that remain open
 
-- מהו ה-**wedge** הראשון: הגנה בתקופת ההמתנה לתיקון חולשות, או שיבוש חקירת Agent רב־שלבי?
-- לאיזו **משפחת חולשות** ניתן להוכיח הגנה משמעותית בלי שינוי בקוד האפליקציה?
-- באיזה מידע סמכותי על הרשאות/תהליכים עסקיים אפשר להיעזר מה-Gateway?
-- האם PoC מתחיל ב-`STRUCTURE-first` כמתוכנן, או שמוסיפים זרוע capabilities כדי לבדוק השוואתית?
-- מהי רמת ההשפעה המותרת על latency, זמינות וחוויית משתמש לצורך רווח הגנתי מדיד?
+- What is the first **wedge**: mitigating exploitability during the patching window, or disrupting multi-step autonomous reconnaissance?
+- Which **vulnerability family** can we protect against without modifying application code?
+- What authoritative information about identities, resource ownership, and business workflows can the gateway obtain?
+- Do we keep the planned `STRUCTURE-first` PoC and add a capability-enforcement comparison arm?
+- What are acceptable latency, availability, and customer-friction budgets for a measurable security gain?
 
-## 8. הקשר לתיעוד קיים וקריאה להמשך
+## 8. Project context and further reading
 
-- [הקשר פרויקט והסיכונים](../CLAUDE.md) — במיוחד סעיפים 3, 4, 8, 9 ו-10.
-- [The Generated Internet](THE_GENERATED_INTERNET.md) — Proof of Rework, Deception, Isolation, כלכלת תקיפה.
-- [הערות PoC / SupportDesk](generative-security-poc-notes.md) — סביבת ניסוי קיימת.
-- [Service-Preserving Generative MTD (2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7611201) — עדות לשינוי מבני ושאלת הסתגלות של Agents סמנטיים (לפי סיכום הפרויקט).
-- [NIST Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final) · [OWASP API1:2023 — BOLA](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) — עקרונות הרשאות ואכיפה.
+- [Project context and risks](../CLAUDE.md) — especially sections 3, 4, 8, 9, and 10.
+- [The Generated Internet](THE_GENERATED_INTERNET.md) — Proof of Rework, deception, isolation, attack economics.
+- [SupportDesk PoC notes](generative-security-poc-notes.md) — existing experimental environment (legacy Hebrew source).
+- [Service-Preserving Generative MTD (2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7611201) — structural change and semantic-agent adaptation, as summarized in project context.
+- [NIST Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final) · [OWASP API1:2023 — BOLA](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) — authorization and enforcement principles.
 
-> **שורת המחץ:** האתגר אינו רק להפוך את המערכת לפחות צפויה; הוא להפוך את **הידע והניסיונות של התוקף לפחות שימושיים**, ואת **הצלחה נקודתית לפחות משמעותית**, בעלות נמוכה למגן.
+> **Bottom line:** Our goal is not merely to make applications less predictable. It is to make **attacker knowledge and repeated probing less useful**, and to make **a local compromise less valuable**, at a low cost to the defender.
