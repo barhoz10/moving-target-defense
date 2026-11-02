@@ -69,6 +69,13 @@ The concept is called **Moving Target Defense (MTD)**. Existing work:
 **Gap:** no commercial product does AI-driven regeneration of the web backend with
 verified behavioral equivalence, aimed at AI-agent attackers.
 
+### Core problem and defender asymmetry [Idea — research, Nov 2026]
+- **Problem:** Internet-exposed apps must remain available while some vulnerabilities are unknown or unpatched. AI agents may reduce the time, skill and cost of discovering/exploiting some flaws faster than defenders can remediate.
+- **What degrades:** the implicit reliance on exploitation being too slow or expensive before remediation, not correct authorization, cryptography or segmentation themselves.
+- **Defender asymmetry:** make attacker knowledge expire *when this invalidates a real exploit*, enforce contextual short-lived capabilities, limit abusive exploration, detect with isolated deception, and compartmentalize impact.
+- **Critical test:** structural rotation alone may not stop semantic agents or shared business-logic flaws; compare rotation-only against capability enforcement + isolation with equal attacker budgets.
+- **Evidence status:** hypotheses, not validated product claims or a change to the STRUCTURE-first PoC choice. Full Hebrew brief: `docs/core-problem-defender-asymmetry.md`.
+
 ## 3. What it stops / doesn't stop
 
 - **Strong against:** injection attacks (SQLi, code injection, PHP-specific exploits),
@@ -262,6 +269,9 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 10. Open questions
 
+- **Core problem (Nov 2026):** is the first wedge reducing exploitability during the patching gap, or disrupting autonomous multi-step reconnaissance? Which attack class shows a measurable gap after conventional defenses?
+- Does contextual capability enforcement add more real protection than rotation alone without requiring invasive business-logic integration?
+
 - Wedge A or B?
 - How fast must rotation be to beat an adaptive AI attacker's re-mapping?
 - Can verification reach near-100% equivalence on real web apps (not toy apps)?
@@ -286,6 +296,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
   folder per project).
 
 ## 12. Reference docs (`docs/`)
+
+- `core-problem-defender-asymmetry.md` (Hebrew) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
 
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
