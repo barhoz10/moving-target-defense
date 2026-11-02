@@ -1,228 +1,270 @@
-# GENER.NET — רשימת לקוחות פוטנציאליים לפיילוט | ישראל וארה"ב
+# GENER.NET — Israel & U.S. Pilot Prospect List
 
-> **עודכן:** 2026-11-03 | **סטטוס:** רשימת Prospects לפנייה; אין אינדיקציה שמישהו הסכים לפיילוט | **קהל:** מייסדי GENER.NET  
-> **מסמך משלים:** [בחירת שוק ו-GTM](./MARKET_SELECTION_AND_GTM_2026-11.md) · [הקשר מוצר ב-CLAUDE.md](../CLAUDE.md)
+> **Updated:** 2026-11-03 · **Status:** Research shortlist; no confirmed customer interest or pilot approvals · **Audience:** GENER.NET founders  
+> **Companion:** [Market Selection & GTM](./MARKET_SELECTION_AND_GTM_2026-11.md) · [Product context](../CLAUDE.md)
 
-## 1. תקציר והחלטת ביצוע
+## TL;DR
 
-**התחלה מומלצת — שני מסלולים במקביל:**
-1. **להראות יכולת על מוצר אמיתי:** Snipe-IT (קוד ציבורי PHP/Laravel) ו-Invoice Ninja (קוד Source-Available, בכפוף לרישיון). יש להפעיל עותק מבודד בלבד, לא לבצע בדיקות נגד מערכות ייצור של החברות.
-2. **לפתוח Design-Partner בישראל:** Glassix, Fireberry, Arbox, Storydoc, vcita. למכור ניסוי קצר על רכיב Web מוגדר ב-Staging, עם Verification, Isolation, Deception ותוצאה מדידה.
+**Run two tracks in parallel.** Use **Snipe-IT** and, subject to its license, **Invoice Ninja** to demonstrate GENER.NET on a real application deployed **locally**. Approach **Glassix, Fireberry and Arbox** in Israel for founder-led technical discovery. Expand to **Storydoc, vcita and Webconnex** as next commercial-pilot candidates.
 
-**קריטריון איכות:** ההתאמה העסקית נגזרת מסוג מוצר החברה; **אין כאן אישור שהחברה משתמשת ב-Laravel, חשופה לפגיעות מסוימות, סובלת מהתקפות, מעוניינת בפיילוט או הקצתה תקציב.** אלה נושאים לברור בשיחת Discovery.
+**The goal is not to pitch 23 companies at once.** Secure a repeatable benchmark, 3–5 conversations, and one written, authorized staging-only pilot. Rankings reflect strategic fit, **not evidence of vulnerabilities, an active attack problem, budget or willingness to participate**.
 
-### דירוג ראשוני
+## Action Items — Start Here
 
-ציוני ה-Priority הם **שיפוט צוות המחקר**, לא מידע שהתקבל מהחברות. A = לפנות עכשיו; B = גל שני; C = שותף הפצה אסטרטגי. נבחרו לפי התאמה ל-Wedge, אפשרות דמו, נגישות לכאורה ומורכבות מכירה.
+| Priority | Action | Suggested timing | Deliverable |
+|---|---|---|---|
+| **P0** | Deploy an isolated local Snipe-IT instance and select one internal Laravel workflow. | Week 1 | Baseline, tests, fixed version/commit and reproducible attack scenario |
+| **P0** | Review Invoice Ninja's Elastic License 2.0 terms before building/distributing a commercial demo. | Week 1 | Documented permitted use; local deployment only |
+| **P0** | Prepare a **one-page benchmark**: static vs. isolated vs. deceptive vs. generative + isolation + deception. | Week 1 | Functional correctness, exploit reuse, defender cost and rollback results |
+| **P0** | Contact engineering leaders at **Glassix, Fireberry and Arbox** via verified public channels. | Week 1 | Three personalized outreach messages and tracked follow-ups |
+| **P1** | Contact **Snipe-IT and Invoice Ninja** maintainers/founders after a meaningful demo exists. | Weeks 1–2 | Technical feedback, potential design-partner conversation |
+| **P1** | Expand to **Storydoc, vcita and Webconnex** once the pilot charter is concrete. | Week 2 | Qualified discovery calls, not generic sales outreach |
+| **P1** | Confirm contact names, current roles and valid channels immediately before each message. | Ongoing | Verified CRM record; do not guess personal email addresses |
+| **P1** | Ask permission before accessing or testing any target company environment. | Always | Written authorization and staging-only scope |
+| **P2** | Reassess the B and C lists based on actual response, engineering compatibility and buyer pain. | After first 5–8 conversations | Updated priority score and next outreach wave |
 
-| # | חברה | מדינה | עדיפות | סוג הזדמנות | נימוק / תרחיש |
+**Success condition:** One named technical sponsor who can authorize a safe staging pilot, define a measurable security problem, and identify a potential budget owner.
+
+---
+
+## 1. Prioritized Prospect Matrix
+
+**Priority labels:** **A** = approach or build demo now; **B** = second wave; **C** = future distribution/OEM. These are research judgments, not company commitments.
+
+| # | Company | Market | Tier | Motion | Why it is on the list |
 |---|---|---|---|---|---|
-| 1 | **Snipe-IT / Grokability** | ארה"ב | **A** | Demo + Design Partner | PHP/Laravel, הרשאות ונכסי IT; קוד ציבורי [P1] |
-| 2 | **Invoice Ninja** | ארה"ב | **A** | Demo + Design Partner | Laravel ו-Client Portal; רישיון מיוחד לבדיקה [P2] |
-| 3 | **Glassix** | ישראל | **A** | Design Partner | SaaS שירות לקוחות; התאמה לדמו SupportDesk [P3] |
-| 4 | **Fireberry** | ישראל | **A** | Design Partner / לקוח | CRM, פורטל ופעולות עסקיות [P4] |
-| 5 | **Arbox** | ישראל | **A** | Design Partner / לקוח | תורים, משתמשים ופעולות שירות [P5] |
-| 6 | **Storydoc** | ישראל | **A** | Design Partner | שיתוף תוכן, אינטגרציות והרשאות [P6] |
-| 7 | **vcita** | ישראל | **A** | לקוח מסחרי אפשרי | פורטל לקוחות, תורים ועסקאות [P7] |
-| 8 | **Webconnex** | ארה"ב | **A** | לקוח מסחרי אפשרי | רישום לאירועים וזרימות עסקיות [P8] |
-| 9 | Discourse | ארה"ב | B | Demo + Design Partner | קוד ציבורי; Stack שונה ויותר מורכב [P9] |
-| 10 | Appsmith | ארה"ב / הודו | B | Demo / Channel עתידי | פלטפורמת Low-code בקוד ציבורי [P10] |
-| 11 | Help Scout | ארה"ב | B | לקוח מסחרי אפשרי | דמיון ל-SupportDesk; SaaS תמיכה [P11] |
-| 12 | Cal.com / Cal.diy | ארה"ב | B | Demo / שותפות | קוד הייצור הראשי הופרט ב-2026; Cal.diy ציבורי [P12] |
-| 13 | Smoove | ישראל | B | לקוח פוטנציאלי | טפסים, קמפיינים ואוטומציה [P13] |
-| 14 | CommBox | ישראל | B | לקוח פוטנציאלי | Omnichannel, חיבורי מערכות והודעות [P14] |
-| 15 | Guidde | ישראל / ארה"ב | B | לקוח פוטנציאלי | תוכן, שיתוף ו-AI Workflows [P15] |
-| 16 | EasySend | ישראל / ארה"ב | B | לקוח פוטנציאלי | פורטלי תהליך רגישים; רכש עשוי להיות מורכב [P16] |
-| 17 | Oktopost | ישראל / ארה"ב | B | לקוח פוטנציאלי | Social B2B SaaS והרשאות [P17] |
-| 18 | Fillout | ארה"ב | B | לקוח / Platform עתידי | Forms, העלאת נתונים ואינטגרציות [P18] |
-| 19 | Close | ארה"ב | B | לקוח פוטנציאלי | CRM, API, Workflows [P19] |
-| 20 | Lawmatics | ארה"ב | B | לקוח פוטנציאלי | Intake/CRM ומסמכי לקוחות [P20] |
-| 21 | Trainual | ארה"ב | B | לקוח פוטנציאלי | הרשאות ותוכן ארגוני; Pain לא מבוסס [P21] |
-| 22 | **10Web** | ארה"ב / ארמניה | **C** | Hosting / OEM | פלטפורמת WordPress/AI — לא לקוח ראשון [P22] |
-| 23 | **Elementor** | ישראל | **C** | Platform / OEM | פלטפורמה גדולה; מורכבות רכש ואינטגרציה [P23] |
+| 1 | **Snipe-IT / Grokability** | U.S. | **A** | Local demo + design partner | Public PHP/Laravel asset-management application, users and roles [P1] |
+| 2 | **Invoice Ninja** | U.S. | **A** | Licensed local demo + design partner | Source-available Laravel billing app; license review required [P2] |
+| 3 | **Glassix** | Israel | **A** | Design partner | Customer-support/messaging SaaS, close to existing SupportDesk demonstration [P3] |
+| 4 | **Fireberry** | Israel | **A** | Design partner / customer | CRM, business workflows and user access [P4] |
+| 5 | **Arbox** | Israel | **A** | Design partner / customer | Booking and business-management workflows [P5] |
+| 6 | **Storydoc** | Israel | **A** | Design partner | Shared documents, user workflows and integration surfaces [P6] |
+| 7 | **vcita** | Israel | **A** | Commercial candidate | Client portals, scheduling and SMB operations [P7] |
+| 8 | **Webconnex** | U.S. | **A** | Commercial candidate | Ticketing, registrations and web transaction flows [P8] |
+| 9 | Discourse | U.S. | B | Local demo + design partner | Public community-platform code; different Ruby/Rails stack [P9] |
+| 10 | Appsmith | U.S. / India | B | Local demo / future channel | Application-building platform with public repository [P10] |
+| 11 | Help Scout | U.S. | B | Commercial candidate | Customer-support software and integrations [P11] |
+| 12 | Cal.com / Cal.diy | U.S. | B | Local demo / platform | Public Cal.diy track; Cal.com production code no longer equivalent to public demo [P12] |
+| 13 | Smoove | Israel | B | Commercial candidate | Forms, marketing automation and workflows [P13] |
+| 14 | CommBox | Israel | B | Commercial candidate | Customer communications and connected web workflows [P14] |
+| 15 | Guidde | Israel / U.S. | B | Commercial candidate | AI-assisted content generation and sharing [P15] |
+| 16 | EasySend | Israel / U.S. | B | Commercial candidate | Digital intake and customer journeys; likely larger approval burden [P16] |
+| 17 | Oktopost | Israel / U.S. | B | Commercial candidate | B2B social-management platform and permissions [P17] |
+| 18 | Fillout | U.S. | B | Customer / future platform | Web forms, file uploads and integrations [P18] |
+| 19 | Close | U.S. | B | Commercial candidate | CRM and workflow APIs [P19] |
+| 20 | Lawmatics | U.S. | B | Commercial candidate | Client intake, documents and legal CRM [P20] |
+| 21 | Trainual | U.S. | B | Commercial candidate | Workforce content and role-based workflows; security pain unproven [P21] |
+| 22 | **10Web** | U.S. / Armenia | **C** | Hosting / OEM later | AI/WordPress website infrastructure [P22] |
+| 23 | **Elementor** | Israel | **C** | Platform / OEM later | Large WordPress platform ecosystem [P23] |
 
-**הערה על מדינה:** ״ישראל״/״ארה"ב״ משקפת שיוך שוק/מיקום פעילות ציבורי, ולא בהכרח מקום ההתאגדות או המיקום היחיד. אין להשתמש בקטגוריה הזו כנתון CRM משפטי ללא בדיקה.
+*Market denotes public business presence, not verified incorporation or headquarters. Headcount and exact underlying stack are intentionally not asserted unless backed by a technical source. No company has expressed interest as a result of this research.*
 
-## 2. Priority A — כרטיסי פעולה
+## 2. Tier A — Detailed Outreach Cards
 
-### A1. Snipe-IT / Grokability — דמו ראשון
+### A1. Snipe-IT / Grokability — strongest first technical demo
 
-- **אתר:** https://snipeitapp.com/
-- **מקור קוד ציבורי:** https://github.com/grokability/snipe-it
-- **מה ידוע:** אפליקציית ניהול נכסי IT בקוד ציבורי; תיעוד מבוסס Laravel, הרשאות ו-API [P1].
-- **מי לגשת אליו:** CTO / Lead Maintainer. באתר החברה מזוהים Alison Gianotto ו-Brady Wetherington בתפקידי הנהלה/הנדסה; **יש לוודא תפקיד נוכחי וערוץ פנייה** [P1].
-- **הצעת פיילוט:** להתקין עותק עצמאי עם נתוני Demo; להגדיר Flow של Asset Retrieval/Assignment; ליצור שני מימושים שעברו Regression; להשוות 4 זרועות אבטחה בניסוי מורשה.
-- **למה A:** ניתן לבנות דמו *לפני* שיחה בלי הרשאות לאפליקציית Production שלהם.
-- **סיכון/שאלה:** רישיון, תרומה לקוד ותחזוקה; רמת Pain בפועל לא ידועה.
-- **Next action:** לבחור Commit / Version ולשמור Hash ו-README להרצה חוזרת; להכין דוח Benchmark בן עמוד.
+- **Website:** https://snipeitapp.com/
+- **Source:** https://github.com/grokability/snipe-it
+- **Public evidence:** Asset-management application with a publicly available Laravel codebase [P1].
+- **Target role:** CTO / maintainer / lead engineer. Alison Gianotto and Brady Wetherington appear in the company's public team material; **verify current roles and preferred outreach channels**.
+- **Proposed experiment:** Run a self-hosted instance with synthetic assets and users. Choose one internal asset-assignment or read workflow; validate behavioral equivalence and repeatability of an attack against the controlled application. Evaluate session continuity and rollback.
+- **Why first:** A demonstration can be built before requesting the company's time.
+- **Unknown:** Appetite for partnership, actual security pain, decision-maker and license obligations for any proposed distribution.
+- **Next action:** Pin a commit, review its license, reproduce a baseline and send a one-page technical result.
 
-### A2. Invoice Ninja — דמו PHP/Laravel שני
+### A2. Invoice Ninja — second reproducible Laravel demo
 
-- **אתר:** https://invoiceninja.com/
-- **קוד:** https://github.com/invoiceninja/invoiceninja
-- **מה ידוע:** אפליקציית חשבוניות עם רכיב Laravel ו-Client Portal [P2].
-- **רישוי:** **Source-Available תחת Elastic License 2.0**; לא לתאר כ-Open Source בלתי מוגבל. בדקו LICENSE ודרישות השימוש לפני הפצה/הדגמה מסחרית.
-- **מי לגשת אליו:** Founder/CTO/Lead Backend; Hillel Coren מופיע בפרופיל החברה כמייסד. קשר ציבורי שמופיע באתר: contact@invoiceninja.com — לאמת טרם שימוש [P2].
-- **הצעת פיילוט:** עותק בדיקות עם לקוחות/חשבוניות סינתטיים; רכיב לא-סולק של צפייה/הפקת מסמכים ויציבות Session; אין נגיעה בפרטי תשלום אמיתיים.
-- **Next action:** בדיקת רישיון, הרצת Docker עצמאית, בדיקת Flow אחד, פנייה עם תוצאות ולא עם הבטחה.
+- **Website:** https://invoiceninja.com/
+- **Code:** https://github.com/invoiceninja/invoiceninja
+- **Public evidence:** Laravel-based application with invoicing and client-facing workflows [P2].
+- **Important license correction:** **Source-available under Elastic License 2.0**, **not unrestricted open source**. Check the exact license and use rights before making or distributing a commercial derivative.
+- **Target role:** Founder / backend engineering lead; Hillel Coren is identified in public company material. Confirm the current contact path on the company website.
+- **Proposed experiment:** Isolated invoice-view or document-generation flow with fake data; no live payments, live customer records or attacks on hosted infrastructure.
+- **Unknown:** Whether the team wants a design partnership and whether the proposed use is permitted by current terms.
+- **Next action:** Review the license, deploy a local copy, document a workflow and approach the team with measured results.
 
-### A3. Glassix — Design Partner עם התאמה לדמו SupportDesk
+### A3. Glassix — closest match to existing SupportDesk demo
 
-- **אתר:** https://glassix.com/
-- **מה ידוע:** פלטפורמת Customer Support / Messaging עם AI; רלוונטיות פונקציונלית לדמו SupportDesk [P3].
-- **מי לגשת אליו:** CTO / Co-founder / VP Engineering. שמות הנהלה המופיעים בפרופילים ישנים טעונים אימות עדכני; לא להשתמש במייל אישי משוער.
-- **הצעת פיילוט:** Staging של רכיב Import/Attachment או API פרטי של מערך תמיכה, עם התמקדות ב-Exploit Reuse והתנהגות עקבית בין גרסאות.
-- **Next action:** פנייה אישית ל-CTO דרך האתר או LinkedIn; להראות דמו SupportDesk ולהציע Technical Discovery בן 20 דקות.
-- **שאלה:** האם יש רכיב First-party בשליטתם שמתאים לבידוד ולאימות?
+- **Website:** https://glassix.com/
+- **Public evidence:** Customer-support and messaging platform with AI capabilities [P3].
+- **Target role:** CTO / co-founder / VP Engineering; **verify any named individual's current position** rather than relying on dated directories.
+- **Proposed experiment:** Test a first-party support import, message-handling or attachment workflow **only if the company confirms a suitable staging component**.
+- **Potential hook:** Existing SupportDesk demonstration is conceptually similar and could reduce the effort to understand the pilot.
+- **Unknown:** Technology stack, current attack pain, test ownership, willingness to deploy generated variants.
+- **Next action:** Send a personalized technical introduction and request a 20-minute discovery call.
 
-### A4. Fireberry — CRM עסקי
+### A4. Fireberry — CRM workflow and user permissions
 
-- **אתר:** https://www.fireberry.com/
-- **מה ידוע:** SaaS CRM, אוטומציות וניהול מידע עסקי [P4].
-- **מי לגשת אליו:** CTO / VP R&D / Head of AppSec.
-- **הצעת פיילוט:** רכיב API פנימי לממשק CRM ב-Staging, בדיקות Role-based וגיוון Internal Routes; *לא* לטעון שגיוון מתקן Broken Access Control.
-- **שאלה:** מה רמת החשיפה לזרימות לא-מהימנות, והאם יש QA שמגדיר שקילות?
-- **Next action:** שיחת CTO עם Demo ו-One-page Pilot Charter.
+- **Website:** https://www.fireberry.com/
+- **Public evidence:** Customer-relationship-management and business-automation product [P4].
+- **Target role:** CTO / VP R&D / AppSec lead.
+- **Proposed experiment:** Internal CRM workflow on synthetic records; compare verified variants while preserving external API and role behavior. **Do not claim that route diversification fixes authorization bugs.**
+- **Unknown:** Current stack, security tools, incident burden and budget.
+- **Next action:** Discovery focused on applications they directly operate and whether there is a discrete staging service.
 
-### A5. Arbox — פורטל לקוחות ותורים
+### A5. Arbox — scheduling and client workflows
 
-- **אתר:** https://www.arboxapp.com/
-- **מה ידוע:** פתרון לניהול עסקים, הזמנות, מנויים ואינטראקציות לקוח [P5].
-- **מי לגשת אליו:** Founder / CTO / Head of Engineering.
-- **הצעת פיילוט:** תהליך Book/Cancel ב-Staging ללא תשלום אמיתי, Session Pinning, תרחיש Replay ו-Rollback.
-- **שאלה:** האם קיימות זרימות חשופות לבוטים, והאם העלות העסקית משמעותית בפועל?
-- **Next action:** פנייה ממוקדת על Abuse בזרימות תורים — **כשאלה**, לא כטענה על החברה.
+- **Website:** https://www.arboxapp.com/
+- **Public evidence:** Business-management software with scheduling/membership operations [P5].
+- **Target role:** Founder / CTO / head of engineering.
+- **Proposed experiment:** Synthetic booking or cancellation flow in staging; verify consistency across variants, session handling and rollback.
+- **Unknown:** Whether automated abuse is materially painful. **Ask; do not assert that it is occurring.**
+- **Next action:** Founder-led outreach asking about a small, testable component.
 
-### A6. Storydoc — מסמכים ושיתוף
+### A6. Storydoc — document sharing
 
-- **אתר:** https://www.storydoc.com/
-- **מה ידוע:** פלטפורמה לתוכן עסקי אינטראקטיבי, שיתוף ואינטגרציות [P6].
-- **מי לגשת אליו:** CTO / Co-founder. שמות אישיים ממקורות ישנים חייבים בדיקת תפקיד.
-- **הצעת פיילוט:** רכיב Generate/Share של מסמך דמה, API Contract יציב, אימות החזרת מסמך והרשאות.
-- **שאלה:** האם אפשר לבודד Microservice או Backend route בלי לגרום לבעיות Cache/SEO?
-- **Next action:** להדגים שינוי פנימי בלתי נראה למשתמש.
+- **Website:** https://www.storydoc.com/
+- **Public evidence:** Interactive business-document platform and integrations [P6].
+- **Target role:** CTO / co-founder, after verifying the current individual.
+- **Proposed experiment:** A generated or shared test document, internal document-access workflow and regression verification, without real business documents.
+- **Unknown:** Deployment architecture, application ownership and policy regarding AI-generated production code.
+- **Next action:** Send a scenario-specific demonstration outline.
 
-### A7. vcita — מועמדת ללקוח משלם
+### A7. vcita — paid-pilot potential
 
-- **אתר:** https://www.vcita.com/
-- **מה ידוע:** SaaS לניהול עסקים קטנים, לקוחות, תורים, חשבוניות ושירות עצמי [P7].
-- **מי לגשת אליו:** CTO / VP Engineering / Platform Security.
-- **הצעת פיילוט:** רכיב Scheduling או Client Portal ב-Staging, ללא סליקה ונתוני לקוח אמיתיים.
-- **שאלה:** האם יש בעל תקציב ל-Application Defense חדש לצד WAF קיימים?
-- **Next action:** שיחת Discovery עסקית/טכנית; לבקש Sponsor של Engineering + Security.
+- **Website:** https://www.vcita.com/
+- **Public evidence:** SMB business software with client management, scheduling and operational workflows [P7].
+- **Target role:** CTO / VP Engineering / security owner.
+- **Proposed experiment:** Client portal or scheduling in staging, excluding the payment-processing core.
+- **Unknown:** Procurement process, existing security posture and spend.
+- **Next action:** Pair an engineering sponsor with a budget owner and a written definition of pilot success.
 
-### A8. Webconnex — לקוח מסחרי פוטנציאלי
+### A8. Webconnex — U.S. commercial candidate
 
-- **אתר:** https://www.webconnex.com/
-- **מה ידוע:** קבוצת מוצרים לרישום, כרטיסים ותרומות, כולל TicketSpice ו-RegFox [P8].
-- **מי לגשת אליו:** VP Engineering / CTO; Eric Knopf מופיע כמייסד/מנהל באתר [P8].
-- **ערוץ כללי פומבי:** https://www.webconnex.com/contact (לוודא שקיים ופעיל לפני שליחה).
-- **הצעת פיילוט:** זרימת רישום לאירוע על נתונים סינתטיים; לא לגעת בכספי תרומות/כרטיסים בייצור.
-- **שאלה:** האם Abuse אוטומטי מצדיק תקציב עצמאי ומה הפתרונות הנוכחיים?
-- **Next action:** Outreach עם תרחיש עסקי של תהליך רישום, לא עם טענות על פגיעויות החברה.
+- **Website:** https://www.webconnex.com/
+- **Public evidence:** Registration, ticketing and donation products [P8].
+- **Target role:** CTO / VP Engineering; public materials identify Eric Knopf as a founder, but **confirm current role**.
+- **Proposed experiment:** A synthetic event-registration flow with no real payments.
+- **Unknown:** Whether automated misuse is an active concern and what is already mitigated by existing security tools.
+- **Next action:** Contact through the verified company contact route with a measurable, low-risk staging proposal.
 
-## 3. Priority B — גל שני
+## 3. Tier B — Second-Wave Candidates
 
-| חברה | כתובת ציבורית | רכיב פיילוט היפותטי | איש יעד / אימות |
+| Company | Official site / public code | Hypothetical pilot component | Who to approach / principal unknown |
 |---|---|---|---|
-| **Discourse** | https://www.discourse.org/ · https://github.com/discourse/discourse | Forum/Admin/API בסביבה מקומית; Stack Ruby/Rails = יותר עבודת התאמה | Maintainer / Platform Security; קוד ציבורי אינו הרשאת בדיקה לשרתים [P9] |
-| **Appsmith** | https://www.appsmith.com/ · https://github.com/appsmithorg/appsmith | רכיב גישה לאפליקציה פנימית; עשוי להיות Channel בעתיד | CTO / Security / Engineering [P10] |
-| **Help Scout** | https://www.helpscout.com/ | רכיב Customer Support/Attachment דומה ל-SupportDesk | CTO / VP Engineering; Stack אינו ידוע [P11] |
-| **Cal.com / Cal.diy** | https://cal.com/ · https://cal.diy/ | Booking API בגרסה הציבורית Cal.diy בלבד | Maintainer / CTO; לא להניח שקוד Production הנוכחי פתוח [P12] |
-| **Smoove** | https://www.smoove.io/ | רכיב Form/Webhook/Automation | CTO / VP R&D; Stack לא ידוע [P13] |
-| **CommBox** | https://www.commbox.io/ | רכיב הודעות/פניות בבדיקות | CTO / Platform Security [P14] |
-| **Guidde** | https://www.guidde.com/ | העלאת וידאו/מסמכים או שיתוף תוצרים | CTO / Engineering; צריך לבדוק מה בשליטתם [P15] |
-| **EasySend** | https://www.easysend.io/ | Form Intake במסלול דמה | CTO / AppSec; כניסה ללקוח אנטרפרייז עשויה להיות איטית [P16] |
-| **Oktopost** | https://www.oktopost.com/ | חיבורי SaaS/ניהול הרשאות | VP R&D / CTO; לא מאומת Stack [P17] |
-| **Fillout** | https://www.fillout.com/ | Form submit / upload בסביבה סינתטית | CTO / Engineering [P18] |
-| **Close** | https://www.close.com/ | API פנימי לדשבורד CRM | CTO / Security [P19] |
-| **Lawmatics** | https://www.lawmatics.com/ | Client Intake/Document workflow | CTO / VP Engineering; דורש בידוד מידע משפטי [P20] |
-| **Trainual** | https://trainual.com/ | מסמכי הדרכה והרשאות | Engineering Lead; הכאב העסקי עדיין לא מוכח [P21] |
+| **Discourse** | https://www.discourse.org/ · https://github.com/discourse/discourse | Locally hosted forum/admin route | Maintainer or platform security; additional Ruby/Rails work [P9] |
+| **Appsmith** | https://www.appsmith.com/ · https://github.com/appsmithorg/appsmith | Internal app access workflow | CTO/security; may become distribution partner rather than customer [P10] |
+| **Help Scout** | https://www.helpscout.com/ | Support workflow / attachment processing | CTO / engineering; implementation stack unknown [P11] |
+| **Cal.com / Cal.diy** | https://cal.com/ · https://cal.diy/ | Public Cal.diy booking example | Maintainer / CTO; do not represent public code as current production code [P12] |
+| **Smoove** | https://www.smoove.io/ | Form or automation workflow | CTO; verify ownership and stack [P13] |
+| **CommBox** | https://www.commbox.io/ | Messaging workflow in staging | CTO / platform security [P14] |
+| **Guidde** | https://www.guidde.com/ | Content upload or sharing | CTO / engineering; quantify actual risk [P15] |
+| **EasySend** | https://www.easysend.io/ | Synthetic digital-intake form | CTO / AppSec; potential enterprise review burden [P16] |
+| **Oktopost** | https://www.oktopost.com/ | B2B social workflow and permissions | VP R&D / CTO [P17] |
+| **Fillout** | https://www.fillout.com/ | Form submission / file upload | CTO / engineering [P18] |
+| **Close** | https://www.close.com/ | Internal CRM API workflow | CTO / security [P19] |
+| **Lawmatics** | https://www.lawmatics.com/ | Legal client intake with synthetic data | CTO; stronger confidentiality requirements [P20] |
+| **Trainual** | https://trainual.com/ | Training content with multiple roles | Engineering; commercial pain unproven [P21] |
 
-## 4. Priority C — שותפים עתידיים, לא לפתוח איתם כעת מכירה רגילה
+## 4. Tier C — Distribution Prospects, Not First Pilot Targets
 
-**10Web —** https://10web.io/ [P22]  
-פלטפורמת WordPress/AI והפצת אתרים. רלוונטית *רק לאחר* התקנה אוטומטית זולה, אמינה וסקיילבילית. לא להניח גישה ללקוחותיה או הסכמה ל-OEM.
+**10Web** — https://10web.io/ [P22]  
+Potential future integration in a WordPress/AI hosting platform. Revisit only after GENER.NET demonstrates low-touch installation, reliable verification and sensible per-app unit economics.
 
-**Elementor —** https://elementor.com/ [P23]  
-אקוסיסטם WordPress ו-Hosting. פוטנציאל מוצר משולב, אך עלות אינטגרציה, מסחור ורכש גבוהה מדי לשלב ה-MVP. אפשר לשמור לחקר Ecosystem, לא ליעד פיילוט ראשון.
+**Elementor** — https://elementor.com/ [P23]  
+Large WordPress product ecosystem, potentially useful for OEM or platform distribution. Not a near-term design partner for a brittle MVP because integration, policy and procurement could dominate the project.
 
-## 5. מטריצת פנייה — 3 סוגי הצעות
+## 5. Outreach Workflows
 
-| מסלול | לאילו חברות | מה להציג | קריטריון התקדמות |
-|---|---|---|---|
-| **Public-code Technical Demo** | Snipe-IT, Invoice Ninja, Discourse, Cal.diy | ניסוי מקומי, Benchmark ו-Git hash | איש טכני מוכן לבקר את הממצאים |
-| **Israeli Design Partner** | Glassix, Fireberry, Arbox, Storydoc | SupportDesk Demo + Charter מצומצם | הסכמה בכתב לבדיקת רכיב ב-Staging |
-| **Commercial Pilot** | vcita, Webconnex, Help Scout, Lawmatics | Business Case + השוואת 4 זרועות | בעל תקציב מגדיר מחיר ו-Metrics להחלטת קנייה |
+### Track 1: Local-Code Technical Evidence
+**Targets:** Snipe-IT, Invoice Ninja; later Discourse and Cal.diy.
 
-## 6. גיליון Outreach תפעולי — סטטוס התחלתי
+1. Check software license, pin an exact version and deploy the product on infrastructure under our control.
+2. Choose a bounded workflow with test data.
+3. Compare baseline, isolation, deception and verified generative variant.
+4. Preserve scripts, test outputs, environment details, costs and limitations.
+5. Approach maintainers only after the findings are clear. **Never test a company's live services without explicit permission.**
 
-| חשבון | תפקיד יעד | דרך פנייה | סטטוס | הצעד הבא |
+### Track 2: Israeli Design-Partner Discovery
+**Targets:** Glassix, Fireberry, Arbox, Storydoc.
+
+1. Identify and verify the CTO / lead engineer through official channels.
+2. Personalize one paragraph around the product's actual workflow—not an invented attack incident.
+3. Request a 20-minute technical call.
+4. Ask which component can safely run in staging, who owns it, and which measured attack matters.
+5. Seek written authorization and a named engineer for the pilot.
+
+### Track 3: Commercial Pilot
+**Targets:** vcita, Webconnex, and later Help Scout / Lawmatics.
+
+1. Qualify actual pain, existing defenses and budget ownership.
+2. Propose a paid but narrowly scoped staging evaluation where appropriate.
+3. Require mutually accepted metrics and stop conditions.
+4. Decide on annual subscription only after technical and budget validation.
+
+## 6. Initial Outreach Tracker
+
+| Account | Target role | Channel | Status | Immediate next step |
 |---|---|---|---|---|
-| Snipe-IT | CTO / Maintainer | אתר רשמי / GitHub Discussions לפי הנחיות הקהילה | Not contacted | Demo מקומי + אימות ערוץ |
-| Invoice Ninja | Founder / Backend Lead | אתר רשמי, כתובת כללית אם אומתה | Not contacted | Review LICENSE + Demo |
-| Glassix | CTO | אתר רשמי / LinkedIn מקצועי | Not contacted | לשלוח SupportDesk teaser |
-| Fireberry | CTO / VP R&D | אתר חברה / LinkedIn | Not contacted | Discovery |
-| Arbox | Founder / CTO | אתר חברה / LinkedIn | Not contacted | Discovery |
-| Storydoc | CTO / Co-founder | אתר חברה / LinkedIn | Not contacted | Discovery |
-| vcita | VP Engineering | אתר חברה / LinkedIn | Not contacted | Pilot proposal |
-| Webconnex | CTO / VP Engineering | אתר רשמי | Not contacted | Commercial discovery |
+| Snipe-IT | CTO / maintainer | Official website / project's documented community channels | **Not contacted** | Finish local benchmark; verify contact |
+| Invoice Ninja | Founder / backend lead | Official website/contact page | **Not contacted** | Review ELv2; run local example |
+| Glassix | CTO / engineering leader | Official site / verified professional profile | **Not contacted** | Send tailored SupportDesk introduction |
+| Fireberry | CTO / VP R&D | Official site / verified professional profile | **Not contacted** | Book security/engineering discovery |
+| Arbox | Founder / CTO | Official site / verified professional profile | **Not contacted** | Ask about suitable booking-flow experiment |
+| Storydoc | CTO / co-founder | Official site / verified professional profile | **Not contacted** | Show document-sharing scenario |
+| vcita | CTO / VP Engineering | Official site / verified professional profile | **Not contacted** | Validate budget and portal pilot |
+| Webconnex | CTO / VP Engineering | Official contact channel | **Not contacted** | Offer registration-flow pilot |
 
-**לכל שיחה יש לתעד:** תאריך, שם ותפקיד שאומתו, מקור לתפקיד, בעיה אמיתית שציין הלקוח, חוזה/API רלוונטי, Stack מאומת, בעל תקציב, דרישות אבטחה, הצעד הבא ותאריך Follow-up. אין לייצר רשומות Contact בדויות או לנחש כתובות אימייל אישיות.
+**CRM fields to add after contact:** verified contact name and role, URL/source/date verified, date of outreach, response, actual security pain, relevant app stack, staging owner, internal champion, budget owner, authorization status, next action and follow-up date.
 
-## 7. תבניות פנייה
+## 7. Message Templates
 
-### ישראל — CTO / Engineering
+### Israel — concise technical outreach (English, personalize before use)
 
-> היי, אנחנו מפתחים את GENER.NET — גישה לאבטחת אפליקציות שמייצרת גרסאות פנימיות שונות של רכיבי Web, מאמתת שהן שומרות על אותה התנהגות, ובוחנת האם הן מקשות על שימוש חוזר בתקיפות אוטומטיות. אנחנו מחפשים כמה שותפים לניסוי מצומצם בסביבת בדיקות בלבד, ללא נתוני Production. יש לנו דמו של מערכת שירות לקוחות, ונשמח לשיחה טכנית של 20 דקות כדי להבין אם יש אצלכם רכיב שמתאים לניסוי. רלוונטי?
+> Hi, we're building GENER.NET, a verified adaptive-defense approach for web applications. We generate behavior-preserving variants of selected internal components and test whether they make automated exploits harder to reuse. We're looking for a few design partners to evaluate one component **in staging only**, with synthetic data and explicit success criteria. We have a SupportDesk demonstration and would love a 20-minute technical conversation. Would this be relevant for your engineering team?
 
-### ארה"ב — Design Partner
+### U.S. — design partner (English)
 
-> Hi, we're building GENER.NET, a verified adaptive defense approach for web applications. We're evaluating whether isolated, behavior-preserving implementation variants can make automated exploit reuse more expensive—without breaking legitimate workflows. We're looking for a few technical design partners for a strictly authorized, staging-only pilot. We can share a reproducible benchmark and would welcome a 20-minute engineering conversation. Is this worth exploring?
+> Hi, we're building GENER.NET, a verified adaptive-defense approach for web applications. We're testing whether isolated, behavior-preserving implementation variants can make automated exploit reuse more expensive without breaking legitimate workflows. We're looking for a small number of technical design partners for strictly authorized, staging-only evaluations. We can share a reproducible benchmark and would welcome a 20-minute engineering conversation. Is this worth exploring?
 
-**פנייה המבוססת על קוד ציבורי:** לציין בבירור שהדמו נעשה על התקנה עצמאית בהתאם לרישיון, ולא על סביבת החברה.
+### Public-code project — after the benchmark exists
 
-## 8. שאלות סינון לפני פיילוט
+> Hi, we ran a controlled research benchmark on a locally hosted, appropriately licensed copy of your application. We evaluated whether verified component diversity plus isolation changes exploit reuse while preserving existing behavior. We'd welcome a technical review of the methodology and can share the benchmark results. We have not tested any production system or live customer data.
 
-1. האם קיימת בעיית Automated Abuse / Exploit Reuse שתועדה ונמדדה? מה קורה למרות WAF/Patching?
-2. האם יש Test/Staging עם Owner שמסוגל לאשר ניסוי בכתב?
-3. האם ה-Backend ורכיבי First-party API בבעלות הצוות, ומהו ה-Stack בפועל?
-4. האם אפשר לשחזר 1–3 Flows עם תוצאות צפויות והרשאות בדיקה?
-5. האם הציבור / שותפים חיצוניים תלויים באותו API? אם כן, כיצד שומרים על חוזה יציב?
-6. האם החברה מאשרת וריאנטים מ-AI רק לאחר Verification, או שיש מגבלה רגולטורית/חוזית?
-7. מי קונה? מה הגדרת הצלחה שתוביל לפיילוט בתשלום ולחוזה?
-8. מה יגרום ללקוח לדחות התקנה גם אם הדמו נראה טוב?
+## 8. Qualification and Safety Checklist
 
-## 9. תזכורת לניסוי שמייצר הוכחה
+Before requesting a pilot, confirm:
 
-**ארבע זרועות, לא שלוש בלבד:** Static; Static+Isolation; Static+Isolation+Deception; Generative+Isolation+Deception. כך ההבדל בין 3 ל-4 מבודד את התוספת של הגיוון הגנרטיבי ביחס להגנות הקיימות. להשוות תרחישי תקיפה בתקציב קבוע, למדוד False Positives, Regression, p95 latency ועלות Defender. אין הבטחה שהבדל כזה יופיע.
+- [ ] A demonstrable customer pain: measurable attack/reuse cost that current WAF, bot defense or patching does not solve.
+- [ ] A named engineering owner and separately identified decision/budget owner.
+- [ ] **Written authorization**, agreed target scope and a staging-only deployment.
+- [ ] One component and 1–3 reproducible workflows with synthetic data.
+- [ ] Stable public URLs, API contracts and session behavior.
+- [ ] Explicit behavioral-equivalence, state and role/authorization checks.
+- [ ] Working rollback and operational monitoring.
+- [ ] Comparable attacker budget across experimental groups.
+- [ ] A clear stop criterion if the new defense increases risk or costs.
+- [ ] Permission to publish any benchmark, logo or customer name separately.
 
-## 10. בקרה מחודשת — תיקונים לרשימת הלקוחות הקודמת
+## 9. Corrections and Evidence Quality
 
-- **Invoice Ninja:** מסווגת Source-Available / ELv2, לא כ-Open Source חופשי. יש לבדוק רישיון לפני שימוש והפצה [P2].
-- **Cal.com:** קוד ה-Production העיקרי הועבר לפרטי באפריל 2026; Cal.diy הוא המסלול הציבורי המתאים לבחינת קוד [P12].
-- **גודל חברות / שמות CTO:** נתוני פרופילים פומביים משתנים מהר, ולעיתים משקפים מידע ישן; לכן איננו מסתמכים על ספירת עובדים או טוענים שנושא תפקיד מסוים פעיל כיום ללא אימות פרטני.
-- **מתקפות וחולשות:** אין בדוח טענה שמועמד מסוים נפגע, פגיע, או אינו מוגן. תרחישי ההתקפה הם **הצעות לניסוי מורשה בלבד**.
-- **גישה לקוד:** קוד ציבורי וכתובת GitHub אינם מקנים הרשאה לתקוף שירותים חיים.
-- **עדיפות:** הדירוג מבוסס התאמה מוצרית, לא מידע על עניין/תקציב/נכונות לפיילוט.
-- **Source Validation:** חלק מהמקורות הרשמיים תומכים רק בתיאור החברה/המוצר; Stack, תפקיד, מכירות ותוכנית אבטחה של רוב החברות עדיין **Unknown — validate in discovery**.
+| Previous impression | Corrected record |
+|---|---|
+| Invoice Ninja is ordinary unrestricted open source | **Source-available, Elastic License 2.0**; check the license and current repository terms [P2]. |
+| All Cal.com production code is publicly available | The production repository was made private in April 2026; public **Cal.diy** is a distinct demonstration route [P12]. |
+| Exact team size or CTO name is stable | People and headcount change; **reverify current titles immediately before outreach**. |
+| A company's product category proves specific security incidents | It does **not**. Attack surfaces here are proposed experimental workflows, not vulnerability claims. |
+| A public GitHub repository authorizes testing the company's service | It does **not**. Only local/sandboxed or explicitly authorized targets are acceptable. |
+| Priority A means willingness to pay or participate | It is only a **research prioritization** based on perceived strategic fit. |
+| Named prospects all run PHP/Laravel | **Unknown** except where a specific public repository documents the technology. |
+| Strong product fit proves rapid enterprise sales | Buying timelines, security reviews and price sensitivity remain unvalidated. |
 
-## 11. מקורות לאימות ולעדכון CRM
+## Sources and Verification Links
 
-קישורי המקור המובילים הם במכוון **אתר החברה/מאגר קוד רשמי**. יש לרענן בעת יצירת Contact, שכן אתר ציבורי אינו מאשר תפקיד נוכחי או נכונות מסחרית.
+Primary company sites and code repositories are used to anchor company/product existence and, where relevant, the codebase. **They do not establish current employee counts, security incidents, specific buyer names or willingness to participate.** Re-check each source before sending outreach.
 
-- **[P1] Snipe-IT:** https://snipeitapp.com/company ; https://github.com/grokability/snipe-it
-- **[P2] Invoice Ninja:** https://invoiceninja.com/our-story/ ; https://github.com/invoiceninja/invoiceninja ; https://invoiceninja.github.io/docs/
+- **[P1] Snipe-IT:** https://snipeitapp.com/company · https://github.com/grokability/snipe-it
+- **[P2] Invoice Ninja:** https://invoiceninja.com/our-story/ · https://github.com/invoiceninja/invoiceninja · https://invoiceninja.github.io/docs/
 - **[P3] Glassix:** https://glassix.com/
 - **[P4] Fireberry:** https://www.fireberry.com/
 - **[P5] Arbox:** https://www.arboxapp.com/
 - **[P6] Storydoc:** https://www.storydoc.com/
 - **[P7] vcita:** https://www.vcita.com/
 - **[P8] Webconnex:** https://www.webconnex.com/
-- **[P9] Discourse:** https://www.discourse.org/ ; https://github.com/discourse/discourse
-- **[P10] Appsmith:** https://www.appsmith.com/ ; https://github.com/appsmithorg/appsmith
+- **[P9] Discourse:** https://www.discourse.org/ · https://github.com/discourse/discourse
+- **[P10] Appsmith:** https://www.appsmith.com/ · https://github.com/appsmithorg/appsmith
 - **[P11] Help Scout:** https://www.helpscout.com/
-- **[P12] Cal.com / Cal.diy:** https://cal.com/ ; https://cal.diy/ ; https://github.com/calcom/cal.com
+- **[P12] Cal.com / Cal.diy:** https://cal.com/ · https://cal.diy/ · https://github.com/calcom/cal.com
 - **[P13] Smoove:** https://www.smoove.io/
 - **[P14] CommBox:** https://www.commbox.io/
 - **[P15] Guidde:** https://www.guidde.com/
@@ -237,8 +279,4 @@
 
 ---
 
-### שורה תחתונה
-
-**שבוע ראשון:** Demo עצמאי על Snipe-IT + בדיקת רישוי Invoice Ninja + שלוש פניות ממוקדות בישראל: Glassix, Fireberry ו-Arbox.  
-**שבוע שני:** להציג Benchmark משוחזר ולהמשיך לפי משוב ל-Storydoc, vcita ו-Webconnex.  
-**החלטת התקדמות:** לבחור Lead Design Partner אחד לפי גישה ל-Staging, צורך אמיתי, ואדם שמוכן לחתום על Scope/Metrics — לא לפי שם החברה או מספר העובדים.
+**Operating recommendation:** Week 1—local Snipe-IT benchmark, Invoice Ninja license review and personalized approaches to Glassix, Fireberry and Arbox. Week 2—technical discussions and follow-up with Storydoc, vcita and Webconnex. Select a design partner on **real pain, staging access, an accountable sponsor and mutually agreed measurements**, not on brand recognition or employee count.
