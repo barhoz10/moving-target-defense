@@ -11,6 +11,12 @@ code structure, even language/framework) while keeping its behavior identical fo
 users. Anything an attacker learned during reconnaissance goes stale within hours.
 Pitch: **"AI attackers learn your site; we make sure what they learn expires."**
 
+### Interaction-native internet expansion [Idea — Nov 2026]
+- **Broader thesis:** The web is organized around destinations and applications, while autonomous agents increasingly participate in cross-system processes. Consider a first-class **Interaction**: durable ID/state, multiple participants and intents, capabilities, scoped delegation, negotiated commitments, verifiable outcomes and compensation/dispute handling. It should survive replacing the agent or application facilitating it.
+- **Security as a symptom:** Trust, authority, reliable execution and accountability may be the more general infrastructure gap; agent attack speed and the October 2026 PHP2Shell incident illustrate risks in current software and human-speed response processes.
+- **AI-native pillars [Idea]:** verifiable delegation (not a literal proof of internal mental intent), observability at tool boundaries (not hidden reasoning), policy-bounded machine-speed response, tested remediation with rollback, memory-safe implementations and strong isolation (neither eliminates all vulnerabilities).
+- **Positioning tension:** This is an *adjacent exploration track*, **not** a pivot or replacement of the current STRUCTURE-first PoC. Compare existing A2A/MCP/OAuth/workflow primitives before proposing a novel protocol. Detailed English synthesis: `docs/ai-native-interaction-internet-interview-insights.md`.
+
 Broader thesis ("The Generated Internet", `docs/THE_GENERATED_INTERNET.md`): regeneration
 alone is not enough. Each generated environment also ships with its own deception
 (honeypots, honeytokens, decoy APIs), isolation and short-lived permissions, and a
@@ -74,7 +80,7 @@ verified behavioral equivalence, aimed at AI-agent attackers.
 - **What degrades:** the implicit reliance on exploitation being too slow or expensive before remediation, not correct authorization, cryptography or segmentation themselves.
 - **Defender asymmetry:** make attacker knowledge expire *when this invalidates a real exploit*, enforce contextual short-lived capabilities, limit abusive exploration, detect with isolated deception, and compartmentalize impact.
 - **Critical test:** structural rotation alone may not stop semantic agents or shared business-logic flaws; compare rotation-only against capability enforcement + isolation with equal attacker budgets.
-- **Evidence status:** hypotheses, not validated product claims or a change to the STRUCTURE-first PoC choice. Full Hebrew brief: `docs/core-problem-defender-asymmetry.md`.
+- **Evidence status:** hypotheses, not validated product claims or a change to the STRUCTURE-first PoC choice. Full English brief: `docs/core-problem-defender-asymmetry.md`.
 
 ## 3. What it stops / doesn't stop
 
@@ -269,6 +275,12 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 10. Open questions
 
+- **Interaction Internet [Idea]:** Is an interaction independent of agent/app a genuinely missing interoperable primitive, or already sufficiently served by A2A tasks + existing workflow systems?
+- Can a multi-party interaction survive switching AI-agent vendors while retaining independently verifiable delegated authority, consent, commitments and state?
+- What is the smallest customer workflow and protocol surface that proves value beyond conventional APIs and orchestration?
+- Where should machine-speed automatic enforcement stop and human approvals be required for irreversible or high-impact changes?
+
+
 - **Core problem (Nov 2026):** is the first wedge reducing exploitability during the patching gap, or disrupting autonomous multi-step reconnaissance? Which attack class shows a measurable gap after conventional defenses?
 - Does contextual capability enforcement add more real protection than rotation alone without requiring invasive business-logic integration?
 
@@ -297,6 +309,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
   folder per project).
 
 ## 12. Reference docs (`docs/`)
+
+- `ai-native-interaction-internet-interview-insights.md` (English) - Nov 2026 interview-summary analysis, qualified PHP2Shell case study, interaction-centric internet thesis, portable interaction primitives, agent delegation, policy-bounded runtime governance, memory safety, testable architecture hypotheses. Source summary provided by user; interview transcript unavailable; not a product decision.
 
 - `core-problem-defender-asymmetry.md` (English) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
 
