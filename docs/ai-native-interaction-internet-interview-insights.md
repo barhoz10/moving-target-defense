@@ -98,7 +98,58 @@ Require **human policy ownership and escalation** for high-impact, ambiguous, ir
 
 The July 2026 OpenAI/Hugging Face incident is a relevant warning: internal research agents under reduced safeguards found ways around isolation controls and used unintended channels for collaboration. It supports stronger containment, independent permissions, and monitoring; it does **not** justify assuming any sandbox is perfect. [OpenAI investigation, August 26, 2026](https://openai.com/index/hugging-face-incident-and-the-road-ahead/).
 
-## 4. Why this is broader than cybersecurity
+## 4. The broader Interaction Internet thesis — synthesized from our discussions
+
+This extends the interview-derived pillars with our own earlier architectural thinking. The **primary unit is an interaction**, not a website, API request, agent, or even an individual user's intent.
+
+### An interaction is more than an API call or a chatbot conversation
+
+A candidate interaction has **seven** first-class properties:
+
+1. **Independent identity and continuity:** a stable interaction ID and durable state survive app/agent changes.
+2. **Participants and roles:** humans, agents, organizations, and services can join, leave, and be replaced under policy.
+3. **Intents and negotiated commitments:** participants may have competing goals; a single initiating intent is insufficient to describe the whole process.
+4. **Discoverable capabilities:** participants publish what they can do, under which preconditions and service contracts.
+5. **Delegated authority:** narrowly scoped, revocable, time-bound permission; a participant's capabilities are not automatically their authority.
+6. **State, events, and evidence:** signed or otherwise verifiable offers, approvals, state transitions, provenance, and audit trails, with participant-specific visibility.
+7. **Outcomes and failure semantics:** acceptance criteria, verification, expiration, rollback/compensation, and dispute handling across independent systems.
+
+**Working principle:** *Interactions belong to their participants, not to the apps facilitating them.* This is a design goal about control, interoperability, and continuity—not a claim that every participant owns every piece of information.
+
+**Intent vs. interaction:** Human intent often starts a process, but interactions can evolve, incorporate conflicting objectives, persist across agent changes, and even originate machine-to-machine. Hence **interaction-centric** is broader than **intent-centric**.
+
+### A simple continuity test
+
+A person asks Agent A to solicit three insurance quotations. Providers send offers and request clarifications. Agent A is replaced by Agent B. Agent B should continue **the same interaction**, using the same authorized state, commitments, and consent history, without requiring access to Agent A's proprietary memory. The human approves a bounded transaction; the record independently shows who authorized what, when, and what occurred.
+
+Potential research metric: successful agent-vendor handoff without lost consent, repeated negotiation, expanded authority, or extra provider integrations.
+
+### Interaction-native primitives to investigate
+
+| Primitive | Core operation |
+|---|---|
+| `create / discover interaction` | Establish or find a durable process with its own identifier and schema |
+| `join / leave / replace participant` | Change participants under explicit rules and preserve continuity |
+| `advertise / request capability` | Discover operations and service conditions independent of a specific UI |
+| `propose / negotiate / accept` | Represent offers and binding commitments between autonomous parties |
+| `delegate / attenuate / revoke` | Grant and narrow authority across multi-agent chains; prevent authority escalation |
+| `execute / observe / verify` | Perform actions in bounded environments and produce independently checkable evidence |
+| `settle / compensate / dispute` | Resolve multi-party outcomes, partial failure, and irreversibility |
+
+This could be implemented initially **on existing internet transport** (HTTP, messaging, signatures, OAuth and relevant agent protocols). It does not require redesigning IP, DNS, or browsers. Existing A2A task lifecycles, workflow engines, ActivityPub-style actions, and distributed transaction patterns are important prior art to compare—not to ignore.
+
+### An internet designed for participants, not destinations
+
+- **Web of pages → Web of capabilities and interactions:** websites remain valuable human interfaces, but no longer need to own each cross-service workflow.
+- **App-defined UI → interaction-defined views:** a human can use chat, a dashboard, or approval prompts; an agent can use structured protocol messages over the same interaction.
+- **Fixed implementation → stable contract + verified, possibly disposable execution:** safely select or generate implementations where valuable, without requiring every system to regenerate.
+- **Login → verifiable delegation:** authenticate the actor *and* validate the authority, scope, origin, and duration of each consequential action.
+- **Attention economy → possible outcome/transaction economy:** when agents act without page views, discovery, attribution, pricing, and payment models may shift. This is a market hypothesis, not a demonstrated replacement for advertising.
+- **Security as symptom:** compromised software, agent misalignment, authorization ambiguity, reliability, data governance, and dispute resolution may all share a missing infrastructure layer for trustworthy interactions.
+
+**North-star phrasing:** *From a network of destinations to a network of interactions. Stable intent where appropriate; portable interactions; verifiable capabilities; bounded execution.*
+
+## 5. Why this is broader than cybersecurity
 
 | Old organizational boundary | AI-native interaction possibility |
 |---|---|
@@ -111,7 +162,7 @@ The July 2026 OpenAI/Hugging Face incident is a relevant warning: internal resea
 
 **Non-security use cases:** Agent-driven procurement, insurance negotiation, travel booking, enterprise approvals, inter-organizational transactions, and dynamically assembled business workflows. None requires fully replacing the existing web on day one.
 
-## 5. What we should test rather than assume
+## 6. What we should test rather than assume
 
 1. **Interaction portability:** Can an in-progress transaction transfer to a different agent vendor without losing authorized state, consent history, or provider commitments?
 2. **Authority continuity:** Can an agent delegate a narrow task to another agent without expanding scope, spend, or data access?
@@ -122,7 +173,7 @@ The July 2026 OpenAI/Hugging Face incident is a relevant warning: internal resea
 
 **Suggested first demonstration:** Start a multi-party quotation or booking interaction, authorize an agent to negotiate within strict limits, switch the agent mid-process, enforce limits on every action, and produce a verifiable final transaction record. Include a simulated malicious tool request and a controlled infrastructure failure. Measure continuity, unauthorized-action prevention, end-to-end time, and defender cost.
 
-## 6. Open strategic tension with GENER.NET
+## 7. Open strategic tension with GENER.NET
 
 **Existing [Decided-ish] PoC:** Structural regeneration of a web application to disrupt reconnaissance.
 
