@@ -291,13 +291,14 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - Main page = short current state; details on sub-pages, loaded on demand.
 - Update by **merging into existing sections, not appending**; keep a separate decision
   log; mark ideas vs decisions; clean up every 1-2 weeks.
+- **Documentation language:** All new research insights, summaries, and strategic notes committed to GitHub must be written in **English**, regardless of the language used in chat. Existing historical documents in other languages do not need retroactive translation unless requested.
 - No secrets, passwords or API keys in Notion or this file.
 - Repo layout: `CLAUDE.md` (this file), `docs/` (source docs), `projects/` (code, one
   folder per project).
 
 ## 12. Reference docs (`docs/`)
 
-- `core-problem-defender-asymmetry.md` (Hebrew) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
+- `core-problem-defender-asymmetry.md` (English) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
 
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
