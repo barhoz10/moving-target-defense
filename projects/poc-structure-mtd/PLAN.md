@@ -32,7 +32,9 @@ Driven by the agent team in `.claude/agents/`. One loop = `/poc-loop` in Claude 
   red-team prioritizes SQLi.
 
 ## Current task
-### Task: M5a - Deception + tripwire ENFORCEMENT: decoys/honeytokens that no legit client touches, and make the wire ACT (flag + force-rotate / quarantine), not just count
+### STATUS: M5a DONE (2026-11-02) - build + red-team + verifier (0 false positives, 52 sessions) + reviewer SHIP + review fixes, all committed/pushed. ACTIVE TASK IS NOW M5c (promoted from the queue below). M5b remains queued.
+
+### Task (DONE): M5a - Deception + tripwire ENFORCEMENT: decoys/honeytokens that no legit client touches, and make the wire ACT (flag + force-rotate / quarantine), not just count
 Milestone: M5a (first of three M5 sub-loops toward CLAUDE.md sec 9 step 3; M5c and M5b are QUEUED below, do NOT start them this loop)
 Why now: M3/M-ISO left two gaps that block the thesis experiment. (1) The tripwire is DETECTION-ONLY: RESULTS.md "Recon expiry..." shows it increments a counter and logs `TRIPWIRE` but takes NO action - CLAUDE.md sec 4.7 requires it to "flag the session and force early rotation", and sec 3 kill-risk A says rotation is worthless unless something ACTS before the attacker finishes. (2) There is no deception surface yet (sec 4.8 is still [Idea]); without decoys/honeytokens there is no high-confidence attacker signal to act ON, and nothing for the M5b DECEPTIVE setup to be. This loop builds the signal (decoys + honeytokens, incl. the LLM-specific honeytokens from Mirsky/Ayzenshteyn USENIX'25, CLAUDE.md sec 2) AND the deterministic response (enforcement), so M5c/M5b have something real to attack and compare. It directly attacks kill-risk A by making the environment act on the attacker's FIRST decoy/honeytoken touch instead of only tallying it.
 Scope:
