@@ -1,0 +1,32 @@
+/_gw/stats BEFORE (global, shared with any red-team): {'sessions': 1, 'tripwire_hits': 0, 'decoy_hits': 0, 'honeytoken_hits': 0, 'quarantined_sessions': 0, 'forced_rotations': 0}
+PHASE A: single legit session, status+body vs ORIGINAL (:8080)
+  session sid=33b075ef976d1cf649a22740e074516f tokens={'page': 's_8e7fb8e0', 'lookup': 's_5746c7aa', 'id': 's_065a32c8', 'guestbook': 's_e77ab7ac'}
+  ok   home(default) (status 200, 140B)
+  ok   lookup id=1 (status 200, 38B)
+  ok   lookup id=2 (status 200, 40B)
+  ok   lookup id=3 (status 200, 37B)
+  ok   lookup id=4 (status 200, 27B)
+  ok   lookup id=999 (status 200, 27B)
+  ok   guestbook read (structural) (status 200, 120B)
+  ok   guestbook post sentinel stored+echoed on :8094
+  ok   sentinel visible+identical div via original door
+  ok   guestbook post (structural) (status 200, 125B)
+  ok   renav lookup#0 (status 200, 40B)
+  ok   renav lookup#1 (status 200, 40B)
+  ok   renav lookup#2 (status 200, 40B)
+  renav fresh-session mint sid=de753b6e13b0b42f2d5f933073b8e507
+PHASE A result: 0 unexpected diff(s)
+PHASE B: 50 legit sessions (concurrent + pause/resume)
+PHASE B: 50 sessions driven, 0 errors
+/_gw/stats AFTER  (global, shared with any red-team): {'sessions': 53, 'tripwire_hits': 0, 'decoy_hits': 0, 'honeytoken_hits': 0, 'quarantined_sessions': 0, 'forced_rotations': 0}
+our distinct sids this run: 52 (written to /tmp/claude-0/m5a_sids.txt)
+/_gw/stats DELTA (global, context only): {'decoy_hits': 0, 'honeytoken_hits': 0, 'tripwire_hits': 0, 'quarantined_sessions': 0, 'forced_rotations': 0}
+gateway signal lines in log (all sessions, all history): 30
+signal lines attributed to OUR sids (FALSE POSITIVES): 0
+
+SUMMARY
+  phase A unexpected diffs : 0
+  phase B session errors   : 0
+  distinct legit sessions  : 52
+  false positives (per-sid): 0
+  M5a legit-FP verdict     : PASS
