@@ -9,6 +9,7 @@
 Three separate efforts converged on a similar problem, each phrased differently:
 - **PoC findings (Nov 1–2):** only the patch and the data boundary (isolation) stopped exfiltration; rotation/deception are detection, not a barrier.
 - **Bar (Nov 3):** cost economics → **authority over outcome**.
+- **Bar (Nov 3, later): the adversary runs AI-driven cyber operations** (multi-step, cross-domain campaigns), not single attacks — `docs/reframe-cyber-operations.md`.
 - **infiBoy (Nov 3, risk register):** **action-level enforcement** (Direction D); token tax is bypassable; valid credentials can still be misused.
 
 They are close but not identical, and none is signed. This document unifies them into one statement to debate and agree.
@@ -17,9 +18,15 @@ They are close but not identical, and none is signed. This document unifies them
 
 ## 1. Candidate problem statement (for debate)
 
-> **A capable attacker — even operating with enormous efficiency (AI-driven, parallel, cheap) — should be unable to achieve a harmful OUTCOME, because they lack the AUTHORITY to perform the action, not merely because the path is hard to find or expensive to reach.**
+**v2 (Nov 3, Bar — operations framing, replaces v1 as the candidate):**
+
+> **AI lets an adversary run a full cyber operation — open-source research, image and satellite analysis, social engineering, software exploitation and lateral movement — cheaply, in parallel and with little human effort. Today's defenses are built per layer and per exploit, so no single layer sees or stops the operation.**
 >
-> We define the problem through the **harm** (what outcome must be prevented), and through **authority** (who may do what, on whose behalf, under what conditions), not through how the software is implemented or how much the attacker's effort costs.
+> **Goal (measurable, not absolute):** at the steps of the operation we control — what each identity or agent may do, and what data it can reach — keep a successful operation's harm small and bounded, and make the operation visible early. We do **not** claim to stop the operation everywhere.
+>
+> We still define the problem through **harm** (what outcome must be prevented) and **authority** (who may do what, on whose behalf, under what conditions), now applied to a multi-step operation instead of a single request.
+
+**v1 (superseded, kept for the record):** "A capable attacker … should be unable to achieve a harmful OUTCOME, because they lack the AUTHORITY …" `[DISPUTED: Bar — absolute "unable" is not realistic; replaced by bounded harm]`
 
 *Tag each clause below as you review:* `[AGREED]` / `[DISPUTED: reason]` / `[REWORD: …]`.
 
@@ -45,6 +52,7 @@ They are close but not identical, and none is signed. This document unifies them
 | D4 | **Integration cost** | enforce authority with *minimal* business-logic integration (open: how) | R12 — customers may reject invasive integration | the central technical bet; experiment #16 tests it |
 | D5 | **The buyer** | not yet addressed | R16 — no reachable buyer with urgent budgeted pain is the top risk | 5+ problem interviews before committing a wedge |
 | D6 | **ZKP's role** | candidate enforcement primitive | compare vs existing standards/vendors before claiming a new one (R13) | prior-art check + experiment |
+| D7 | **Operations scope** | adversary = AI-run cyber operation across domains (OSINT, vision, physical, software) | — (not yet reviewed) | choose which steps of the operation we defend; most steps (public photos, satellite imagery) are outside our control |
 
 ## 4. What we are NOT claiming (guardrails)
 
@@ -52,6 +60,8 @@ They are close but not identical, and none is signed. This document unifies them
 - Not that the agent-native internet has replaced web apps — a scenario to validate, not a fact.
 - Not that implementation diversity (rotation) prevents harm — the PoC showed it does not on its own.
 - Not that making attacks expensive is sufficient — it fails if the attacker still succeeds cheaply.
+- Not absolute protection: we bound harm and detect early; we do not promise an attacker can never succeed.
+- Not that we defend every step of an operation: OSINT, imagery and physical-world steps are outside our ground.
 
 ## 5. The decision this document must reach
 
@@ -66,7 +76,7 @@ Agreeing on §1 (as-is or reworded) feeds the **five open Phase 1 decisions**:
 
 ## 6. Sources
 
-- `docs/reframe-authority-over-outcome.md` (Bar) · Appendix A below (Bar, cost lens; was `docs/problem.md`) · `docs/core-problem-bar.md` (Bar, monoculture)
+- `docs/reframe-cyber-operations.md` (Bar, operations) · `docs/reframe-authority-over-outcome.md` (Bar) · Appendix A below (Bar, cost lens; was `docs/problem.md`) · `docs/core-problem-bar.md` (Bar, monoculture)
 - `docs/core-problem-defender-asymmetry.md` (infiBoy) · `docs/STRATEGIC_RISK_REGISTER.md` (infiBoy)
 - `DECISIONS.md` 2026-11-02 `[Decided-ish]` (PoC product story: isolation load-bearing)
 - `projects/poc-structure-mtd/SUMMARY.md` (PoC results)
