@@ -26,7 +26,7 @@ via the attacker not the harm - making attacks costly fails if the attacker stil
 succeeds cheaply; (2) a token tax taxes only the planning slice - agents run execution
 via scripts/local code/parallel tools at ~0, and the tax can even rebound on us
 (denial-of-wallet); (3) implementation ≠ authority. The cost equation
-(`P(success) × value > attempts × cost`) stays as a **secondary** lens in `docs/problem.md`.
+(`P(success) × value > attempts × cost`) stays as a **secondary** lens in `docs/PROBLEM.md` (PR #18).
 
 **Central open question:** how to enforce authority **without** wiring into the
 customer's business logic? Candidates: learn ownership from traffic; bind session→resource
@@ -435,9 +435,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 12. Reference docs (`docs/`)
 
-- `reframe-authority-over-outcome.md` (English) - Nov 3 partner-review reframe: define via harm + authority, not attacker cost or implementation; enforcement/isolation load-bearing, diversity/cost supporting; central question = enforce authority without business-logic integration. Supersedes problem.md as headline.
+- `reframe-authority-over-outcome.md` (English) - Nov 3 partner-review reframe: define via harm + authority, not attacker cost or implementation; enforcement/isolation load-bearing, diversity/cost supporting; central question = enforce authority without business-logic integration. Supersedes the cost-per-attempt lens (now in PROBLEM.md) as headline.
 
-- `problem.md` (English) - Nov 2026 cost-per-attempt lens (now SECONDARY after the reframe): attack-attempt economics, the five levers, LLM agents as taxable attackers, cost-ratio metrics. Not a decision.
 
 - `cost-baseline-literature.md` (English) - Nov 3 evidence review (task #4): published LLM-agent attack cost per attempt (output tokens dominate the planning slice only), agent unreliability, defender breach cost, asymmetry ratios, time-to-exploit trends, denial-of-wallet (kill-risk D).
 

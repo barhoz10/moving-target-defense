@@ -1,7 +1,7 @@
 # Reframe: Authority Over Outcome, Not Cost Over Effort
 
 > **Status:** [Idea] — reframe in response to partner review, 2026-11-03. **Branch:** `research/core-problem-bar`
-> **Supersedes the center of gravity of** `problem.md` (cost-per-attempt). Cost economics stays as a *secondary* lens, not the headline.
+> **Supersedes the center of gravity of** the cost-per-attempt lens (now a section of `PROBLEM.md`). Cost economics stays as a *secondary* lens, not the headline.
 
 ## The partner's three critiques (accepted)
 
@@ -61,11 +61,11 @@ This is the primary candidate to develop. Points to settle:
 
 - **Keep** the exploit-transfer experiment (it still tests whether diversity adds a real cost layer), but **demote** it from "proves the thesis" to "sizes a supporting layer."
 - **Add** as the priority experiment arm: **capability/authority enforcement** — can a gateway stop a known-vuln exploit (e.g., BOLA/IDOR, the double-refund) by authority alone, with minimal business-logic integration? This is the PoC's M-ISO, generalized. Test both a signed-capability version and a ZKP version, and compare what the ZK property buys.
-- **Reframe the mission** (see `problem.md` update): harm-prevention and authority first; cost/diversity as supporting layers.
+- **Reframe the mission** (see `PROBLEM.md`): harm-prevention and authority first; cost/diversity as supporting layers.
 
 ## Related docs
 
-- `problem.md` — cost-per-attempt framing (now the secondary lens).
+- `PROBLEM.md` — shared problem doc; its "Secondary lens: attack economics" section holds the cost-per-attempt framing.
 - `core-problem-defender-asymmetry.md` — capability enforcement, six mechanisms (now central).
 - `ai-native-interaction-internet-interview-insights.md` — delegated authority primitive.
 - `cost-baseline-literature.md` — why token tax taxes only the cheap part; denial-of-wallet.

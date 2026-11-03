@@ -20,7 +20,7 @@
 
 **The opening:** LLM agents pay tokens for every step. AI introduced a per-step attacker cost that the defender can multiply.
 
-Details: [`problem.md`](problem.md) · [`core-problem-bar.md`](core-problem-bar.md) · [`core-problem-defender-asymmetry.md`](core-problem-defender-asymmetry.md)
+Details: [`PROBLEM.md`](PROBLEM.md) · [`core-problem-bar.md`](core-problem-bar.md) · [`core-problem-defender-asymmetry.md`](core-problem-defender-asymmetry.md)
 
 ## 2. Mission
 

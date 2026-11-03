@@ -1,7 +1,7 @@
 # Competitor Map by Lever
 
 > **Status:** [Idea] — research snapshot, 2026-11-03. **Branch:** `research/core-problem-bar`
-> Organized by the five levers of the attack equation in [`problem.md`](problem.md). Items marked *(from memory)* were not re-verified in this pass.
+> Organized by the five levers of the attack equation in [`PROBLEM.md`](PROBLEM.md) (secondary lens: attack economics). Items marked *(from memory)* were not re-verified in this pass.
 
 ## Summary
 
