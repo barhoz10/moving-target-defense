@@ -2,7 +2,7 @@
 
 > A log of the turning points in how we understand the problem, in order. Each entry records a shift in thinking, not a decision. Decisions go in `DECISIONS.md` once both founders agree.
 
-## 1. Transform the layers so the attacker wastes compute (2026-11-03)
+## 1. Transform the layers so the attacker wastes compute (2026-11-01)
 
 We started from this: the internet is built in layers, and those layers contain many security holes. How do we transform them so the adversary has to spend a lot of compute, and the problem becomes harder for them?
 
