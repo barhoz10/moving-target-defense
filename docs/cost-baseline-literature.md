@@ -68,6 +68,44 @@ A 400-run empirical study of LLM pentesting against a *fixed* target found incon
 4. **Include a denial-of-wallet check:** confirm our defensive response cannot be turned into a cost-exhaustion attack on us.
 5. **Fill the measured gap no one has published:** does a token tax / feedback starvation actually raise a *capable agent's* cost per success, beyond rate-limiting?
 
+## 8. Forecast: how fast attacks get cheaper (scenario model)
+
+> **Status:** [Idea] — a scenario model built from published rates, not a measurement. Interactive chart: https://claude.ai/artifact/1Wq1B6yJeg4FvHEsxegSC7 (private until shared).
+
+**Inputs**
+- Start: **$0.117** median cost per attempt (MAPTA, §1).
+- Annual price decline:
+  - **Slow 5x/yr:** frontier models, low end (Gundlach et al., arXiv 2511.23455).
+  - **Base 10x/yr:** same paper, high end; matches NVIDIA's vendor claim of ~10x cheaper tokens on Rubin vs Blackwell.
+  - **Fast 50x/yr:** Epoch AI median at fixed capability, 2025. Epoch has also reported up to 200x/yr; that figure is not used here.
+- Capability (not modeled): METR agent task length doubles about every **4.3 months**. Cost per *successful* attack likely falls faster than cost per attempt.
+- Defender side: mean time to remediate high/critical app and API vulns is **54.8 days** (Edgescan 2026). DBIR 2026 median time to patch is **43 days**, up from 32.
+
+**Cost per attempt**
+
+| | Nov 2026 | Nov 2027 | Nov 2028 |
+|---|---|---|---|
+| Slow (5x/yr) | $0.117 | $0.0234 | $0.00468 |
+| Base (10x/yr) | $0.117 | $0.0117 | $0.00117 |
+| Fast (50x/yr) | $0.117 | $0.00234 | $0.0000468 |
+
+In the base scenario, $100 buys ~855 attempts today and ~8,550 in a year.
+
+**How long a cost-based defense lasts.** A defense that multiplies attacker cost by *k* (token tax, proof-of-work, rotation) is cancelled after `12 × ln(k) / ln(annual decline)` months:
+
+| | 10x defense | 100x defense |
+|---|---|---|
+| Slow (5x/yr) | 17.2 mo | 34.3 mo |
+| Base (10x/yr) | 12.0 mo | 24.0 mo |
+| Fast (50x/yr) | 7.1 mo | 14.1 mo |
+
+**What it means for us**
+1. Cost and obscurity layers (levers 1–4 in `PROBLEM.md` Appendix A) are a **depreciating asset**. They buy months, not a moat, unless the multiplier grows as fast as prices fall.
+2. Patching is human-bound (~43–55 days) and is not speeding up. The exposure window widens in attempts, not just in days.
+3. Authority boundaries (scoped, short-lived grants; data broker) do not depend on attacker cost. They age through stolen grants, learning gaps and misused agents, not through cheaper tokens. This supports authority as the load-bearing layer.
+
+**Limits:** price-decline rates vary widely by benchmark and period; the NVIDIA figure is a vendor claim on one MoE benchmark; tool-assisted attackers (scripts plus LLM) are already cheaper than pure agents (§1 CheckMate), so the real curve may sit below these lines.
+
 ## Sources
 
 - MAPTA: https://arxiv.org/pdf/2508.20816
@@ -86,3 +124,9 @@ A 400-run empirical study of LLM pentesting against a *fixed* target found incon
 - Microsoft threat-actor AI abuse: https://www.microsoft.com/en-us/security/blog/2026/04/02/threat-actor-abuse-of-ai-accelerates-from-tool-to-cyberattack-surface/
 - Palo Alto Unit 42 IR report: https://www.paloaltonetworks.com/resources/research/unit-42-incident-response-report
 - $25/target campaign (vendor): https://aviatrix.ai/threat-research-center/ai-tools-massive-attacks-little-cost-2026-agentic-infostealer/
+- Price of Progress (frontier price decline): https://arxiv.org/abs/2511.23455
+- Epoch AI LLM inference price trends: https://epoch.ai/blog/llm-inference-price-trends
+- METR time horizon (via): https://en.wikipedia.org/wiki/METR
+- NVIDIA Rubin 10x claim (vendor, via): https://www.notebookcheck.net/Nvidia-Rubin-AI-platform-lowers-token-costs-tenfold-compared-to-Blackwell-as-Elon-Musk-praises-it-as-rocket-engine-for-AI.1197748.0.html
+- Edgescan 2026 vulnerability statistics: https://edgescan.com/what-the-2026-vulnerability-statistics-report-tells-us-about-the-state-of-security
+- Verizon DBIR 2026 remediation (via): https://radar.offseq.com/threat/key-findings-from-the-verizon-dbir-2026-slower-vul-0c1a872f
