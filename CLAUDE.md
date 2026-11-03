@@ -1,42 +1,10 @@
 # Project: GENER.NET - Self-Regenerating Web Apps (AI Moving Target Defense)
 
-> Status: Phase 1 (problem, mission, solution directions) closed 2026-11-03 - see
-> `docs/phase-1-summary.md`. Next: Phase 2 validation. A first demo exists (SupportDesk, see 9).
-> STRUCTURE PoC done (M0-M3 + M-ISO: lab, verified variant, attack-expiry, session-pinned
-> rotation, isolation/data broker) - see `projects/poc-structure-mtd/` and findings in section 9;
-> its result (only the patch and the data boundary stopped exfiltration) drove the Nov 3 reframe.
+> Status: ideation / early validation (Nov 2026). A first demo exists (SupportDesk, see 9).
+> STRUCTURE PoC running: M0-M3 + M-ISO done (lab, verified variant, attack-expiry,
+> session-pinned rotation, isolation/data broker) - see `projects/poc-structure-mtd/` and the PoC findings in section 9.
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
-
-## 0. The problem [Idea — reframed Nov 3 after partner review]
-
-**A capable attacker - even operating with enormous efficiency - should be unable to
-achieve a harmful OUTCOME, because they lack the AUTHORITY to perform the action, not
-merely because the path is hard to find.** We define the problem through the harm, not
-through the attacker, and through authority (who may do what, on whose behalf, under
-which conditions), not through how the software is implemented. Full: `docs/reframe-authority-over-outcome.md`.
-
-**Center of gravity [Idea]:** capability/authority enforcement + isolation/data
-boundaries are **load-bearing** (PoC proof: only the patch and the data boundary stopped
-exfiltration). Diversity/regeneration and cost/deception/token-tax are a **cost and
-detection layer around** that wall, never the barrier.
-
-**Why the earlier cost framing was demoted (partner critiques, accepted):** (1) defining
-via the attacker not the harm - making attacks costly fails if the attacker still
-succeeds cheaply; (2) a token tax taxes only the planning slice - agents run execution
-via scripts/local code/parallel tools at ~0, and the tax can even rebound on us
-(denial-of-wallet); (3) implementation ≠ authority. The cost equation
-(`P(success) × value > attempts × cost`) stays as a **secondary** lens in `docs/problem.md`.
-
-**Central open question:** how to enforce authority **without** wiring into the
-customer's business logic? Candidates: learn ownership from traffic; bind session→resource
-with scoped short-lived capabilities at authZ time; data broker/projection (PoC M-ISO:
-6 leaked creds → 0); authority declared as policy/contract, not code reading
-(links to the delegated-authority primitive in the interaction-internet doc).
-
-**Secondary cost lens / directions [Idea]:** attack-economics gateway, agent cost engine
-(token tax, PoW, decoy world), zero-information failure, non-transferable software -
-all now supporting layers. Competitors by lever: `docs/competitors.md`.
 
 ## 1. The idea (one paragraph)
 
@@ -44,12 +12,6 @@ Use AI to continuously regenerate a web application's internals (routes, paramet
 code structure, even language/framework) while keeping its behavior identical for real
 users. Anything an attacker learned during reconnaissance goes stale within hours.
 Pitch: **"AI attackers learn your site; we make sure what they learn expires."**
-
-### Interaction-native internet expansion [Idea — Nov 2026]
-- **Broader thesis:** The web is organized around destinations and applications, while autonomous agents increasingly participate in cross-system processes. Consider a first-class **Interaction**: durable ID/state, multiple participants and intents, capabilities, scoped delegation, negotiated commitments, verifiable outcomes and compensation/dispute handling. It should survive replacing the agent or application facilitating it.
-- **Security as a symptom:** Trust, authority, reliable execution and accountability may be the more general infrastructure gap; agent attack speed and the October 2026 PHP2Shell incident illustrate risks in current software and human-speed response processes.
-- **AI-native pillars [Idea]:** verifiable delegation (not a literal proof of internal mental intent), observability at tool boundaries (not hidden reasoning), policy-bounded machine-speed response, tested remediation with rollback, memory-safe implementations and strong isolation (neither eliminates all vulnerabilities).
-- **Positioning tension:** This is an *adjacent exploration track*, **not** a pivot or replacement of the current STRUCTURE-first PoC. Compare existing A2A/MCP/OAuth/workflow primitives before proposing a novel protocol. Detailed English synthesis: `docs/ai-native-interaction-internet-interview-insights.md`.
 
 Broader thesis ("The Generated Internet", `docs/THE_GENERATED_INTERNET.md`): regeneration
 alone is not enough. Each generated environment also ships with its own deception
@@ -108,14 +70,6 @@ The concept is called **Moving Target Defense (MTD)**. Existing work:
 
 **Gap:** no commercial product does AI-driven regeneration of the web backend with
 verified behavioral equivalence, aimed at AI-agent attackers.
-
-### Core problem and defender asymmetry [Idea — research, Nov 2026]
-- **Problem:** Internet-exposed apps must remain available while some vulnerabilities are unknown or unpatched. AI agents may reduce the time, skill and cost of discovering/exploiting some flaws faster than defenders can remediate.
-- **What degrades:** the implicit reliance on exploitation being too slow or expensive before remediation, not correct authorization, cryptography or segmentation themselves.
-- **Defender asymmetry:** make attacker knowledge expire *when this invalidates a real exploit*, enforce contextual short-lived capabilities, limit abusive exploration, detect with isolated deception, and compartmentalize impact.
-- **Critical test:** structural rotation alone may not stop semantic agents or shared business-logic flaws; compare rotation-only against capability enforcement + isolation with equal attacker budgets.
-- **Evidence status:** hypotheses, not validated product claims or a change to the STRUCTURE-first PoC choice. Full English brief: `docs/core-problem-defender-asymmetry.md`.
-- **Space axis — break reuse [Idea, Nov 3]:** AI attackers profit from *scale and reuse* (find once, exploit everywhere); software monoculture is the multiplier (e.g., PHP2Shell). Beyond expiring knowledge over time, make every deployment a unique verified variant so exploits don't transfer. Key metric: **exploit transfer rate**. Caveat: diversity only helps at the layer where the bug lives — runtime/framework CVEs need TECH STACK diversity, not STRUCTURE; N-version programming showed independent versions often share faults (kill-risk B). Principle is general (libraries, OS, IoT, agents); web is the beachhead. Brief: `docs/core-problem-bar.md`.
 
 ## 3. What it stops / doesn't stop
 
@@ -176,14 +130,6 @@ kernel verifies and enforces them.** The AI stays off the critical request path.
 3. **Verifier** - THE CORE / MOAT. Differential testing (same inputs to original and
    variant, compare outputs), traffic replay, fuzzing, generated hard test cases.
    Any behavioral difference -> variant rejected.
-   [Idea, Nov 3] Compare at the observable boundary (response + DB delta + outbound
-   calls), so language/runtime doesn't matter; deterministic harness + normalization,
-   stateful sequences, coverage-guided fuzzing per variant, executable reference model
-   with explicit security rules, formal checks only on critical parts, production
-   shadowing (Diffy-style). Verify each output, not the generator (translation
-   validation). Output: a signed **equivalence certificate** per variant. Variants are
-   reproducible "diversity genome" recipes; per-module variants can be combined for
-   per-customer uniqueness. Details: `docs/variant-generation-and-verification.md`.
 
 ### Runtime
 4. **Gateway** - in front of everything. Pins each session to one variant; holds a
@@ -319,11 +265,6 @@ Sellable metric: **"X% of your attack surface is now moving."**
      attacker to rebuild knowledge again and again).
    - Targets (hypotheses, not results): MVP >=2x attacker cost and -50% attack success
      at equal budget, with <20% added median latency; ambition 10x.
-   - [Idea, Nov 3] **Exploit-transfer experiment (10 days):** 10 seeded vulns, STRUCTURE
-     and TECH STACK variants, independence conditions (same/different prompt/model),
-     with/without explicit security rules, cross-variant disagreement check; measures
-     transfer rate and adaptation cost with pre-set continue/kill thresholds. Spec:
-     `docs/experiment-exploit-transfer.md`.
 4. **Buyer conversations (10-15, in parallel):** AppSec leads / CISOs.
    - Would you let this run on production? On which apps?
    - Which attacks does your WAF/bot vendor not stop?
@@ -394,15 +335,6 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 10. Open questions
 
-- **Interaction Internet [Idea]:** Is an interaction independent of agent/app a genuinely missing interoperable primitive, or already sufficiently served by A2A tasks + existing workflow systems?
-- Can a multi-party interaction survive switching AI-agent vendors while retaining independently verifiable delegated authority, consent, commitments and state?
-- What is the smallest customer workflow and protocol surface that proves value beyond conventional APIs and orchestration?
-- Where should machine-speed automatic enforcement stop and human approvals be required for irreversible or high-impact changes?
-
-
-- **Core problem (Nov 2026):** is the first wedge reducing exploitability during the patching gap, or disrupting autonomous multi-step reconnaissance? Which attack class shows a measurable gap after conventional defenses?
-- Does contextual capability enforcement add more real protection than rotation alone without requiring invasive business-logic integration?
-- If systemic (monoculture) risk lives at the framework/runtime layer, is STRUCTURE-first still the right PoC, or must it include at least one TECH STACK variant? (Tension with section 1 [Decided-ish].)
 - Wedge A or B?
 - How fast must rotation be to beat an adaptive AI attacker's re-mapping? (M3 PoC:
   per-session rotation expires recon + detects replay, but re-map is ~1 request when
@@ -424,7 +356,6 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - Main page = short current state; details on sub-pages, loaded on demand.
 - Update by **merging into existing sections, not appending**; keep a separate decision
   log; mark ideas vs decisions; clean up every 1-2 weeks.
-- **Documentation language:** All new research insights, summaries, and strategic notes committed to GitHub must be written in **English**, regardless of the language used in chat. Existing historical documents in other languages do not need retroactive translation unless requested.
 - No secrets, passwords or API keys in Notion or this file.
 - Repo layout: `CLAUDE.md` (this file), `docs/` (source docs), `projects/` (code, one
   folder per project).
@@ -435,27 +366,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 12. Reference docs (`docs/`)
 
-- `reframe-authority-over-outcome.md` (English) - Nov 3 partner-review reframe: define via harm + authority, not attacker cost or implementation; enforcement/isolation load-bearing, diversity/cost supporting; central question = enforce authority without business-logic integration. Supersedes problem.md as headline.
-
-- `problem.md` (English) - Nov 2026 cost-per-attempt lens (now SECONDARY after the reframe): attack-attempt economics, the five levers, LLM agents as taxable attackers, cost-ratio metrics. Not a decision.
-
-- `cost-baseline-literature.md` (English) - Nov 3 evidence review (task #4): published LLM-agent attack cost per attempt (output tokens dominate the planning slice only), agent unreliability, defender breach cost, asymmetry ratios, time-to-exploit trends, denial-of-wallet (kill-risk D).
-
-- `phase-1-summary.md` (English) - Phase 1 close-out (2026-11-03): problem world, mission, three solution directions + gateway foundation, competitive position, open items, proposed Phase 2.
-
-- `competitors.md` (English) - Nov 2026 competitor map by lever (Kasada, Anubis, Cloudflare AI Labyrinth, Guardsquare, Jscrambler, Kai, Reco, Rein, Corma) with sources.
-
-- `ai-native-interaction-internet-interview-insights.md` (English) - Nov 2026 interview-summary analysis, qualified PHP2Shell case study, interaction-centric internet thesis, portable interaction primitives, agent delegation, policy-bounded runtime governance, memory safety, testable architecture hypotheses. Source summary provided by user; interview transcript unavailable; not a product decision.
-
-- `core-problem-defender-asymmetry.md` (English) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
-
-- `core-problem-bar.md` (English) - Nov 2026 framing: free attacker labor + software monoculture, space-axis diversity (non-transferable exploits), bug-class-to-layer map, web vs general applicability, hypotheses B1-B5 and an exploit-transfer experiment. Not a decision.
-
-- `variant-generation-and-verification.md` (English) - Nov 2026 design note: diversity ladder L0-L5, diversity genome, test-first generation, independence levers, combinatorial assembly; cross-language behavioral verification layers and the equivalence certificate. Not a decision.
-
-- `experiment-exploit-transfer.md` (English) - Nov 2026 10-day experiment spec: seeded vulns V1-V10, security rules R1-R5, variant conditions, verifier gate, attack protocol, metrics and pre-set thresholds. Draft.
-
-- `experiment-authority-enforcement.md` (English) - Nov 3 priority experiment: can a gateway stop a known vuln's harmful outcome by authority alone with minimal business-logic integration; three arms (BASE/signed-capability/ZKP), semantic white-box attacker, outcome-based harm rate, integration footprint as the moat measure, pre-set thresholds. Draft.
+- `STRATEGIC_RISK_REGISTER.md` - live 20-item strategic/technical/security/commercial risk register, qualitative severity, evidence tests, mitigations and Monday review log (Issue #12; PR #3 remains draft).
 
 - `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
