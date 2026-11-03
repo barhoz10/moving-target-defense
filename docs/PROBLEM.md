@@ -66,7 +66,34 @@ Agreeing on §1 (as-is or reworded) feeds the **five open Phase 1 decisions**:
 
 ## 6. Sources
 
-- `docs/reframe-authority-over-outcome.md` (Bar) · `docs/problem.md` (Bar, cost lens) · `docs/core-problem-bar.md` (Bar, monoculture)
+- `docs/reframe-authority-over-outcome.md` (Bar) · Appendix A below (Bar, cost lens; was `docs/problem.md`) · `docs/core-problem-bar.md` (Bar, monoculture)
 - `docs/core-problem-defender-asymmetry.md` (infiBoy) · `docs/STRATEGIC_RISK_REGISTER.md` (infiBoy)
 - `DECISIONS.md` 2026-11-02 `[Decided-ish]` (PoC product story: isolation load-bearing)
 - `projects/poc-structure-mtd/SUMMARY.md` (PoC results)
+
+## Appendix A. Secondary lens: attack economics (was `docs/problem.md`)
+
+> Moved here from `docs/problem.md` (PR #15) so there is one problem doc. This is the **secondary** lens: it explains "why now", but per C2 above it is not the headline.
+
+An attacker keeps going as long as:
+
+```
+P(success) × value of target  >  number of attempts × cost per attempt
+```
+
+- AI drove cost per attempt toward zero and made attempts effectively unlimited and parallel.
+- The attacker needs one success; the defender must withstand every attempt.
+- A failed attempt is information (errors, response differences, timing), not a loss.
+- Knowledge transfers across targets (software monoculture), so attacker cost is amortized.
+
+| Lever | How | Candidate tools |
+|---|---|---|
+| Raise cost per attempt | Charge compute or tokens per step | Proof of Work, token tax |
+| Failed attempts teach nothing | No or misleading feedback | Feedback starvation, deception |
+| Lower P(success) per attempt | What worked yesterday doesn't work today | Regeneration, rotation |
+| Knowledge doesn't transfer | Learning on one target is worthless on the next | Unique verified deployment per customer |
+| Success is worth less | Breaking one component yields little | Isolation, least privilege |
+
+**Why this lens is secondary:** levers 1–4 depend on the attacker's cost, which falls fast (published price declines of roughly 5x–50x per year; see the forecast in `docs/cost-baseline-literature.md`). A 10x cost defense is cancelled in about 7–17 months. Lever 5 (and authority enforcement) does not depend on attacker cost, which is why it leads.
+
+**Metrics kept from this lens:** attacker cost per successful compromise; attacker ÷ defender cost per attempt; information leaked per failed attempt.
