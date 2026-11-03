@@ -5,28 +5,35 @@
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
-## 0. The problem (solution-free) [Idea — proposed anchor, Nov 3]
+## 0. The problem [Idea — reframed Nov 3 after partner review]
 
-**An attack attempt costs the attacker almost nothing — and even a failed attempt
-teaches them something. AI makes attempts nearly free and endlessly parallel; we need
-to move the advantage back to the defender.** Attack pays while
-`P(success) × value > attempts × cost per attempt`. Levers: raise cost per attempt
-(PoW, token tax), make failures uninformative (feedback starvation, deception), lower
-P(success) (regeneration, rotation), stop knowledge transfer (unique deployments),
-shrink the value of success (isolation). LLM agents pay tokens per step, so they are
-more taxable than scripts. Metric: attacker cost ÷ defender cost per attempt, and
-attacker cost per successful compromise. Everything below is a candidate tool judged
-by how much it moves this equation. Full: `docs/problem.md`.
+**A capable attacker - even operating with enormous efficiency - should be unable to
+achieve a harmful OUTCOME, because they lack the AUTHORITY to perform the action, not
+merely because the path is hard to find.** We define the problem through the harm, not
+through the attacker, and through authority (who may do what, on whose behalf, under
+which conditions), not through how the software is implemented. Full: `docs/reframe-authority-over-outcome.md`.
 
-**Mission [Idea]:** return the advantage to the defender - make every attack attempt
-cost the attacker more than it costs us to absorb, and make what they learn worthless.
-**Directions [Idea]:** foundation = attack-economics gateway (API level, measures and
-applies the levers); A = agent cost engine (token tax, PoW, decoy world);
-B = zero-information failure (feedback starvation, LLM-specific deception, prior
-inversion); C = non-transferable software (verified unique variants). Isolation is
-crowded (Kai, Reco, Rein, Corma) -> partner, don't lead. Competitors by lever:
-`docs/competitors.md` (no one is built around the equation; most work client-side or
-vs. bots; no one taxes agent tokens; biggest threat Cloudflare).
+**Center of gravity [Idea]:** capability/authority enforcement + isolation/data
+boundaries are **load-bearing** (PoC proof: only the patch and the data boundary stopped
+exfiltration). Diversity/regeneration and cost/deception/token-tax are a **cost and
+detection layer around** that wall, never the barrier.
+
+**Why the earlier cost framing was demoted (partner critiques, accepted):** (1) defining
+via the attacker not the harm - making attacks costly fails if the attacker still
+succeeds cheaply; (2) a token tax taxes only the planning slice - agents run execution
+via scripts/local code/parallel tools at ~0, and the tax can even rebound on us
+(denial-of-wallet); (3) implementation ≠ authority. The cost equation
+(`P(success) × value > attempts × cost`) stays as a **secondary** lens in `docs/problem.md`.
+
+**Central open question:** how to enforce authority **without** wiring into the
+customer's business logic? Candidates: learn ownership from traffic; bind session→resource
+with scoped short-lived capabilities at authZ time; data broker/projection (PoC M-ISO:
+6 leaked creds → 0); authority declared as policy/contract, not code reading
+(links to the delegated-authority primitive in the interaction-internet doc).
+
+**Secondary cost lens / directions [Idea]:** attack-economics gateway, agent cost engine
+(token tax, PoW, decoy world), zero-information failure, non-transferable software -
+all now supporting layers. Competitors by lever: `docs/competitors.md`.
 
 ## 1. The idea (one paragraph)
 
@@ -358,7 +365,11 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 12. Reference docs (`docs/`)
 
-- `problem.md` (English) - Nov 2026 solution-free anchor: attack-attempt economics, the five levers, LLM agents as taxable attackers, cost-ratio metrics. Not a decision.
+- `reframe-authority-over-outcome.md` (English) - Nov 3 partner-review reframe: define via harm + authority, not attacker cost or implementation; enforcement/isolation load-bearing, diversity/cost supporting; central question = enforce authority without business-logic integration. Supersedes problem.md as headline.
+
+- `problem.md` (English) - Nov 2026 cost-per-attempt lens (now SECONDARY after the reframe): attack-attempt economics, the five levers, LLM agents as taxable attackers, cost-ratio metrics. Not a decision.
+
+- `cost-baseline-literature.md` (English) - Nov 3 evidence review (task #4): published LLM-agent attack cost per attempt (output tokens dominate the planning slice only), agent unreliability, defender breach cost, asymmetry ratios, time-to-exploit trends, denial-of-wallet (kill-risk D).
 
 - `phase-1-summary.md` (English) - Phase 1 close-out (2026-11-03): problem world, mission, three solution directions + gateway foundation, competitive position, open items, proposed Phase 2.
 
