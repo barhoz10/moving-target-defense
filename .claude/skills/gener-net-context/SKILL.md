@@ -29,6 +29,34 @@ Repo: `barhoz10/moving-target-defense` (private). Two founders share context thr
 - **Never** put secrets, passwords, API keys or tokens in any file.
 - Update the status line at the top when the project stage changes.
 
+## Staying in sync with `main` (every agent, Claude Code and Codex)
+`main` is the shared source of truth and the context hub. Before and after any research or
+context work, sync with it so a founder starting fresh always finds the latest context there.
+
+**At the START of any task (before researching or editing):**
+1. `git fetch origin` and read the latest `main` (never a cached/attached copy).
+2. Bring your working branch up to date with `main` (`git merge origin/main`), so you start
+   from the partner's latest context. Resolve any conflict now (see "Handling conflicts").
+3. If you are about to start research, the context is then already present locally - do not
+   re-derive what `main` already records.
+
+**At the END of any task (after editing):**
+1. Commit with a clear message and push your branch.
+2. Make sure a PR into `main` exists and is updated (open one if missing) so the work flows
+   back to the hub. Keep speculative work as `[Idea]` behind the PR for the partner to review.
+3. Low-risk context that only records state (status lines, summaries, reference-doc links,
+   decision-log entries both founders already agreed) may be merged to `main` promptly so the
+   hub stays current; anything that changes direction waits for the partner in the PR.
+4. **Verify after every push** (see below).
+
+## Handling conflicts
+- A conflict means the partner changed the same lines. Never silently pick one side.
+- For `CLAUDE.md` section 12 (reference docs) and the Open-questions list, **keep both sides**
+  (union) - these only accumulate.
+- For a changed fact, decision or status line, **do not auto-resolve**: keep both versions,
+  record the clash under CLAUDE.md "Open questions", and tell the user.
+- After resolving, re-run the verify step before reporting done.
+
 ## Pushing changes
 1. Prefer git: if the repo is attached to the session with push access, clone, edit, commit with a clear message, push to `main`.
 2. Otherwise use the GitHub web UI in the browser (user is signed in as `barhoz10`):
