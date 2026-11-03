@@ -81,6 +81,7 @@ verified behavioral equivalence, aimed at AI-agent attackers.
 - **Defender asymmetry:** make attacker knowledge expire *when this invalidates a real exploit*, enforce contextual short-lived capabilities, limit abusive exploration, detect with isolated deception, and compartmentalize impact.
 - **Critical test:** structural rotation alone may not stop semantic agents or shared business-logic flaws; compare rotation-only against capability enforcement + isolation with equal attacker budgets.
 - **Evidence status:** hypotheses, not validated product claims or a change to the STRUCTURE-first PoC choice. Full English brief: `docs/core-problem-defender-asymmetry.md`.
+- **Space axis — break reuse [Idea, Nov 3]:** AI attackers profit from *scale and reuse* (find once, exploit everywhere); software monoculture is the multiplier (e.g., PHP2Shell). Beyond expiring knowledge over time, make every deployment a unique verified variant so exploits don't transfer. Key metric: **exploit transfer rate**. Caveat: diversity only helps at the layer where the bug lives — runtime/framework CVEs need TECH STACK diversity, not STRUCTURE; N-version programming showed independent versions often share faults (kill-risk B). Principle is general (libraries, OS, IoT, agents); web is the beachhead. Brief: `docs/core-problem-bar.md`.
 
 ## 3. What it stops / doesn't stop
 
@@ -283,7 +284,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 - **Core problem (Nov 2026):** is the first wedge reducing exploitability during the patching gap, or disrupting autonomous multi-step reconnaissance? Which attack class shows a measurable gap after conventional defenses?
 - Does contextual capability enforcement add more real protection than rotation alone without requiring invasive business-logic integration?
-
+- If systemic (monoculture) risk lives at the framework/runtime layer, is STRUCTURE-first still the right PoC, or must it include at least one TECH STACK variant? (Tension with section 1 [Decided-ish].)
 - Wedge A or B?
 - How fast must rotation be to beat an adaptive AI attacker's re-mapping?
 - Can verification reach near-100% equivalence on real web apps (not toy apps)?
@@ -313,6 +314,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - `ai-native-interaction-internet-interview-insights.md` (English) - Nov 2026 interview-summary analysis, qualified PHP2Shell case study, interaction-centric internet thesis, portable interaction primitives, agent delegation, policy-bounded runtime governance, memory safety, testable architecture hypotheses. Source summary provided by user; interview transcript unavailable; not a product decision.
 
 - `core-problem-defender-asymmetry.md` (English) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
+
+- `core-problem-bar.md` (English) - Nov 2026 framing: free attacker labor + software monoculture, space-axis diversity (non-transferable exploits), bug-class-to-layer map, web vs general applicability, hypotheses B1-B5 and an exploit-transfer experiment. Not a decision.
 
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
