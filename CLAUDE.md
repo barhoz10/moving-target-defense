@@ -387,6 +387,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 - `experiment-exploit-transfer.md` (English) - Nov 2026 10-day experiment spec: seeded vulns V1-V10, security rules R1-R5, variant conditions, verifier gate, attack protocol, metrics and pre-set thresholds. Draft.
 
+- `experiment-authority-enforcement.md` (English) - Nov 3 priority experiment: can a gateway stop a known vuln's harmful outcome by authority alone with minimal business-logic integration; three arms (BASE/signed-capability/ZKP), semantic white-box attacker, outcome-based harm rate, integration footprint as the moat measure, pre-set thresholds. Draft.
+
 - `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
