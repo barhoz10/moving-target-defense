@@ -80,6 +80,8 @@ verified behavioral equivalence, aimed at AI-agent attackers.
 - **Main risks:** regeneration silently breaking functionality; AI attackers that
   re-map the site fast enough; LLM cost and latency.
 
+**Living risk register [Idea; operational]:** `docs/STRATEGIC_RISK_REGISTER.md` tracks the full strategic, technical, security, economics and go-to-market risks, experiment signals, mitigations and weekly review protocol (GitHub issue #12). In particular, validate agent-native workflows vs Web-only defense, tool-assisted attackers vs token-tax assumptions, and harmful authorized agent actions. Direction D (verified action/capability boundary) is a research comparator, not an approved pivot. Do not mark PR #3's five proposed decisions [Decided] without founder sign-off.
+
 ### What could kill the thesis (take these seriously)
 - **A. Attacker adapts faster than the environment changes.** If an AI agent can find
   and exploit a bug in one action, rotation won't save us. The product must also include
@@ -296,6 +298,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
   folder per project).
 
 ## 12. Reference docs (`docs/`)
+
+- `STRATEGIC_RISK_REGISTER.md` - live 20-item strategic/technical/security/commercial risk register, qualitative severity, evidence tests, mitigations and Monday review log (Issue #12; PR #3 remains draft).
 
 - `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
