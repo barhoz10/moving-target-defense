@@ -1,6 +1,7 @@
 # Project: GENER.NET - Self-Regenerating Web Apps (AI Moving Target Defense)
 
-> Status: ideation / early validation (Nov 2026). A first demo exists (SupportDesk, see 9).
+> Status: Phase 1 (problem, mission, solution directions) closed 2026-11-03 - see
+> `docs/phase-1-summary.md`. Next: Phase 2 validation. A first demo exists (SupportDesk, see 9).
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
@@ -16,6 +17,16 @@ shrink the value of success (isolation). LLM agents pay tokens per step, so they
 more taxable than scripts. Metric: attacker cost ÷ defender cost per attempt, and
 attacker cost per successful compromise. Everything below is a candidate tool judged
 by how much it moves this equation. Full: `docs/problem.md`.
+
+**Mission [Idea]:** return the advantage to the defender - make every attack attempt
+cost the attacker more than it costs us to absorb, and make what they learn worthless.
+**Directions [Idea]:** foundation = attack-economics gateway (API level, measures and
+applies the levers); A = agent cost engine (token tax, PoW, decoy world);
+B = zero-information failure (feedback starvation, LLM-specific deception, prior
+inversion); C = non-transferable software (verified unique variants). Isolation is
+crowded (Kai, Reco, Rein, Corma) -> partner, don't lead. Competitors by lever:
+`docs/competitors.md` (no one is built around the equation; most work client-side or
+vs. bots; no one taxes agent tokens; biggest threat Cloudflare).
 
 ## 1. The idea (one paragraph)
 
@@ -338,6 +349,10 @@ Sellable metric: **"X% of your attack surface is now moving."**
 ## 12. Reference docs (`docs/`)
 
 - `problem.md` (English) - Nov 2026 solution-free anchor: attack-attempt economics, the five levers, LLM agents as taxable attackers, cost-ratio metrics. Not a decision.
+
+- `phase-1-summary.md` (English) - Phase 1 close-out (2026-11-03): problem world, mission, three solution directions + gateway foundation, competitive position, open items, proposed Phase 2.
+
+- `competitors.md` (English) - Nov 2026 competitor map by lever (Kasada, Anubis, Cloudflare AI Labyrinth, Guardsquare, Jscrambler, Kai, Reco, Rein, Corma) with sources.
 
 - `ai-native-interaction-internet-interview-insights.md` (English) - Nov 2026 interview-summary analysis, qualified PHP2Shell case study, interaction-centric internet thesis, portable interaction primitives, agent delegation, policy-bounded runtime governance, memory safety, testable architecture hypotheses. Source summary provided by user; interview transcript unavailable; not a product decision.
 
