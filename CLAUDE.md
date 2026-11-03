@@ -125,6 +125,8 @@ verified behavioral equivalence, aimed at AI-agent attackers.
 - **Main risks:** regeneration silently breaking functionality; AI attackers that
   re-map the site fast enough; LLM cost and latency.
 
+**Living risk register [Idea; operational]:** `docs/STRATEGIC_RISK_REGISTER.md` tracks the full strategic, technical, security, economics and go-to-market risks, experiment signals, mitigations and weekly review protocol (GitHub issue #12). In particular, validate agent-native workflows vs Web-only defense, tool-assisted attackers vs token-tax assumptions, and harmful authorized agent actions. Direction D (verified action/capability boundary) is a research comparator, not an approved pivot. Do not mark PR #3's five proposed decisions [Decided] without founder sign-off.
+
 ### What could kill the thesis (take these seriously)
 - **A. Attacker adapts faster than the environment changes.** If an AI agent can find
   and exploit a bug in one action, rotation won't save us. The product must also include
