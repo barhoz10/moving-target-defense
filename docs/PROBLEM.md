@@ -1,0 +1,72 @@
+# The Problem — Shared Definition (single source of truth)
+
+> **Status:** OPEN — this is the one document where we agree on the problem. Nothing here is `[Decided]` until **both founders** sign off and it is recorded in `DECISIONS.md`.
+> **How to use this doc:** propose edits as PRs against it; argue line-by-line in the PR; merge only what both agree. Keep disputed lines tagged `[DISPUTED]`.
+> **Companion:** the risk register (`docs/STRATEGIC_RISK_REGISTER.md`, Issue #12) lists the risks to any statement below. Review it before marking anything `[Decided]`.
+
+## Why this document exists
+
+Three separate efforts converged on a similar problem, each phrased differently:
+- **PoC findings (Nov 1–2):** only the patch and the data boundary (isolation) stopped exfiltration; rotation/deception are detection, not a barrier.
+- **Bar (Nov 3):** cost economics → **authority over outcome**.
+- **infiBoy (Nov 3, risk register):** **action-level enforcement** (Direction D); token tax is bypassable; valid credentials can still be misused.
+
+They are close but not identical, and none is signed. This document unifies them into one statement to debate and agree.
+
+---
+
+## 1. Candidate problem statement (for debate)
+
+> **A capable attacker — even operating with enormous efficiency (AI-driven, parallel, cheap) — should be unable to achieve a harmful OUTCOME, because they lack the AUTHORITY to perform the action, not merely because the path is hard to find or expensive to reach.**
+>
+> We define the problem through the **harm** (what outcome must be prevented), and through **authority** (who may do what, on whose behalf, under what conditions), not through how the software is implemented or how much the attacker's effort costs.
+
+*Tag each clause below as you review:* `[AGREED]` / `[DISPUTED: reason]` / `[REWORD: …]`.
+
+## 2. Where the three sources AGREE (convergence)
+
+| # | Point of agreement | Evidence |
+|---|---|---|
+| C1 | The thing that actually stops harm is a **boundary the attacker cannot satisfy by observing the system** — authority / capability / data isolation. | PoC M-ISO (6 leaked creds → 0); infiBoy R03/R09/R20; Bar reframe |
+| C2 | Making the path **hard to find or expensive** (rotation, token tax, deception) is a **detection/cost layer, not a barrier**. | PoC M2/M3/M5; infiBoy R02/R04/R10; Bar reframe |
+| C3 | Success must be measured as **harmful-outcome prevention at a fixed attacker budget**, not attacker effort/tokens. | infiBoy R10 + success metric; Bar guard metric |
+| C4 | Tests must include **script/tool attackers, not only LLMs**, and **isolate variables** (baseline / rules-only / diversity-only / combined). | infiBoy R02/R11; Bar experiment specs |
+| C5 | Nothing is decided until **both founders agree**; observation ≠ decision. | infiBoy governance R19; this doc |
+
+**If C1–C5 hold, the core of the problem is agreed.** The statement in §1 is one wording of C1–C3.
+
+## 3. Where we still DISAGREE or haven't settled (the debate)
+
+| # | Open point | Bar's lean | infiBoy's lean | Needs |
+|---|---|---|---|---|
+| D1 | **Headline framing** | "authority over outcome" | "action-level enforcement" as a **research track**, not an approved reframe | agree one wording, or keep both as hypotheses |
+| D2 | **Scope** | general (web → libraries → agents) | validate, don't assume web is replaced (R01/R14) | decide v1 scope = web app? |
+| D3 | **Load-bearing layer** | authority + isolation | isolation (PoC `[Decided-ish]`: "verified hardening of legacy apps") | reconcile "authority" vs "hardening/isolation" wording |
+| D4 | **Integration cost** | enforce authority with *minimal* business-logic integration (open: how) | R12 — customers may reject invasive integration | the central technical bet; experiment #16 tests it |
+| D5 | **The buyer** | not yet addressed | R16 — no reachable buyer with urgent budgeted pain is the top risk | 5+ problem interviews before committing a wedge |
+| D6 | **ZKP's role** | candidate enforcement primitive | compare vs existing standards/vendors before claiming a new one (R13) | prior-art check + experiment |
+
+## 4. What we are NOT claiming (guardrails)
+
+- Not that AI already made attacks trivially easy, or that existing controls stopped working.
+- Not that the agent-native internet has replaced web apps — a scenario to validate, not a fact.
+- Not that implementation diversity (rotation) prevents harm — the PoC showed it does not on its own.
+- Not that making attacks expensive is sufficient — it fails if the attacker still succeeds cheaply.
+
+## 5. The decision this document must reach
+
+Agreeing on §1 (as-is or reworded) feeds the **five open Phase 1 decisions**:
+1. Is the problem statement right?
+2. The mission wording.
+3. Which direction leads (authority/enforcement, diversity, cost, or a combination).
+4. Keep STRUCTURE-first as the PoC?
+5. Mark any of the above `[Decided]`?
+
+**Rule (infiBoy R19):** none moves to `[Decided]` without both founders' sign-off and a line in `DECISIONS.md`.
+
+## 6. Sources
+
+- `docs/reframe-authority-over-outcome.md` (Bar) · `docs/problem.md` (Bar, cost lens) · `docs/core-problem-bar.md` (Bar, monoculture)
+- `docs/core-problem-defender-asymmetry.md` (infiBoy) · `docs/STRATEGIC_RISK_REGISTER.md` (infiBoy)
+- `DECISIONS.md` 2026-11-02 `[Decided-ish]` (PoC product story: isolation load-bearing)
+- `projects/poc-structure-mtd/SUMMARY.md` (PoC results)
