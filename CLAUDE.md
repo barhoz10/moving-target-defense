@@ -249,6 +249,16 @@ gambling (bonus abuse), healthcare/insurance portals, government portals
   + usage-based pricing. Long term: a network of apps sharing verified modules and
   defense recipes.
 
+[Idea] **NIST CSWP 50 solopreneur adjacency (2026-11-02):** NIST's voluntary
+guidance for non-employer firms highlights a very large, low-IT-capability audience,
+but **not a reachable paid TAM**. Explore **Security-to-Revenue Passport** (verified
+evidence + remediation for small suppliers seeking enterprise contracts; MSP as payer/
+channel) and **AI-agent action guardrails** (embedded into agency/vertical SaaS
+workflows) as **separate research hypotheses**. Most sole proprietors are **not**
+the current GENER.NET buyer: small budgets, bundled alternatives and limited
+control of custom web runtimes. **Do not pivot the existing B2B SaaS mid-market
+ICP or infer NIST endorsement of moving-target defense.** See section 12.
+
 ## 7. Mapping the customer's app (building the source of truth)
 
 Combine four sources (none complete alone):
@@ -364,6 +374,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 - `experiment-exploit-transfer.md` (English) - Nov 2026 10-day experiment spec: seeded vulns V1-V10, security rules R1-R5, variant conditions, verifier gate, attack protocol, metrics and pre-set thresholds. Draft.
 
+- `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
   Sigstore), commercial path, the 3-app experiment.
