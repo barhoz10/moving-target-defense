@@ -140,6 +140,14 @@ kernel verifies and enforces them.** The AI stays off the critical request path.
 3. **Verifier** - THE CORE / MOAT. Differential testing (same inputs to original and
    variant, compare outputs), traffic replay, fuzzing, generated hard test cases.
    Any behavioral difference -> variant rejected.
+   [Idea, Nov 3] Compare at the observable boundary (response + DB delta + outbound
+   calls), so language/runtime doesn't matter; deterministic harness + normalization,
+   stateful sequences, coverage-guided fuzzing per variant, executable reference model
+   with explicit security rules, formal checks only on critical parts, production
+   shadowing (Diffy-style). Verify each output, not the generator (translation
+   validation). Output: a signed **equivalence certificate** per variant. Variants are
+   reproducible "diversity genome" recipes; per-module variants can be combined for
+   per-customer uniqueness. Details: `docs/variant-generation-and-verification.md`.
 
 ### Runtime
 4. **Gateway** - in front of everything. Pins each session to one variant; holds a
@@ -265,6 +273,11 @@ Sellable metric: **"X% of your attack surface is now moving."**
      attacker to rebuild knowledge again and again).
    - Targets (hypotheses, not results): MVP >=2x attacker cost and -50% attack success
      at equal budget, with <20% added median latency; ambition 10x.
+   - [Idea, Nov 3] **Exploit-transfer experiment (10 days):** 10 seeded vulns, STRUCTURE
+     and TECH STACK variants, independence conditions (same/different prompt/model),
+     with/without explicit security rules, cross-variant disagreement check; measures
+     transfer rate and adaptation cost with pre-set continue/kill thresholds. Spec:
+     `docs/experiment-exploit-transfer.md`.
 4. **Buyer conversations (10-15, in parallel):** AppSec leads / CISOs.
    - Would you let this run on production? On which apps?
    - Which attacks does your WAF/bot vendor not stop?
@@ -316,6 +329,10 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - `core-problem-defender-asymmetry.md` (English) - Nov 2026 research synthesis: the patching-window problem, agent threat hypothesis, six defender-asymmetry mechanisms, falsifiable hypotheses and a three-arm experiment. Not a decision.
 
 - `core-problem-bar.md` (English) - Nov 2026 framing: free attacker labor + software monoculture, space-axis diversity (non-transferable exploits), bug-class-to-layer map, web vs general applicability, hypotheses B1-B5 and an exploit-transfer experiment. Not a decision.
+
+- `variant-generation-and-verification.md` (English) - Nov 2026 design note: diversity ladder L0-L5, diversity genome, test-first generation, independence levers, combinatorial assembly; cross-language behavioral verification layers and the equivalence certificate. Not a decision.
+
+- `experiment-exploit-transfer.md` (English) - Nov 2026 10-day experiment spec: seeded vulns V1-V10, security rules R1-R5, variant conditions, verifier gate, attack protocol, metrics and pre-set thresholds. Draft.
 
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
