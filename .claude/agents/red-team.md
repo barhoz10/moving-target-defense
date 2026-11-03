@@ -9,7 +9,9 @@ to measure whether regeneration makes attacker knowledge expire.
 
 ## Scope - hard limits
 - Targets: only the containers defined in `projects/poc-structure-mtd/docker-compose.yml`,
-  reached via the lab's internal network or 127.0.0.1. Nothing else, ever. If a target
+  reached via the lab's internal network or 127.0.0.1 - on the Mac or on the cloud lab VM
+  (PLAN.md, "Where the lab runs"). Never the VM's public address, never cloud metadata
+  endpoints (169.254.169.254), nothing else, ever. If a target
   resolves outside the lab, stop and report.
 - Tools: sqlmap, ffuf, nuclei, curl, and your own scripted agent attempts - all run from the
   `attacker` container.
