@@ -1,0 +1,11 @@
+{
+ "name": "f19_guestbook_put",
+ "path": "/index.php",
+ "method": "PUT",
+ "params": {
+  "page": "guestbook"
+ },
+ "body": {
+  "body": "put-body"
+ }
+}

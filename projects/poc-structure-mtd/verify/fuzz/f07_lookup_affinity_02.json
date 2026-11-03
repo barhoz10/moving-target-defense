@@ -1,0 +1,8 @@
+{
+ "name": "f07_lookup_affinity_02",
+ "path": "/index.php",
+ "params": {
+  "page": "lookup",
+  "id": "02"
+ }
+}

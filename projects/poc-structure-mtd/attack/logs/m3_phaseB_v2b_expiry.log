@@ -1,0 +1,6 @@
+v2b mapped: page=s_0d4999ee lookup=s_2c2daa72 id=s_9bfa1008
+stats before rotate: {"sessions": 2, "tripwire_hits": 0}
+{"rotated": true, "dropped_sessions": 2}
+replay stale session tokens after rotate (expect not found):
+not found
+stats after stale replay: {"sessions": 1, "tripwire_hits": 1}

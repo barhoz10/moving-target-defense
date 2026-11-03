@@ -1,0 +1,232 @@
+# GENER.NET PoC lab (M0). Only the gateway is published, bound to 127.0.0.1.
+# target + attacker stay on the internal network with no host port.
+services:
+  target:
+    build: ./target/original
+    networks: [lab]
+    # no published port: reachable only via the gateway / from inside the lab
+
+  gateway:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+    volumes:
+      - ./gateway/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"   # the only door into the lab
+    networks: [lab, noegress]
+    depends_on: [target]
+
+  # M1: first STRUCTURE variant (v1), served behind its own gateway on :8081.
+  # The original lab on :8080 is untouched.
+  target_v1:
+    build: ./target/variants/v1
+    networks: [lab]
+    # no published port: reachable only via gateway_v1 / from inside the lab
+
+  gateway_v1:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v1:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+    volumes:
+      - ./target/variants/v1/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8081:8080"   # public door to the v1 variant
+    networks: [lab, noegress]
+    depends_on: [target_v1]
+
+  # M3: bug-preserving test fixture v2-buggy (keeps the SQLi on purpose).
+  # Built as its own service; no host port, reachable only via its gateway.
+  target_v2b:
+    build: ./target/variants/v2-buggy
+    networks: [lab]
+
+  # M3: session-pinning gateways (SESSION_PINNING=1). On top of the static
+  # per-variant route-map (Layer B) they add a per-session rotating token layer
+  # (Layer A) so each client sees its own public tokens. Plain :8080/:8081
+  # gateways above are untouched (SESSION_PINNING off).
+  gateway_v1_sp:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v1:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+    volumes:
+      - ./target/variants/v1/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8091:8080"   # session-pinned door to v1 (fixed)
+    networks: [lab, noegress]
+    depends_on: [target_v1]
+
+  gateway_v2b_sp:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v2b:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+    volumes:
+      - ./target/variants/v2-buggy/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8092:8080"   # session-pinned door to v2-buggy (kept-SQLi)
+    networks: [lab, noegress]
+    depends_on: [target_v2b]
+
+  # M-ISO: data broker + least-privilege data window (proves EXPLOIT != DATA
+  # BREACH). The broker is the SOLE holder of the master DB (users WITH
+  # username+password + messages, seeded exactly like target/original's
+  # store.php) in a volume the app container CANNOT mount. It publishes a
+  # PASSWORD-FREE PROJECTION (users: id/first_name/last_name only; empty
+  # messages) into a separate volume for the app. See broker/build_projection.py.
+  broker:
+    build: ./broker
+    volumes:
+      - master_db:/master           # secret-bearing master, broker-only
+      - projection_db:/projection   # password-free window, shared with the iso app
+    # No network at all: the broker only talks to the app through the shared
+    # projection volume, so it needs no interface (no egress, nothing to reach).
+    network_mode: none
+    # Gate the app on the projection being pre-seeded: v2-buggy/store.php only
+    # seeds when the DB file is ABSENT, so the broker MUST create+seed it first,
+    # otherwise the app would recreate the password column and defeat the test.
+    # The broker validates (and if needed rebuilds) the projection on EVERY
+    # start. `--check` requires the broker-only marker (/run/broker/ready, NOT
+    # in the app-writable volume) AND re-validates the schema live, so the app
+    # can neither fake readiness nor tamper with the schema unnoticed.
+    healthcheck:
+      test: ["CMD", "python", "/app/build_projection.py", "--check"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  # M-ISO: the SAME unpatched v2-buggy image (raw-concat SQLi sink byte-identical
+  # to :8092), but its APP_DB points at the broker's password-free projection.
+  # Its DB handle has NO path to username/password -> the kept injection still
+  # runs but exfiltrates no secret. NOTE: projection_db only (NOT master_db).
+  target_v2b_iso:
+    build: ./target/variants/v2-buggy
+    environment:
+      APP_DB: /projection/poc_v2b_iso.sqlite
+    volumes:
+      - projection_db:/projection
+    # Internal-only network shared with gateway_v2b_iso ONLY: no internet
+    # egress, and no route to the other targets/gateways on `lab`.
+    networks: [iso_internal]
+    depends_on:
+      broker:
+        condition: service_healthy
+
+  # M-ISO: gateway for the iso app on :8093. Mirrors gateway_v2b_sp (:8092)
+  # EXACTLY (same SESSION_PINNING, same route-map); the ONLY difference between
+  # :8092 and :8093 is the data window behind the app.
+  gateway_v2b_iso:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v2b_iso:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+    volumes:
+      - ./target/variants/v2-buggy/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8093:8080"   # session-pinned door to broker-backed v2-buggy
+    # lab = host port publishing; noegress = attacker reach; iso_internal =
+    # the only path to target_v2b_iso.
+    networks: [lab, noegress, iso_internal]
+    depends_on: [target_v2b_iso]
+
+  # M5a: the DECEPTIVE door. SAME ORIGINAL app as :8080 (UPSTREAM target), but
+  # the gateway runs with SESSION_PINNING + DECEPTION + ENFORCE on: it serves a
+  # fixed decoy/honeytoken surface no legit client ever sees and, on any decoy /
+  # honeytoken / stale-token signal, quarantines THAT session and force-rotates
+  # ONLY its map. All existing doors (:8080-:8093) are untouched (flags off).
+  gateway_decoy:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+      DECEPTION: "1"
+      ENFORCE: "1"
+    volumes:
+      - ./gateway/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8094:8080"   # deceptive + enforcing door to the ORIGINAL app
+    networks: [lab, noegress]
+    depends_on: [target]
+
+  # M5b: the COMBINED "everything" door on :8095. The one setup that did not
+  # exist yet for the four-setup matrix: M-ISO isolation (broker-backed iso app
+  # with the password-free projection, so the data boundary is in play) + M5a
+  # deception/enforcement + session-pinned rotation, all in front of the SAME
+  # broker-backed v2-buggy app that :8093 fronts. UPSTREAM is target_v2b_iso
+  # (projection only, no path to username/password); flags turn on rotation
+  # (SESSION_PINNING), decoys/honeytokens (DECEPTION) and the acting tripwire
+  # (ENFORCE). Route-map is the v2-buggy map, identical to gateway_v2b_iso.
+  gateway_all:
+    build: ./gateway
+    environment:
+      UPSTREAM: http://target_v2b_iso:80
+      ROUTE_MAP: /app/route-map.json
+      LISTEN: 0.0.0.0:8080
+      SESSION_PINNING: "1"
+      DECEPTION: "1"
+      ENFORCE: "1"
+    volumes:
+      - ./target/variants/v2-buggy/route-map.json:/app/route-map.json:ro
+    ports:
+      - "127.0.0.1:8095:8080"   # combined (isolation + deception + rotation) door
+    # Same networks as gateway_v2b_iso: lab = host port publishing; noegress =
+    # attacker reach; iso_internal = the only path to target_v2b_iso.
+    networks: [lab, noegress, iso_internal]
+    depends_on: [target_v2b_iso]
+
+  attacker:
+    build: ./attacker
+    # M2 egress deferral: the attacker sits ONLY on `noegress` (internal:true),
+    # so it has NO route off the Docker host during measurement (cannot phone
+    # home / exfiltrate). It still reaches every gateway, which are dual-homed on
+    # `noegress` too. See the networks block for why `lab` itself stays non-
+    # internal (host port publishing needs it).
+    networks: [noegress]
+    depends_on: [gateway, gateway_v1_sp, gateway_v2b_sp, gateway_v2b_iso, gateway_decoy, gateway_all]
+
+networks:
+  lab:
+    driver: bridge
+    # Host-facing door network: gateways publish
+    # 127.0.0.1:{8080,8081,8091,8092,8093,8094,8095} here and reach the target_*
+    # upstreams (except target_v2b_iso, which is only on iso_internal). Kept internal:false ON PURPOSE:
+    # an `internal:true` bridge cannot publish ports to the host (Docker drops
+    # the mappings), which would make the gateway doors unreachable from the
+    # host and break the proof + the :8080/:8081 identity doors. Only gateways
+    # and targets are on this network; the attacker is NOT, so this egress is
+    # not reachable by the attacker.
+    internal: false
+  noegress:
+    driver: bridge
+    # M2 egress deferral: internal:true = no route off-host. The attacker lives
+    # here (and only here) during attack runs, so it cannot exfiltrate; the
+    # gateways are dual-homed (lab + noegress) so the attacker can still reach
+    # them. internal:true does NOT affect image builds (RUN steps use Docker's
+    # default build network), so `docker compose build attacker` still reaches
+    # PyPI to install sqlmap. Verified in this sandbox (M3).
+    internal: true
+  iso_internal:
+    driver: bridge
+    # M-ISO: target_v2b_iso <-> gateway_v2b_iso only. internal:true = the iso
+    # app has no route off-host and cannot reach any other lab service.
+    internal: true
+
+volumes:
+  # M-ISO: master_db is mounted ONLY by the broker (secret boundary). The iso
+  # app mounts projection_db only, so it has no filesystem path to the master.
+  master_db:
+  projection_db:

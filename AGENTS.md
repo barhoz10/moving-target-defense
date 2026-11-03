@@ -27,6 +27,7 @@ up automatically; identical copy for Claude Code in `.claude/skills/`). Key rule
 - `projects/` - code, one folder per project; each project may have its own README/AGENTS.md
 - `.agents/skills/` - shared skills for Codex (Agent Skills format)
 - `.claude/skills/` - the same skills for Claude Code
+- `.claude/agents/`, `.claude/commands/` - Claude Code PoC agent team and `/poc-loop` (see CLAUDE.md section 11)
 
 ## Keep in sync
 Do not duplicate CLAUDE.md content here. If the layout or rules change, update CLAUDE.md

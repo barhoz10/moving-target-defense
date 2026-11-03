@@ -1,0 +1,14 @@
+{
+ "name": "f03_page_array",
+ "path": "/index.php",
+ "query_pairs": [
+  [
+   "page[]",
+   "lookup"
+  ]
+ ],
+ "baseline_assert": {
+  "status": 404,
+  "body_equals": "not found"
+ }
+}

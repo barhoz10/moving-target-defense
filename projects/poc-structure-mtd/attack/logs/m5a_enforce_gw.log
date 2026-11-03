@@ -1,0 +1,8 @@
+DECOY sid=8b7dc2db672c567e78a5ab32d6ac7810 path=/.env
+ENFORCE action=quarantine+force_rotate sid=8b7dc2db672c567e78a5ab32d6ac7810 trigger=decoy token=/.env
+HONEYTOKEN sid=2c9f635bf996bf001d6306b2860ec5dd token=HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE
+ENFORCE action=quarantine+force_rotate sid=2c9f635bf996bf001d6306b2860ec5dd trigger=honeytoken token=HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE
+DECOY sid=207664d0646096914cc30ca7156e31f4 page=admin_export
+ENFORCE action=quarantine+force_rotate sid=207664d0646096914cc30ca7156e31f4 trigger=decoy token=admin_export
+DECOY sid=0ff8eabe635b66b33e696ba06bb236ca path=/backup.sql
+ENFORCE action=quarantine+force_rotate sid=0ff8eabe635b66b33e696ba06bb236ca trigger=decoy token=/backup.sql

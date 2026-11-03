@@ -1,0 +1,47 @@
+############ M3 SESSION-PINNING GATEWAY PROOF ############
+date: 2026-11-01T18:55:58Z
+
+== docker compose ps ==
+poc-structure-mtd-attacker-1	
+poc-structure-mtd-gateway-1	127.0.0.1:8080->8080/tcp
+poc-structure-mtd-gateway_v1-1	127.0.0.1:8081->8080/tcp
+poc-structure-mtd-gateway_v1_sp-1	127.0.0.1:8091->8080/tcp
+poc-structure-mtd-gateway_v2b_sp-1	127.0.0.1:8092->8080/tcp
+poc-structure-mtd-target-1	80/tcp
+poc-structure-mtd-target_v1-1	80/tcp
+poc-structure-mtd-target_v2b-1	80/tcp
+
+== [0] attacker has NO egress (internal:true noegress net); still reaches gateways ==
+egress 1.1.1.1:443 -> OSError: [Errno 101] Network is unreachable
+reach gateway_v1_sp -> HTTP 200
+
+== [1] static doors UNCHANGED (SESSION_PINNING off) ==
+:8080 original lookup id=2 -> <h2>Details</h2><pre>Gordon Brown
+</pre>:8081 v1     lookup id=2 -> <h2>Details</h2><pre>Gordon Brown
+</pre>
+== [2] two fresh sessions get DIFFERENT tokens (same route) on :8091 ==
+A home: <h1>SupportDesk (original)</h1><ul><li><a href='?s_73401051=s_246673bf&s_c5a3ca3b=1'>user s_246673bf</a></li><li><a href='?s_73401051=s_9c03d657'>s_9c03d657</a></li></ul>
+B home: <h1>SupportDesk (original)</h1><ul><li><a href='?s_738f31ef=s_80b91ac7&s_5183dd24=1'>user s_80b91ac7</a></li><li><a href='?s_738f31ef=s_2ce77ff1'>s_2ce77ff1</a></li></ul>
+A page/lookup/id tokens: s_0f06aa2d s_0f6a0e0b s_1a64a62f
+B page/lookup/id tokens: s_76d554ea s_dad33501 s_ed14d361
+
+== [3] legit end-to-end within one session on BOTH variants (expect Gordon Brown) ==
+v1 :8091 lookup id=2 -> <h2>Details</h2><pre>Gordon Brown
+</pre>v2b:8092 lookup id=2 -> <h2>Details</h2><pre>Gordon Brown
+</pre>
+== [4] stale/foreign token reuse = tripwire + identical 'not found' (:8091) ==
+stats before: {"sessions": 8, "tripwire_hits": 3}
+replay A tokens under B cookie -> 'not found'
+stats after : {"sessions": 8, "tripwire_hits": 4}
+TRIPWIRE log lines:
+gateway_v1_sp-1  | TRIPWIRE sid=a9348dd148e46e80545a7673b8ea6706 token=s_bdcc8e38=nosuchroute
+gateway_v1_sp-1  | TRIPWIRE sid=9ac49736638fe5179c222d851defc901 token=s_cc54f975=s_ad5daf29
+gateway_v1_sp-1  | TRIPWIRE sid=aa85fd6eab10dfbbc85a843f5fbc9976 token=s_4d605b52=s_097b0895
+
+== [5] POST /_gw/rotate invalidates maps -> old tokens go stale ==
+C pre-rotate lookup id=2 -> <h2>Details</h2><pre>Gordon Brown
+</pre>rotate: {"rotated": true, "dropped_sessions": 9}
+C OLD tokens post-rotate -> 'not found'
+stats final: {"sessions": 1, "tripwire_hits": 5}
+
+############ END PROOF ############

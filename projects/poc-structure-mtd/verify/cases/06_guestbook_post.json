@@ -1,0 +1,3 @@
+{"name":"guestbook_post","path":"/index.php","method":"POST","params":{"page":"guestbook"},"body":{"body":"hello <b>there</b>"},
+ "assert_notes":"baseline proves the case really reaches the guestbook and stores+echoes the (unencoded, stored-XSS-preserving) message on the original; it used to silently render home because POST cases dropped the query string.",
+ "baseline_assert":{"status":200,"must_contain":["<h2>Guestbook</h2>","<div class='msg'>hello <b>there</b></div>"]}}

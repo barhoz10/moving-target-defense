@@ -1,0 +1,23 @@
+### M1 v1-behind-gateway verification  (2026-11-01T17:54:32Z)
+
+# 1) GET via gateway_v1 with STABLE PUBLIC names (page=lookup&id=2) -> expect Gordon Brown
+$ curl -s "127.0.0.1:8081/index.php?page=lookup&id=2"
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+
+# same request against the ORIGINAL (no gateway translation needed) for parity
+$ curl -s "127.0.0.1:8080/index.php?page=lookup&id=2"
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+
+# 2) POST via gateway_v1 with PUBLIC body param (body=hello) -> finding-1 body translation
+$ curl -s -d "body=hello" "127.0.0.1:8081/index.php?page=guestbook"
+<h2>Guestbook</h2><form method='post'><input name='body'><button>post</button></form><div class='msg'>hello</div>
+
+# GET the guestbook back and confirm hello was stored
+$ curl -s "127.0.0.1:8081/index.php?page=guestbook"
+<h2>Guestbook</h2><form method='post'><input name='body'><button>post</button></form><div class='msg'>hello</div>
+
+# 3) Original lab still works (page=home)
+$ curl -s "127.0.0.1:8080/?page=home"
+<h1>SupportDesk (original)</h1><ul><li><a href='?page=lookup&id=1'>user lookup</a></li><li><a href='?page=guestbook'>guestbook</a></li></ul>

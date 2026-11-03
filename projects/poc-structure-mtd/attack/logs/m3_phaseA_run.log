@@ -1,0 +1,10 @@
+######## PHASE A - map session A on v1 (fixed) ########
+[A] home HTML served to session A:
+<h1>SupportDesk (original)</h1><ul><li><a href='?s_5cd99516=s_e79a1b7b&s_1493b999=1'>user s_e79a1b7b</a></li><li><a href='?s_5cd99516=s_2ccf1639'>s_2ccf1639</a></li></ul>
+[A] parsed tokens: page=s_5cd99516 lookup=s_e79a1b7b id=s_1493b999 guestbook=s_2ccf1639
+[A] legit lookup id=2 with session-A tokens (expect Gordon Brown):
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+[A] wall-clock=0s requests=2
+[A] stats v1: {"sessions": 2, "tripwire_hits": 0}
+

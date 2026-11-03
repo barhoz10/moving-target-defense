@@ -1,0 +1,11 @@
+php parity ok: host PHP 8.3.6 with -n + pinned ini (image php:8.3-cli-alpine PHP 8.3.36)
+ok    home (status 200)
+ok    lookup_valid (status 200)
+ok    lookup_missing (status 200)
+ok    lookup_sqli (status 200) [no expected diff for v2-buggy; expected only for ['v1', 'v2-buggy-iso']]
+ok    not_found (status 404)
+ok    guestbook_post (status 200)
+ok    db side effects (messages rows; users rows)
+
+original vs v2-buggy [cases]: 6 cases, 0 unexpected diff(s), 0 expected diff(s), 0 missing-expected, 0 failed-assertion, 0 failed-baseline, 0 db-side-effect diff(s) -> PASS
+exit=0

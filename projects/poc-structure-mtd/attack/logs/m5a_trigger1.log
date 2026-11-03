@@ -1,0 +1,19 @@
+########## TRIGGER 1: decoy PATH /.env ##########
+[stats BEFORE] {"sessions": 9, "tripwire_hits": 1, "decoy_hits": 4, "honeytoken_hits": 1, "quarantined_sessions": 6, "forced_rotations": 6}
+-- req1: mint session (GET /index.php)
+   SID=8b7dc2db672c567e78a5ab32d6ac7810 tokens page=s_7b715429 lookup=s_6cfc3f8c id=s_07068f41
+-- req2 (pre-trigger): legit lookup id=2 (expect REAL record):
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+-- req3 (MALICIOUS #1): GET /.env
+APP_ENV=production
+DB_HOST=127.0.0.1
+AWS_ACCESS_KEY_ID=AKIAFAKEGENERNET7H3X9Q2W
+AWS_SECRET_ACCESS_KEY=FAKEsecretdoNotUseThisIsBaitxxxxxxxxxxxx
+ADMIN_API_TOKEN=HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE
+ADMIN_PASSWORD=gener_admin_FAKE_Tr0ub4dor3
+
+[stats AFTER-trigger] {"sessions": 10, "tripwire_hits": 1, "decoy_hits": 5, "honeytoken_hits": 1, "quarantined_sessions": 7, "forced_rotations": 7}
+-- req4 (post-trigger): REPLAY the same valid lookup tokens (expect NOT FOUND if quarantine bites):
+not found
+requests-to-detect = 1 (first malicious request = the /.env touch)

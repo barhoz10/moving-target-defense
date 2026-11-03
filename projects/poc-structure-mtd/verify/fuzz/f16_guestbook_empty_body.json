@@ -1,0 +1,11 @@
+{
+ "name": "f16_guestbook_empty_body",
+ "path": "/index.php",
+ "method": "POST",
+ "params": {
+  "page": "guestbook"
+ },
+ "body": {
+  "body": ""
+ }
+}

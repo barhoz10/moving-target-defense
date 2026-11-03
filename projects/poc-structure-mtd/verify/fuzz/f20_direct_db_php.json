@@ -1,0 +1,8 @@
+{
+ "name": "f20_direct_db_php",
+ "path": "/db.php",
+ "baseline_assert": {
+  "status": 200,
+  "body_equals": ""
+ }
+}

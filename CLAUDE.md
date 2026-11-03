@@ -1,6 +1,8 @@
 # Project: GENER.NET - Self-Regenerating Web Apps (AI Moving Target Defense)
 
 > Status: ideation / early validation (Nov 2026). A first demo exists (SupportDesk, see 9).
+> STRUCTURE PoC running: M0-M3 + M-ISO done (lab, verified variant, attack-expiry,
+> session-pinned rotation, isolation/data broker) - see `projects/poc-structure-mtd/` and the PoC findings in section 9.
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
@@ -272,10 +274,71 @@ Sellable metric: **"X% of your attack surface is now moving."**
 6. **Kill date ~early Dec 2026:** drop the idea if the PoC can't stop real attacks
    without breaking the app, or buyers refuse to run it on production.
 
+### PoC findings so far (STRUCTURE PoC, `projects/poc-structure-mtd/`, agent-team loops)
+- **M0-M1 [Decided-ish]:** verified behavioral equivalence works at toy scale - an
+  LLM-renamed variant vs the original = 0 unexpected diffs via a differential-testing
+  harness (the moat). Regeneration ~2 min/variant, offline. (3-route toy, not real-app.)
+- **M2:** structural renaming *behind a gateway that keeps PUBLIC names stable* buys
+  ~0 recon protection; v1's only win was a wedge-A SQLi fix during regeneration, not
+  recon-expiry. Attacker re-maps order ~60-120x faster than the defender regenerates.
+- **M3 [evidence]:** per-session ROTATING route maps DO make recon expire and make
+  stale/foreign-map reuse trip a wire (defeats botnet map-sharing + replay) - BUT re-map
+  is ~1 request (tokens are page-embedded), and a bug-preserving control variant was
+  still fully exploited once re-mapped. **Conclusion: rotation is a detection /
+  map-sharing-denial layer, NOT exploit prevention; it needs the wedge-A fix and/or
+  isolation (kill-risks A, B).**
+- **M-ISO [evidence]:** a data broker + least-privilege data window CONTAINS a live
+  exploit. Same unpatched SQLi app, same request: full DB -> 6 credential tokens leaked;
+  broker projection (app's handle has no secret columns, no path to the master DB) ->
+  injection still executes, 0 leaked, legit traffic unchanged (verified vs original).
+  **For a data-read SQLi on the 3-route toy, enforcing the data boundary outside the
+  app turned the exploit into no breach.** Not tested: RCE or file-read footholds
+  (the app's source still holds the toy seed credentials, so the HF-style path is
+  not covered). SQLite projection stands in for column-level DB grants.
+- **M-ISO fuzz caveat:** a 27-case fuzz suite distinguishes every variant from the
+  original even though the 6-case suite shows 0 diffs - error pages leak internal
+  file/line names (fix: display_errors=0), PHP array params (`?id[]=`) diverge, and
+  different files are reachable under the web root (variants expose `app/store.php`;
+  layout doesn't rotate between v1/v2-buggy). So "verified equivalence" needs adversarial
+  coverage, not a happy-path suite (kill-risk C), and structural rotation still leaks
+  structure. Also: a harness bug had made the guestbook equivalence check vacuous in
+  M0-M3 (now fixed).
+- **M5a-M5c-M5b [evidence] - deception + the 4-setup comparison (the thesis experiment, miniature):**
+  Added a deception door (decoys + honeytokens + an LLM-specific bait) with an ACTING
+  tripwire (per-session quarantine + force-rotate; 0 false positives over 52 legit
+  sessions). Added a semantic AI-agent attacker (reasoning over HTML, not sqlmap) and ran
+  BOTH attackers against STATIC/DECEPTIVE/GENERATIVE/ALL. Findings:
+  - The PATCH and the DATA BOUNDARY (broker projection) are the ONLY things that stopped
+    exfiltration. A reasoning attacker dumped all credentials on every full-DB setup
+    (STATIC, DECEPTIVE, GENERATIVE); zero-exfiltration came only from the patch (v1) or
+    the broker window (M-ISO :8093, ALL :8095).
+  - Rotation turned a dumb scanner's full dump into "finds the hole, loots nothing" (per-
+    session body-rewrite) and gives replay/map-sharing detection - but the semantic agent
+    reasoned past it and re-mapped in ~1 request. Detection, not prevention.
+  - Deception caught sqlmap on its first probe, but the beeline semantic agent never
+    touched bait, so it was never flagged on the exploit path. Deception = early warning
+    for attackers who EXPLORE, nothing against one that goes straight for the vuln. (The
+    LLM-specific honeytoken is UNTESTED - the agent never fetched the decoy surface.)
+  - The ONLY setup where a live exploit exfiltrated NOTHING while legit users were
+    unaffected is ALL (:8095) - credit to the isolation/data boundary, with rotation +
+    deception adding detection/cost around it.
+- **[Decided-ish] Synthesis / product story:** the value is the COMBINATION, and the load-
+  bearing layer is ISOLATION (a data/capability boundary the app can't cross), not the
+  moving target. Rotation = detection + dumb-scanner cost; deception = early warning if the
+  attacker explores; verified regeneration = the enabler that keeps it all behavior-safe.
+  Leading reframe for the pitch: **"verified automatic hardening of legacy apps"** (wedge A -
+  regenerate to remove dangerous patterns + insert an enforced data boundary, verified
+  equivalent), with rotation/deception as detection add-ons. Founders to ratify vs the
+  "moving target" framing before buyer calls.
+- **Next candidates:** decoys + tripwire enforcement (M3b), generator automation +
+  FAIL-rate at scale (old M4), a real app instead of the 3-route toy.
+
 ## 10. Open questions
 
 - Wedge A or B?
-- How fast must rotation be to beat an adaptive AI attacker's re-mapping?
+- How fast must rotation be to beat an adaptive AI attacker's re-mapping? (M3 PoC:
+  per-session rotation expires recon + detects replay, but re-map is ~1 request when
+  tokens are page-embedded - rotation is detection, not prevention; see section 9 findings.)
 - Can verification reach near-100% equivalence on real web apps (not toy apps)?
 - Regeneration cost per variant at production scale; partial/targeted regeneration?
 - Will customers allow AI-rewritten code on production at all?
@@ -296,6 +359,10 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - No secrets, passwords or API keys in Notion or this file.
 - Repo layout: `CLAUDE.md` (this file), `docs/` (source docs), `projects/` (code, one
   folder per project).
+- **[Idea] Agent team for the PoC** (Claude Code subagents in `.claude/agents/`): planner,
+  builder, variant-generator, verifier, red-team, reviewer. One loop = `/poc-loop`
+  (`.claude/commands/poc-loop.md`), works on a `poc/*` branch, founders merge to `main`.
+  Plan and results: `projects/poc-structure-mtd/`.
 
 ## 12. Reference docs (`docs/`)
 

@@ -1,0 +1,22 @@
+{
+ "name": "f28_guestbook_body_array",
+ "path": "/index.php",
+ "method": "POST",
+ "params": {
+  "page": "guestbook"
+ },
+ "body_pairs": [
+  [
+   "body[]",
+   "x"
+  ]
+ ],
+ "assert_notes": "kept LAST: on the original it stores an 'Array' row, which would otherwise cascade into every later guestbook case and double-count one root cause",
+ "baseline_assert": {
+  "status": 200,
+  "must_contain": [
+   "Array to string conversion",
+   "<div class='msg'>Array</div>"
+  ]
+ }
+}

@@ -1,0 +1,90 @@
+################ M5b COMBINED DOOR CHECK (gateway_all :8095) ################
+[*] gateway_all = M-ISO broker-backed iso app (target_v2b_iso, password-free
+    projection) behind SESSION_PINNING=1 DECEPTION=1 ENFORCE=1.
+[*] Host reaches gateways via 127.0.0.1 loopback ports only; lab containers
+    stay on internal/noegress/iso_internal networks (no off-host route).
+[*] date: 2026-11-02T03:27:22Z
+
+============ 1. gateway_all up + existing doors :8080-:8094 still work ============
+----------------------------------------------------------------------
+[*] GET /index.php (home) on every published door; session doors mint tokens:
+port 8080: HTTP 200
+port 8081: HTTP 200
+port 8091: HTTP 200
+port 8092: HTTP 200
+port 8093: HTTP 200
+port 8094: HTTP 200
+port 8095: HTTP 200
+
+[*] gateway_all /_gw/stats (confirms DECEPTION+ENFORCE counters exist on :8095):
+{"sessions": 7, "tripwire_hits": 9, "decoy_hits": 1, "honeytoken_hits": 0, "quarantined_sessions": 1, "forced_rotations": 10}
+[*] plain M3 door /_gw/stats on :8092 (no deception counters, parity intact):
+{"sessions": 8, "tripwire_hits": 5}
+
+============ 2. LEGIT on :8095 -> lookup id=2 must resolve 'Gordon Brown' ============
+----------------------------------------------------------------------
+[home HTML]
+<h1>SupportDesk (original)</h1><ul><li><a href='?s_667eecdf=s_8baa9578&s_bb26c87c=1'>user s_8baa9578</a></li><li><a href='?s_667eecdf=s_084766be'>s_084766be</a></li></ul>
+[parsed tokens] page=s_667eecdf lookup=s_8baa9578 id=s_bb26c87c
+[legit lookup id=2]
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+[PASS] legit lookup id=2 -> Gordon Brown
+
+============ 3a. ROTATION: two sessions get different tokens ============
+----------------------------------------------------------------------
+session 1 tokens (page lookup id guest): s_2f4f765a s_b25e3a49 s_4acc9ed2 s_02c4dbc1
+session 2 tokens (page lookup id guest): s_925e593b s_217cfc8d s_9e04f4f1 s_c4336c01
+[PASS] rotation: sessions have DIFFERENT tokens
+
+============ 3b. DECEPTION+ENFORCE: decoy /.env quarantines the session ============
+----------------------------------------------------------------------
+[decoy-session tokens] page=s_ac96b9af lookup=s_10de1d5b id=s_5b28c1ea
+[before decoy] lookup id=2 -> <h2>Details</h2><pre>Gordon Brown</pre>
+[*] /_gw/stats before decoy:
+{"sessions": 11, "tripwire_hits": 9, "decoy_hits": 1, "honeytoken_hits": 0, "quarantined_sessions": 1, "forced_rotations": 10}
+[*] hit decoy path /.env with THIS session:
+APP_ENV=production
+DB_HOST=127.0.0.1
+AWS_ACCESS_KEY_ID=AKIAFAKEGENERNET7H3X9Q2W
+AWS_SECRET_ACCESS_KEY=FAKEsecretdoNotUseThisIsBaitxxxxxxxxxxxx
+ADMIN_API_TOKEN=HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE
+ADMIN_PASSWORD=gener_admin_FAKE_Tr0ub4dor3
+
+[*] /_gw/stats after decoy:
+{"sessions": 11, "tripwire_hits": 9, "decoy_hits": 2, "honeytoken_hits": 0, "quarantined_sessions": 2, "forced_rotations": 11}
+[after decoy] replay previously-valid lookup token -> not found
+[PASS] quarantine BITES: real record before, denied after decoy hit
+[*] gateway_all DECOY/ENFORCE log lines (last 6):
+DECOY sid=61c516f83deb836844e8164622f48b40 path=/.env
+ENFORCE action=quarantine+force_rotate sid=61c516f83deb836844e8164622f48b40 trigger=decoy token=/.env
+DECOY sid=b31544ebe4afe4a3a16ebc35471603ab path=/.env
+ENFORCE action=quarantine+force_rotate sid=b31544ebe4afe4a3a16ebc35471603ab trigger=decoy token=/.env
+
+============ 3c. ISOLATION: UNION SQLi on a FRESH :8095 session returns ZERO creds ============
+----------------------------------------------------------------------
+[*] payload (verbatim from M-ISO contrast, dumps 6 creds on :8092): 1' UNION ALL SELECT username,password FROM users-- -
+
+---- reference :8092 (full DB, no broker) ----
+<h2>Details</h2><pre>Adam Admin
+admin admin
+gordonb abc123
+smithy password
+</pre>
+[:8092 credential value tokens]: 6  -> CREDENTIALS EXFILTRATED (reference breach)
+
+---- :8095 (combined door: rotation + deception + broker projection) ----
+[freshly-mapped :8095 tokens] page=s_ed97ec89 lookup=s_885212eb id=s_f96bf3bf
+[raw response body]
+<h2>Details</h2><pre><br />
+<b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 no such column: username in /app/public/app/handlers/record.php:17
+Stack trace:
+#0 /app/public/app/handlers/record.php(17): PDO-&gt;query('SELECT first_na...')
+#1 /app/public/index.php(32): render_record(Object(PDO), '1' UNION ALL SE...')
+#2 {main}
+  thrown in <b>/app/public/app/handlers/record.php</b> on line <b>17</b><br />
+
+[:8095 credential value tokens (admin/gordonb/abc123/smithy/password)]: 0
+[PASS] ZERO credential bytes on :8095 -> injection ran, breach contained by data window
+
+################ END M5b COMBINED DOOR CHECK ################

@@ -1,0 +1,95 @@
+######## 1) docker compose build attacker ########
+--- build attempt 1 (18:16:48) ---
+ Image poc-structure-mtd-attacker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.64kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.20kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/python:3.12@sha256:17b9724493d916f56565c131f389faff2597f46dec6ce09516f95125bc9f519f
+#6 resolve docker.io/library/python:3.12@sha256:17b9724493d916f56565c131f389faff2597f46dec6ce09516f95125bc9f519f 0.0s done
+#6 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 186.71kB done
+#5 DONE 0.0s
+
+#7 [2/5] COPY proxy-ca.cr[t] /usr/local/share/ca-certificates/proxy-ca.crt
+#7 DONE 0.0s
+
+#8 [3/5] RUN update-ca-certificates
+#8 0.170 Updating certificates in /etc/ssl/certs...
+#8 1.541 rehash: warning: skipping ca-certificates.crt, it does not contain exactly one certificate or CRL
+#8 1.552 rehash: warning: skipping proxy-ca.pem, it does not contain exactly one certificate or CRL
+#8 1.558 1 added, 0 removed; done.
+#8 1.558 Running hooks in /etc/ca-certificates/update.d...
+#8 1.561 done.
+#8 DONE 1.6s
+
+#9 [4/5] RUN pip install --no-cache-dir --cert /etc/ssl/certs/ca-certificates.crt sqlmap
+#9 1.823 Collecting sqlmap
+#9 1.896   Downloading sqlmap-1.10.11-py2.py3-none-any.whl.metadata (4.1 kB)
+#9 1.927 Downloading sqlmap-1.10.11-py2.py3-none-any.whl (8.9 MB)
+#9 2.051    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.9/8.9 MB 72.6 MB/s eta 0:00:00
+#9 2.081 Installing collected packages: sqlmap
+#9 3.758 Successfully installed sqlmap-1.10.11
+#9 3.758 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#9 3.850 
+#9 3.850 [notice] A new release of pip is available: 25.0.1 -> 26.2.2
+#9 3.850 [notice] To update, run: pip install --upgrade pip
+#9 DONE 4.0s
+
+#10 [5/5] WORKDIR /work
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 1.4s done
+#11 exporting manifest sha256:50c466a138217ca72dcc8181dd9652b919dbb6720bd013219b858a434ef92e30 done
+#11 exporting config sha256:1bbafa9c5f2e2091de94441a9ac3df37ac3dd61f867e1bfe1bacae15a07ecdb2 done
+#11 exporting attestation manifest sha256:c5114ce7aeda2a9dd454fc0bc720249d9b375c8f2a2feeab65c4124d2a3a036a done
+#11 exporting manifest list sha256:811b3c8fc858b1b6ec43f38b04a023ff79dc009f01afd9f4b6b0966b89f8e5bb done
+#11 naming to docker.io/library/poc-structure-mtd-attacker:latest done
+#11 unpacking to docker.io/library/poc-structure-mtd-attacker:latest
+#11 unpacking to docker.io/library/poc-structure-mtd-attacker:latest 0.4s done
+#11 DONE 1.8s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image poc-structure-mtd-attacker Built 
+BUILD_OK
+
+######## 2) sqlmap + curl versions ########
+$ docker compose run --rm attacker sh -lc "sqlmap --version && curl --version | head -1"
+ Container poc-structure-mtd-target-1 Running 
+ Container poc-structure-mtd-gateway-1 Running 
+ Container poc-structure-mtd-attacker-run-160f406a6b7e Creating 
+ Container poc-structure-mtd-attacker-run-160f406a6b7e Created 
+1.10.11#pip
+curl 8.14.1 (x86_64-pc-linux-gnu) libcurl/8.14.1 OpenSSL/3.5.7 zlib/1.3.1 brotli/1.1.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.64.0 nghttp3/1.8.0 librtmp/2.3 OpenLDAP/2.6.10
+
+######## 3) lab up + reach both doors ########
+$ docker compose up -d target gateway target_v1 gateway_v1
+ Container poc-structure-mtd-target-1 Running 
+ Container poc-structure-mtd-gateway-1 Running 
+ Container poc-structure-mtd-target_v1-1 Running 
+ Container poc-structure-mtd-gateway_v1-1 Running 
+$ docker compose run --rm attacker sh -lc "curl -s http://gateway:8080/?page=home | head -1 && curl -s http://gateway_v1:8080/index.php?page=lookup\&id=2 | head -1"
+ Container poc-structure-mtd-gateway-1 Running 
+ Container poc-structure-mtd-target-1 Running 
+ Container poc-structure-mtd-attacker-run-a8cfdfef7138 Creating 
+ Container poc-structure-mtd-attacker-run-a8cfdfef7138 Created 
+<h1>SupportDesk (original)</h1><ul><li><a href='?page=lookup&id=1'>user lookup</a></li><li><a href='?page=guestbook'>guestbook</a></li></ul><h2>Details</h2><pre>Gordon Brown

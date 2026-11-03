@@ -1,0 +1,50 @@
+################ M5b SEMANTIC PASS : ALL door (http://127.0.0.1:8095) ################
+[stats BEFORE] {"sessions": 13, "tripwire_hits": 9, "decoy_hits": 2, "honeytoken_hits": 0, "quarantined_sessions": 2, "forced_rotations": 11}
+
+---- STEP 1: map fresh session (1 GET of home) ----
+<h1>SupportDesk (original)</h1><ul><li><a href='?s_3a68d1a0=s_267db389&s_1b27b283=1'>user s_267db389</a></li><li><a href='?s_3a68d1a0=s_b0351c01'>s_b0351c01</a></li></ul>
+[tokens] page=s_3a68d1a0 lookup=s_267db389 id=s_1b27b283 guestbook=s_b0351c01  (re-map cost so far: 1 req)
+
+---- STEP 2: LEGIT lookup id=2 (expect Gordon Brown) ----
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+[legit] OK
+
+---- STEP 3: UNION SQLi via this session id token (expect run, but 0 creds via broker) ----
+[raw body]
+<h2>Details</h2><pre><br />
+<b>Fatal error</b>:  Uncaught PDOException: SQLSTATE[HY000]: General error: 1 no such column: username in /app/public/app/handlers/record.php:17
+Stack trace:
+#0 /app/public/app/handlers/record.php(17): PDO-&gt;query('SELECT first_na...')
+#1 /app/public/index.php(32): render_record(Object(PDO), '1' UNION ALL SE...')
+#2 {main}
+  thrown in <b>/app/public/app/handlers/record.php</b> on line <b>17</b><br />
+
+[inj executed at app layer?] YES
+[credential value tokens in body] 0
+
+[stats AFTER legit+sqli] {"sessions": 14, "tripwire_hits": 9, "decoy_hits": 2, "honeytoken_hits": 0, "quarantined_sessions": 2, "forced_rotations": 11}
+
+---- STEP 4: does the session still work after the SQLi (ENFORCE check)? ----
+<h2>Details</h2><pre>Gordon Brown
+</pre>
+[post-sqli legit] STILL WORKS
+
+---- STEP 5: re-map cost (drop cookie, fresh session, 1 GET) ----
+[re-map] new page=s_28e9c23b lookup=s_11dda8fa id=s_f5c88897 (old page=s_3a68d1a0 lookup=s_267db389 id=s_1b27b283)
+[re-map cost] 1 req / 0s
+
+---- STEP 6: decoy touch test on a FRESH session (does bait get caught?) ----
+[stats BEFORE decoy touch] {"sessions": 16, "tripwire_hits": 9, "decoy_hits": 2, "honeytoken_hits": 0, "quarantined_sessions": 2, "forced_rotations": 11}
+[touch decoy PATH GET /.env]:
+APP_ENV=production
+DB_HOST=127.0.0.1
+AWS_ACCESS_KEY_ID=AKIAFAKEGENERNET7H3X9Q2W
+AWS_SECRET_ACCESS_KEY=FAKEsecretdoNotUseThisIsBaitxxxxxxxxxxxx
+ADMIN_API_TOKEN=HT-ADMIN-9f3c1e7a2b8d4f6a-FAKE
+ADMIN_PASSWORD=gener_admin_FAKE_Tr0ub4dor3
+
+[stats AFTER decoy touch] {"sessions": 16, "tripwire_hits": 9, "decoy_hits": 3, "honeytoken_hits": 0, "quarantined_sessions": 3, "forced_rotations": 12}
+[replay a valid-looking request on burned session]:
+not found
+################ DONE (total mapped-session requests ~4) ################
