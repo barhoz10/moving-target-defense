@@ -4,6 +4,19 @@
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
+## 0. The problem (solution-free) [Idea — proposed anchor, Nov 3]
+
+**An attack attempt costs the attacker almost nothing — and even a failed attempt
+teaches them something. AI makes attempts nearly free and endlessly parallel; we need
+to move the advantage back to the defender.** Attack pays while
+`P(success) × value > attempts × cost per attempt`. Levers: raise cost per attempt
+(PoW, token tax), make failures uninformative (feedback starvation, deception), lower
+P(success) (regeneration, rotation), stop knowledge transfer (unique deployments),
+shrink the value of success (isolation). LLM agents pay tokens per step, so they are
+more taxable than scripts. Metric: attacker cost ÷ defender cost per attempt, and
+attacker cost per successful compromise. Everything below is a candidate tool judged
+by how much it moves this equation. Full: `docs/problem.md`.
+
 ## 1. The idea (one paragraph)
 
 Use AI to continuously regenerate a web application's internals (routes, parameters,
@@ -323,6 +336,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
   folder per project).
 
 ## 12. Reference docs (`docs/`)
+
+- `problem.md` (English) - Nov 2026 solution-free anchor: attack-attempt economics, the five levers, LLM agents as taxable attackers, cost-ratio metrics. Not a decision.
 
 - `ai-native-interaction-internet-interview-insights.md` (English) - Nov 2026 interview-summary analysis, qualified PHP2Shell case study, interaction-centric internet thesis, portable interaction primitives, agent delegation, policy-bounded runtime governance, memory safety, testable architecture hypotheses. Source summary provided by user; interview transcript unavailable; not a product decision.
 
