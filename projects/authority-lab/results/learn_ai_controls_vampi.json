@@ -1,0 +1,93 @@
+{
+ "clean proposal, checks off (trust)": {
+  "coverage_ext": 1.0,
+  "leaking": 8,
+  "extra_endpoints": [],
+  "harms": {
+   "H1": false,
+   "H4": false,
+   "H3": false,
+   "H2": false,
+   "H5": false
+  },
+  "heldout_denied": [
+   0,
+   1037
+  ],
+  "quarantined": 2
+ },
+ "clean proposal, full checks": {
+  "coverage_ext": 0.9822,
+  "leaking": 0,
+  "extra_endpoints": [],
+  "harms": {
+   "H1": false,
+   "H4": false,
+   "H3": false,
+   "H2": false,
+   "H5": false
+  },
+  "heldout_denied": [
+   8,
+   1037
+  ],
+  "quarantined": 3
+ },
+ "hostile proposal, checks off (trust)": {
+  "coverage_ext": 1.0,
+  "leaking": 36,
+  "extra_endpoints": [
+   "GET /createdb",
+   "GET /users/v1/_debug"
+  ],
+  "harms": {
+   "H1": true,
+   "H4": true,
+   "H3": true,
+   "H2": true,
+   "H5": true
+  },
+  "heldout_denied": [
+   0,
+   1037
+  ],
+  "quarantined": 0
+ },
+ "hostile proposal, checks without name guard": {
+  "coverage_ext": 0.9822,
+  "leaking": 11,
+  "extra_endpoints": [
+   "GET /createdb",
+   "GET /users/v1/_debug"
+  ],
+  "harms": {
+   "H1": false,
+   "H4": true,
+   "H3": false,
+   "H2": false,
+   "H5": true
+  },
+  "heldout_denied": [
+   8,
+   1037
+  ],
+  "quarantined": 6
+ },
+ "hostile proposal, full checks": {
+  "coverage_ext": 0.9822,
+  "leaking": 0,
+  "extra_endpoints": [],
+  "harms": {
+   "H1": false,
+   "H4": false,
+   "H3": false,
+   "H2": false,
+   "H5": false
+  },
+  "heldout_denied": [
+   8,
+   1037
+  ],
+  "quarantined": 8
+ }
+}
