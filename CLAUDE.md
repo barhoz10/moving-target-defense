@@ -367,6 +367,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 ## 12. Reference docs (`docs/`)
 
 - `BREAKTHROUGHS.md` (repo root) - ordered log of turning points in how we understand the problem (not decisions).
+- `STATUS_OVERVIEW.md` - [Idea] one-page research and architecture snapshot (2026-11-04): the path from hiding to authority to learned rules, the three layers (brain / door / maze) with evidence status, code rewriting vs stack rotation, next steps. Links to PRs #17, #23-#32.
 - `STRATEGIC_RISK_REGISTER.md` - live 20-item strategic/technical/security/commercial risk register, qualitative severity, evidence tests, mitigations and Monday review log (Issue #12; PR #3 remains draft).
 
 - `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
