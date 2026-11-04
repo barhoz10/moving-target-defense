@@ -10,6 +10,7 @@
 2. **The 2027 attacker runs an operation, not an exploit.** Cheap AI runs research → targeting → access → lateral movement → harm, often by **borrowing** an agent's valid authority instead of breaking in.
 3. **The defense that still works is a boundary on what each actor may do**: scoped, short-lived, harm-budgeted authority on every action, learned automatically, with deception and operation-level sensing around it.
 4. **Front-page moment [Proposal]: "We published our bugs."** A live, public siege of an app whose vulnerabilities we disclose in advance. The world's AI agents and hackers attack it. Harm stays bounded and measured in public. It is gated on the authority experiment succeeding first.
+5. **Out-of-the-box bet [Idea]: put the attacker on the expensive side.** In the AI era, generating something plausible is cheap and verifying it is expensive. The defender should generate and the attacker should have to verify (§5).
 
 ---
 
@@ -114,9 +115,90 @@ A live public scoreboard shows:
 | Q3 2027 | **Public siege** + open-source launch + live scoreboard |
 | Q4 2027 | Public report: "AI cyber operations vs authority boundaries" |
 
+## 5. Out-of-the-box directions [Idea]
+
+> Brainstorm, 2026-11-04, for debate. None of these is validated. Each lists its main risk.
+
+### The inversion that connects them: put the attacker on the expensive side
+
+In the AI era, generating something plausible is nearly free, and checking whether it is true is expensive. This is Brandolini's law: refuting nonsense takes far more energy than producing it.
+
+Today the attacker sits on the cheap side, generating endless attempts. The defender sits on the expensive side, checking, filtering and triaging alerts. **Swap the sides: the defender generates, and the attacker must verify.**
+
+This extends Breakthrough #1 (make the attacker waste compute), but it erodes more slowly than the cost-based defenses in §2:
+- Verifying what is real needs an outside source of truth, not just compute.
+- The defender's generation also gets cheaper as prices fall.
+
+### Mechanisms
+
+**X1. Let them win, in a world we generated**
+- **How:** on a high-confidence attacker signal, such as a bait hit, don't block. Blocking teaches the attacker what doesn't work. Instead, move the session to a generated copy with synthetic data, fake success and fake admin rights.
+- **Why it's strong:** the attacker reports success and stops searching for the real path. Every "stolen" record carries a per-session watermark, so when it surfaces for sale it names the operation it came from.
+- **Risk:** a false positive sends a real user to a fake world. Trigger only on very strong signals.
+
+**X2. A whole parallel world, not one honeypot**
+- **How:** research already shows LLM agents learning to spot single honeypots (cited in `competitors.md`, PR #15). A consistent fake world is much harder to spot without an outside source of truth: subdomains, DNS records, documents, staff in the internal directory and infrastructure that all match each other.
+- **Why it's strong:** "knowing everything" becomes a weakness. The attacker has to take in everything, including the world we built. In the photo → location → satellite example, the operation's digital step lands on a twin of the company.
+- **Risk:** legal and ethical. Use only our own and the customer's assets. No fake profiles on other people's platforms, and never mislead real customers, partners or journalists.
+
+**X3. An undo button for the internet**
+- **How:** harm is what cannot be reversed. High-harm actions above a threshold (money transfers, deletions, permission changes, mass sends) are made reversible. They enter a short hold, can be cancelled, or need a second signature from a human or a policy. This is timelock and multisig applied to agent actions.
+- **Why it's strong:** a hijacked agent with a valid grant still cannot cause irreversible harm (T2). It is also a concrete answer to the "blockchain-like hardening" idea in `CLAUDE.md` §4.
+- **Risk:** a data leak is irreversible by nature. For reads, harm budgets and watermarking remain the controls.
+
+**X4. Herd immunity**
+- **How:** today attackers benefit from monoculture (one exploit works on thousands of targets), while each defender learns alone. Flip it: every target is unique, and every attack attempt at one customer becomes a "vaccine" for the whole network within minutes, as a new test case, decoy or harm-budget rule.
+- **Why it's strong:** attackers pay again for every target, and defenders pay once for the whole network. It turns "gets stronger when attacked" into a real mechanism.
+- **Risk:** defenses must actually transfer between customers without sharing customer data.
+
+### Strategic moves
+
+**X5. Put authority inside the attacker's model (a consent registry)**
+- **How:** most 2027 attackers will run on the strongest commercial models. Labs cannot tell an authorized pentester from a criminal, and today they ban accounts after the fact. Proposal: a signed, machine-readable scope file, an extension of `security.txt` (RFC 9116), that says what may be tested, what may not, and where the bug bounty program is.
+  - A legitimate agent checks it before acting.
+  - The model itself refuses to act against a target that did not consent.
+  - The lab gets a monitoring signal.
+- **Why it's strong:** attackers move to open-weights models, which are weaker, so the bar rises. Labs become allies and possibly customers, and we become infrastructure.
+- **Risk:** who decides what counts as consent? It must not block legitimate security researchers. It has to be an open standard, not us as gatekeepers.
+
+**X6. The buyer is the insurer**
+- **How:** R16 (no buyer) is our top risk. Cyber insurers have urgent, budgeted pain: AI-involved breaches cost roughly $1M more (IBM 2026, `cost-baseline-literature.md` §3). Insurers already require controls such as MFA as a policy condition.
+- **Why it's strong:** a harm budget per grant is exactly what an insurer wants, because a known maximum loss is a risk you can price. Insurers can require it or discount premiums for it, and one insurer decision can bring thousands of customers.
+- **Risk:** long sales cycles and conservative buyers.
+
+### Front page
+
+**X7. Become the benchmark every lab cites**
+- **How:** frontier model releases typically include cyber-capability evaluations. Labs lack a realistic, defended range that measures harm rather than CTF solves. If our siege (the app with published bugs plus the defense) becomes that benchmark, every launch says "the new model reached X% on the GENER.NET siege."
+- **Why it's strong:** whoever owns the benchmark owns the narrative, as SWE-bench did for coding. It is a headline at every model launch, not a one-off event.
+- **Risk:** it needs high research credibility: methodology, reproducibility and academic publication.
+
+**X8. Two sharper events**
+- **A vault with published bugs:** the §4 siege, plus a key to a wallet holding real money inside the app. Whoever extracts it keeps it. The risk is that a public loss is a real loss, so it is gated on G1–G3.
+- **"One photo was enough":** with a company's consent, or on ourselves, show an AI agent going from one public photo to the location, the building, the staff and a path to harm in X hours for $Y. Then show our layer stopping the last step. This makes the operations thesis a story anyone understands. Never run it on a target that has not consented.
+
+### A design principle for the 2027 internet
+
+**"Browse without identity; act only with identity."** Anyone, person or agent, can browse public content anonymously. Every action that changes something, and every access to sensitive data, requires a signed identity, a grant and a harm budget. This sentence could become a standard and the opening line of the pitch.
+
+### Picks (for debate)
+
+- **Thesis:** X1 + X2, "the defender generates, the attacker verifies." A candidate for Breakthrough #3 if both founders agree.
+- **Strategic move:** X5, because it flips the asymmetry at the model itself.
+- **Path to the front page:** X7, because it repeats at every model launch.
+
+In one sentence: in 2027 we decide what the attacker's AI sees and what it is allowed to do, and we measure it in public.
+
+### Boundaries
+
+No hack-back, no fake profiles on other people's platforms, and no public release of attack tools.
+
 ## Open questions
 
 1. Is the delegated-authority internet in §1 real for our first buyers in 2027, or still mostly web apps (R01/R14)?
 2. Should the event's app be agent-facing (tools, MCP-class) or a classic web app? It is more newsworthy agent-facing, and easier to win as a classic web app.
 3. Do we partner with a frontier lab for the event (credibility, their agents) or keep it independent?
 4. Which buyer does the front-page moment pull in: AppSec, CISO/SOC, or the platforms that host agents?
+5. X5: would a lab's safety team adopt a consent registry? Ask one before building anything.
+6. X6: add two or three cyber insurers to the problem interviews alongside CISOs.
+7. X1/X2: how strong must an attacker signal be before switching a session to a generated world, and how do we measure false positives?
