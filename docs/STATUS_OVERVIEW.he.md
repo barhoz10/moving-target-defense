@@ -2,6 +2,43 @@
 
 > **סטטוס:** [Idea] — תמונת מצב, 4 בנובמבר 2026. שום דבר כאן אינו [Decided]. הגרסה באנגלית: `docs/STATUS_OVERVIEW.md`.
 
+## היקף ומגבלות המחקר (לקרוא קודם)
+
+זהו מחקר מוקדם ופשוט בכוונה, של צוות של שני אנשים. זה לא מחקר אקדמי, והוא לא טוען לחידוש ביחס למה שקיים היום באקדמיה.
+
+- **סביבה קטנה ומלאכותית.** בדקנו שלוש אפליקציות קטנות: אפליקציית המעבדה שלנו (11 נתיבים), VAmPI (12 נתיבים) ו-DVRA. את התעבורה כתבנו בעצמנו בסקריפט, ואת המחוונים (oracle) כתבנו ביד. השתמשנו במודל אחד בלבד (Claude Haiku 5.5), במעט הרצות ובלי עוצמה סטטיסטית. יש רק אפליקציה עיוורת אחת.
+- **עוד לא עשינו סקירת ספרות שיטתית.** קיים מחקר אקדמי משמעותי שלא השווינו אליו, בין השאר:
+  - כריית מדיניות הרשאות ו-role mining מתוך לוגים;
+  - כריית מפרטים ואינווריאנטים;
+  - זיהוי אוטומטי של Broken Access Control (BOLA, IDOR);
+  - אבטחה מבוססת object-capability;
+  - סינתזת מדיניות וניתוח קוד בעזרת LLM.
+- **איך לקרוא את התוצאות.** אלה אותות הנדסיים שמכוונים את הצעדים הבאים, ולא ממצאים חדשים ביחס לספרות. לפני שנטען לחידוש, צריך לעשות סקירת ספרות והשוואה מסודרות.
+
+## הארכיטקטורה במבט אחד
+
+```mermaid
+flowchart TB
+  subgraph Brain["Brain: offline, once per app"]
+    C[App code] --> P[LEARN-AI proposes]
+    S[DB schema] --> P
+    T[Traffic sample] --> P
+    P --> K[Deterministic checks decide<br/>rare rules wait for a human]
+    K --> M[Authority model<br/>owners, fields, one-shot]
+  end
+  subgraph Runtime["Runtime: every request, no model"]
+    A[Agent or user<br/>via MCP or HTTP] --> D[Door / gateway<br/>owner, fields, budgets, step-up]
+    D --> APP[App, unchanged<br/>flaws still inside]
+    APP --> DB[(Database)]
+    D -. live owner lookup .-> DB
+    Z[Maze: deception<br/>not proven]:::dim
+  end
+  M --> D
+  classDef dim stroke-dasharray: 4 4
+```
+
+---
+
 ## 1. איך התפתח המחקר: מהסתרה, להרשאה, ללמידת כללים
 
 ה-PoC חידד מה תפקידו המדויק של כל רכיב מול סוכני AI שמריצים מבצעי סייבר. לאורך הדרך הקפדנו להבחין בין מה שעבד במעבדה לבין מה שעמד במבחן המציאות.

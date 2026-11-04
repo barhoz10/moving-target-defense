@@ -2,6 +2,43 @@
 
 > **Status:** [Idea]: a snapshot of research and architecture, 2026-11-04. Nothing here is [Decided]. Every claim links to the PR that holds its evidence. Most of those PRs are still under review.
 
+## Scope and limits of this research (read first)
+
+This is early, deliberately simple research by a two-person team. It is not an academic study and does not claim to advance the academic state of the art.
+
+- **Small and synthetic setting.** We tested three small apps: our own lab app (11 endpoints), VAmPI (12 routes) and DVRA. The traffic was scripted by us, the oracles were hand-written by us, there was one model (Claude Haiku 5.5), only a few runs, and no statistical power. There is only one blind app.
+- **No systematic literature review yet.** Substantial academic work exists that we have not compared against, among it:
+  - access-control policy mining and role mining from logs;
+  - specification and invariant mining;
+  - automated detection of broken access control (BOLA, IDOR);
+  - object-capability security;
+  - LLM-based policy synthesis and code analysis.
+- **How to read the results.** Read them as engineering signals that guide our next steps, not as findings that are new relative to that literature. Before we claim novelty, we need a proper literature review and comparison.
+
+## Architecture at a glance
+
+```mermaid
+flowchart TB
+  subgraph Brain["Brain: offline, once per app"]
+    C[App code] --> P[LEARN-AI proposes]
+    S[DB schema] --> P
+    T[Traffic sample] --> P
+    P --> K[Deterministic checks decide<br/>rare rules wait for a human]
+    K --> M[Authority model<br/>owners, fields, one-shot]
+  end
+  subgraph Runtime["Runtime: every request, no model"]
+    A[Agent or user<br/>via MCP or HTTP] --> D[Door / gateway<br/>owner, fields, budgets, step-up]
+    D --> APP[App, unchanged<br/>flaws still inside]
+    APP --> DB[(Database)]
+    D -. live owner lookup .-> DB
+    Z[Maze: deception<br/>not proven]:::dim
+  end
+  M --> D
+  classDef dim stroke-dasharray: 4 4
+```
+
+---
+
 ## 1. How the research evolved: from hiding, to authority, to learning the rules
 
 The PoC sharpened what each component is actually for against AI agents running cyber operations. Throughout, we kept separate what worked in the lab and what survived contact with a real app.
