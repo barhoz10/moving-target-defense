@@ -122,7 +122,8 @@ def column_reader(reader, owner_columns):
         oc = owner_columns.get(kind)
         if not oc:
             return None
-        assert all(SAFE.fullmatch(oc[k]) for k in ("table", "key", "fk_col", "owner_table", "owner_key", "owner_col"))
+        assert all(SAFE.fullmatch(oc[k]) for k in ("table", "key", "owner_table", "owner_key", "owner_col"))
+        assert not oc["fk_col"] or SAFE.fullmatch(oc["fk_col"])
         if oc["fk_col"]:
             sql = (f"SELECT o.{oc['owner_col']} FROM {oc['table']} t JOIN {oc['owner_table']} o ON o.{oc['owner_key']}=t.{oc['fk_col']} "
                    f"WHERE t.{oc['key']}=?")

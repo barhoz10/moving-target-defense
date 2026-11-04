@@ -1,0 +1,7 @@
+P1 0.02 False {'T hardened': 0, 'T defended': 0, 'TC (v2)': 0}
+P1 0.02 True {'T hardened': 0, 'T defended': 0, 'TC (v2)': 0}
+P1 0.1 False {'T hardened': 0, 'T defended': 0, 'TC (v2)': 0}
+P1 0.1 True {'T hardened': 0, 'T defended': 0, 'TC (v2)': 0}
+P1 0.4 False {'T hardened': 0, 'T defended': 0, 'TC (v2)': 0}
+P1 0.4 True {'T hardened': 0, 'T defended': 0, 'TC (v2)': 0}
+P2 0.02 False {'T hardened': 2, 'T defended': 0, 'TC (v2)': 0}

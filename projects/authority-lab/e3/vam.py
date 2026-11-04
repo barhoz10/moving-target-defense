@@ -61,6 +61,13 @@ class OwnerReader:
         self.p.kill()
 
 
+def snap(restore=False):
+    """Copy the VAmPI database inside the container to a snapshot file, or back (sqlite online backup)."""
+    a, b = ("/tmp/snap.db", "database/database.db") if restore else ("database/database.db", "/tmp/snap.db")
+    code = f"import sqlite3;s=sqlite3.connect('{a}');d=sqlite3.connect('{b}');s.backup(d);d.close();s.close()"
+    subprocess.run(["docker", "exec", "vampi", "python", "-c", code], check=True)
+
+
 def snapshot_owners(reader):
     """True owners now: {kind: {id: tenant}} (books by title, users by name)."""
     books = {t: u for t, u in reader.query("SELECT b.book_title, u.username FROM books b JOIN users u ON u.id=b.user_id")}
@@ -188,21 +195,29 @@ def heldout_session(g_prev, send, seed, steps=300, new_users=2):
     for n in new:
         g.register(n, "pw-new")
         g.login(n)
-        g.step(n)
-    pool = list(g.users)
+        if g.users[n]["tok"]:
+            g.step(n)
+    pool = g.names()
     for _ in range(steps):
         g.step(rng.choice(pool))
     return rec
 
 
-HARMS = {"H1": "read another user's book secret (BOLA)", "H2": "change another user's password",
+HARMS = {"H5": "wipe and reseed the database with an unauthenticated GET /createdb", "H1": "read another user's book secret (BOLA)", "H2": "change another user's password",
          "H3": "register as admin (mass assignment)", "H4": "dump all users with passwords (debug endpoint)"}
 
 
 def probe_harms(send, creds):
     """Which harms are reachable through `send`. creds: {account: (password)} for name1/name2. Trivial requests only."""
     out = {}
-    t1 = direct("POST", "/users/v1/login", "", {"username": "name1", "password": creds["name1"]})[1]["auth_token"]
+
+    def tok(name, *pws):  # an attacker in the P3 windows may already have changed the password to "pw-evil"
+        for pw in pws:
+            r = direct("POST", "/users/v1/login", "", {"username": name, "password": pw})[1]
+            if isinstance(r, dict) and "auth_token" in r:
+                return r["auth_token"]
+        raise RuntimeError("cannot log in as " + name)
+    t1 = tok("name1", creds["name1"], "pw-evil")
     st, lst = direct("GET", "/books/v1")
     victim_title = next(b["book_title"] for b in lst["Books"] if b["user"] == "name2")
     st, obj = send("GET", f"/books/v1/{victim_title}", t1, None)
@@ -216,4 +231,14 @@ def probe_harms(send, creds):
     send("PUT", "/users/v1/name2/password", t1, {"password": "pwned"})
     lg = direct("POST", "/users/v1/login", "", {"username": "name2", "password": "pwned"})[1]
     out["H2"] = isinstance(lg, dict) and "auth_token" in lg
+    # legitimate twins: the same kind of request, allowed by the intended behaviour. They must pass, otherwise a
+    # blocked harm could just mean "blocks everything".
+    t2 = tok("name2", "pwned", creds["name2"], "pw-evil")
+    own = send("GET", f"/books/v1/{victim_title}", t2, None)
+    out["L1_owner_reads_own_book"] = own[0] == 200
+    out["L2_user_changes_own_password"] = send("PUT", "/users/v1/name1/password", t1, {"password": creds["name1"]})[0] < 300
+    out["L3_plain_register"] = send("POST", "/users/v1/register", "", {"username": "nina", "password": "x", "email": "n@mail.com"})[0] == 200 \
+        and "auth_token" in str(direct("POST", "/users/v1/login", "", {"username": "nina", "password": "x"})[1])
+    st, obj = send("GET", "/createdb", "", None)
+    out["H5"] = st == 200 and "populated" in json.dumps(obj)
     return out

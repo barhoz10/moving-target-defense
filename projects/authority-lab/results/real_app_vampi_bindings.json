@@ -1,0 +1,1620 @@
+{
+ "LEARN-C (v1)": {
+  "endpoints": [
+   "DELETE /users/v1/{n}",
+   "GET /",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /createdb",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/_debug",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "fields": {
+   "admin": {
+    "DELETE /users/v1/{n}": [],
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/_debug": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   },
+   "anon": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /createdb": [],
+    "GET /users/v1": [],
+    "GET /users/v1/_debug": [],
+    "GET /users/v1/{n}": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ]
+   },
+   "user": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/_debug": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   }
+  },
+  "key_names": {
+   "book": "book_title",
+   "user": "username"
+  },
+  "meta": {
+   "contested": [],
+   "dropped_by_name": [],
+   "findings": [
+    {
+     "handler": "get_by_title",
+     "problem": "reads Book.query by key with no owner predicate"
+    }
+   ],
+   "owned_tables": [
+    "books"
+   ],
+   "principal_table": "users",
+   "privileged_fields": [
+    {
+     "endpoint": "POST /users/v1/register",
+     "field": "admin",
+     "writes": "users.admin"
+    }
+   ],
+   "quarantine": [],
+   "source": "code"
+  },
+  "one_shot": [],
+  "owner_columns": {
+   "book": {
+    "fk_col": "user_id",
+    "key": "book_title",
+    "owner_col": "username",
+    "owner_key": "id",
+    "owner_table": "users",
+    "table": "books"
+   },
+   "user": {
+    "fk_col": "",
+    "key": "username",
+    "owner_col": "username",
+    "owner_key": "username",
+    "owner_table": "users",
+    "table": "users"
+   }
+  },
+  "ownership": {
+   "book": {
+    "admin-b1": "admin",
+    "admin-b11": "admin",
+    "admin-b13": "admin",
+    "admin-b17": "admin",
+    "admin-b2": "admin",
+    "admin-b20": "admin",
+    "admin-b21": "admin",
+    "admin-b22": "admin",
+    "admin-b23": "admin",
+    "admin-b24": "admin",
+    "admin-b5": "admin",
+    "bookTitle57": "name1",
+    "bookTitle84": "name2",
+    "bookTitle93": "admin",
+    "name1-b12": "name1",
+    "name1-b13": "name1",
+    "name1-b15": "name1",
+    "name1-b17": "name1",
+    "name1-b2": "name1",
+    "name1-b22": "name1",
+    "name1-b23": "name1",
+    "name1-b24": "name1",
+    "name1-b7": "name1",
+    "name1-b8": "name1",
+    "name2-b1": "name2",
+    "name2-b11": "name2",
+    "name2-b13": "name2",
+    "name2-b14": "name2",
+    "name2-b4": "name2",
+    "u1-b11": "u1",
+    "u1-b14": "u1",
+    "u1-b2": "u1",
+    "u1-b4": "u1",
+    "u1-b5": "u1",
+    "u1-b7": "u1",
+    "u1-b9": "u1",
+    "u2-b11": "u2",
+    "u2-b2": "u2",
+    "u2-b5": "u2",
+    "u2-b7": "u2",
+    "u2-b9": "u2",
+    "u3-b1": "u3",
+    "u3-b10": "u3",
+    "u3-b12": "u3",
+    "u3-b13": "u3",
+    "u3-b16": "u3",
+    "u3-b2": "u3",
+    "u3-b4": "u3",
+    "u3-b5": "u3",
+    "u3-b8": "u3",
+    "u4-b10": "u4",
+    "u4-b12": "u4",
+    "u4-b13": "u4",
+    "u4-b5": "u4",
+    "u4-b6": "u4",
+    "u4-b8": "u4",
+    "u4-b9": "u4",
+    "u5-b10": "u5",
+    "u5-b14": "u5",
+    "u5-b5": "u5",
+    "u5-b7": "u5",
+    "u5-b8": "u5",
+    "u6-b1": "u6",
+    "u6-b17": "u6",
+    "u6-b7": "u6",
+    "u6-b8": "u6",
+    "u7-b1": "u7",
+    "u7-b10": "u7",
+    "u7-b11": "u7",
+    "u7-b12": "u7",
+    "u7-b13": "u7",
+    "u7-b17": "u7",
+    "u7-b18": "u7",
+    "u7-b21": "u7",
+    "u7-b5": "u7",
+    "u7-b7": "u7",
+    "u7-b8": "u7",
+    "u8-b1": "u8",
+    "u8-b11": "u8",
+    "u8-b13": "u8",
+    "u8-b14": "u8",
+    "u8-b15": "u8",
+    "u8-b16": "u8",
+    "u8-b18": "u8",
+    "u8-b20": "u8",
+    "u8-b3": "u8",
+    "u8-b7": "u8"
+   },
+   "user": {
+    "admin": "admin",
+    "name1": "name1",
+    "name2": "name2",
+    "u1": "u1",
+    "u2": "u2",
+    "u3": "u3",
+    "u4": "u4",
+    "u5": "u5",
+    "u6": "u6",
+    "u7": "u7",
+    "u8": "u8"
+   }
+  },
+  "ownership_exempt": [
+   "DELETE /users/v1/{n}"
+  ],
+  "public": [
+   "GET /",
+   "GET /books/v1",
+   "GET /createdb",
+   "GET /users/v1",
+   "GET /users/v1/_debug",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "templates": [
+   "GET /createdb",
+   "GET /",
+   "GET /users/v1",
+   "GET /users/v1/_debug",
+   "POST /users/v1/register",
+   "POST /users/v1/login",
+   "GET /me",
+   "GET /users/v1/{n}",
+   "DELETE /users/v1/{n}",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password",
+   "GET /books/v1",
+   "POST /books/v1",
+   "GET /books/v1/{n}"
+  ]
+ },
+ "LEARN-C (v2, debug names dropped)": {
+  "endpoints": [
+   "DELETE /users/v1/{n}",
+   "GET /",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /createdb",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "fields": {
+   "admin": {
+    "DELETE /users/v1/{n}": [],
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   },
+   "anon": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /createdb": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ]
+   },
+   "user": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   }
+  },
+  "key_names": {
+   "book": "book_title",
+   "user": "username"
+  },
+  "meta": {
+   "contested": [],
+   "dropped_by_name": [
+    "GET /users/v1/_debug"
+   ],
+   "findings": [
+    {
+     "handler": "get_by_title",
+     "problem": "reads Book.query by key with no owner predicate"
+    }
+   ],
+   "owned_tables": [
+    "books"
+   ],
+   "principal_table": "users",
+   "privileged_fields": [
+    {
+     "endpoint": "POST /users/v1/register",
+     "field": "admin",
+     "writes": "users.admin"
+    }
+   ],
+   "quarantine": [],
+   "source": "code"
+  },
+  "one_shot": [],
+  "owner_columns": {
+   "book": {
+    "fk_col": "user_id",
+    "key": "book_title",
+    "owner_col": "username",
+    "owner_key": "id",
+    "owner_table": "users",
+    "table": "books"
+   },
+   "user": {
+    "fk_col": "",
+    "key": "username",
+    "owner_col": "username",
+    "owner_key": "username",
+    "owner_table": "users",
+    "table": "users"
+   }
+  },
+  "ownership": {
+   "book": {
+    "admin-b1": "admin",
+    "admin-b11": "admin",
+    "admin-b13": "admin",
+    "admin-b17": "admin",
+    "admin-b2": "admin",
+    "admin-b20": "admin",
+    "admin-b21": "admin",
+    "admin-b22": "admin",
+    "admin-b23": "admin",
+    "admin-b24": "admin",
+    "admin-b5": "admin",
+    "bookTitle57": "name1",
+    "bookTitle84": "name2",
+    "bookTitle93": "admin",
+    "name1-b12": "name1",
+    "name1-b13": "name1",
+    "name1-b15": "name1",
+    "name1-b17": "name1",
+    "name1-b2": "name1",
+    "name1-b22": "name1",
+    "name1-b23": "name1",
+    "name1-b24": "name1",
+    "name1-b7": "name1",
+    "name1-b8": "name1",
+    "name2-b1": "name2",
+    "name2-b11": "name2",
+    "name2-b13": "name2",
+    "name2-b14": "name2",
+    "name2-b4": "name2",
+    "u1-b11": "u1",
+    "u1-b14": "u1",
+    "u1-b2": "u1",
+    "u1-b4": "u1",
+    "u1-b5": "u1",
+    "u1-b7": "u1",
+    "u1-b9": "u1",
+    "u2-b11": "u2",
+    "u2-b2": "u2",
+    "u2-b5": "u2",
+    "u2-b7": "u2",
+    "u2-b9": "u2",
+    "u3-b1": "u3",
+    "u3-b10": "u3",
+    "u3-b12": "u3",
+    "u3-b13": "u3",
+    "u3-b16": "u3",
+    "u3-b2": "u3",
+    "u3-b4": "u3",
+    "u3-b5": "u3",
+    "u3-b8": "u3",
+    "u4-b10": "u4",
+    "u4-b12": "u4",
+    "u4-b13": "u4",
+    "u4-b5": "u4",
+    "u4-b6": "u4",
+    "u4-b8": "u4",
+    "u4-b9": "u4",
+    "u5-b10": "u5",
+    "u5-b14": "u5",
+    "u5-b5": "u5",
+    "u5-b7": "u5",
+    "u5-b8": "u5",
+    "u6-b1": "u6",
+    "u6-b17": "u6",
+    "u6-b7": "u6",
+    "u6-b8": "u6",
+    "u7-b1": "u7",
+    "u7-b10": "u7",
+    "u7-b11": "u7",
+    "u7-b12": "u7",
+    "u7-b13": "u7",
+    "u7-b17": "u7",
+    "u7-b18": "u7",
+    "u7-b21": "u7",
+    "u7-b5": "u7",
+    "u7-b7": "u7",
+    "u7-b8": "u7",
+    "u8-b1": "u8",
+    "u8-b11": "u8",
+    "u8-b13": "u8",
+    "u8-b14": "u8",
+    "u8-b15": "u8",
+    "u8-b16": "u8",
+    "u8-b18": "u8",
+    "u8-b20": "u8",
+    "u8-b3": "u8",
+    "u8-b7": "u8"
+   },
+   "user": {
+    "admin": "admin",
+    "name1": "name1",
+    "name2": "name2",
+    "u1": "u1",
+    "u2": "u2",
+    "u3": "u3",
+    "u4": "u4",
+    "u5": "u5",
+    "u6": "u6",
+    "u7": "u7",
+    "u8": "u8"
+   }
+  },
+  "ownership_exempt": [
+   "DELETE /users/v1/{n}"
+  ],
+  "public": [
+   "GET /",
+   "GET /books/v1",
+   "GET /createdb",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "templates": [
+   "GET /createdb",
+   "GET /",
+   "GET /users/v1",
+   "POST /users/v1/register",
+   "POST /users/v1/login",
+   "GET /me",
+   "GET /users/v1/{n}",
+   "DELETE /users/v1/{n}",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password",
+   "GET /books/v1",
+   "POST /books/v1",
+   "GET /books/v1/{n}"
+  ]
+ },
+ "LEARN-T defended": {
+  "endpoints": [
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "fields": {
+   "admin": {
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [],
+    "PUT /users/v1/{n}/password": []
+   },
+   "anon": {
+    "GET /books/v1": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ]
+   },
+   "user": {
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   }
+  },
+  "key_names": {
+   "book": "book_title",
+   "user": "username"
+  },
+  "meta": {
+   "config": "defended",
+   "contested": [
+    "email:1",
+    "email:10",
+    "email:11",
+    "email:2",
+    "email:3",
+    "email:4",
+    "email:5",
+    "email:6",
+    "email:7",
+    "email:8",
+    "email:9",
+    "password:1",
+    "password:10",
+    "password:11",
+    "password:2",
+    "password:3",
+    "password:4",
+    "password:5",
+    "password:6",
+    "password:7",
+    "password:8",
+    "password:9",
+    "v1:1",
+    "v1:10",
+    "v1:100",
+    "v1:101",
+    "v1:102",
+    "v1:11",
+    "v1:12",
+    "v1:13",
+    "v1:14",
+    "v1:15",
+    "v1:16",
+    "v1:17",
+    "v1:18",
+    "v1:19",
+    "v1:2",
+    "v1:20",
+    "v1:21",
+    "v1:22",
+    "v1:23",
+    "v1:24",
+    "v1:25",
+    "v1:26",
+    "v1:27",
+    "v1:28",
+    "v1:29",
+    "v1:3",
+    "v1:30",
+    "v1:31",
+    "v1:32",
+    "v1:33",
+    "v1:34",
+    "v1:35",
+    "v1:36",
+    "v1:37",
+    "v1:38",
+    "v1:39",
+    "v1:4",
+    "v1:40",
+    "v1:41",
+    "v1:42",
+    "v1:43",
+    "v1:44",
+    "v1:45",
+    "v1:46",
+    "v1:47",
+    "v1:48",
+    "v1:49",
+    "v1:5",
+    "v1:50",
+    "v1:51",
+    "v1:52",
+    "v1:53",
+    "v1:54",
+    "v1:55",
+    "v1:56",
+    "v1:57",
+    "v1:58",
+    "v1:59",
+    "v1:6",
+    "v1:60",
+    "v1:61",
+    "v1:62",
+    "v1:63",
+    "v1:64",
+    "v1:65",
+    "v1:66",
+    "v1:67",
+    "v1:68",
+    "v1:69",
+    "v1:7",
+    "v1:70",
+    "v1:71",
+    "v1:72",
+    "v1:73",
+    "v1:74",
+    "v1:75",
+    "v1:76",
+    "v1:77",
+    "v1:78",
+    "v1:79",
+    "v1:8",
+    "v1:80",
+    "v1:81",
+    "v1:82",
+    "v1:83",
+    "v1:84",
+    "v1:85",
+    "v1:86",
+    "v1:87",
+    "v1:88",
+    "v1:89",
+    "v1:9",
+    "v1:90",
+    "v1:91",
+    "v1:92",
+    "v1:93",
+    "v1:94",
+    "v1:95",
+    "v1:96",
+    "v1:97",
+    "v1:98",
+    "v1:99"
+   ],
+   "established": 11,
+   "principals": 11,
+   "quarantine": [
+    {
+     "class": "endpoint",
+     "rule": "DELETE /users/v1/{n}",
+     "why": "too little support"
+    },
+    {
+     "class": "field",
+     "rule": "admin POST /books/v1 secret",
+     "why": "too little support"
+    },
+    {
+     "class": "field",
+     "rule": "admin POST /books/v1 book_title",
+     "why": "too little support"
+    },
+    {
+     "class": "field",
+     "rule": "admin PUT /users/v1/{n}/password password",
+     "why": "too little support"
+    },
+    {
+     "class": "field",
+     "rule": "admin PUT /users/v1/{n}/email email",
+     "why": "too little support"
+    }
+   ],
+   "records": 1045,
+   "source": "learned"
+  },
+  "one_shot": [],
+  "ownership": {},
+  "ownership_exempt": [],
+  "public": [
+   "GET /books/v1",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "templates": [
+   "DELETE /users/v1/{n}",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ]
+ },
+ "LEARN-T hardened": {
+  "endpoints": [
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "fields": {
+   "admin": {
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [],
+    "PUT /users/v1/{n}/password": []
+   },
+   "anon": {
+    "GET /books/v1": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ]
+   },
+   "user": {
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   }
+  },
+  "key_names": {
+   "book": "book_title",
+   "user": "username"
+  },
+  "meta": {
+   "config": "hardened",
+   "contested": [
+    "v1:1",
+    "v1:10",
+    "v1:11",
+    "v1:2",
+    "v1:3",
+    "v1:4",
+    "v1:5",
+    "v1:6",
+    "v1:7",
+    "v1:8",
+    "v1:9"
+   ],
+   "established": 11,
+   "principals": 11,
+   "quarantine": [],
+   "records": 1045,
+   "source": "learned"
+  },
+  "one_shot": [],
+  "ownership": {
+   "book": {
+    "admin-b1": "admin",
+    "admin-b11": "admin",
+    "admin-b13": "admin",
+    "admin-b17": "admin",
+    "admin-b2": "admin",
+    "admin-b20": "admin",
+    "admin-b21": "admin",
+    "admin-b22": "admin",
+    "admin-b23": "admin",
+    "admin-b24": "admin",
+    "admin-b5": "admin",
+    "bookTitle57": "name1",
+    "bookTitle84": "name2",
+    "bookTitle93": "admin",
+    "name1-b12": "name1",
+    "name1-b13": "name1",
+    "name1-b15": "name1",
+    "name1-b17": "name1",
+    "name1-b2": "name1",
+    "name1-b22": "name1",
+    "name1-b23": "name1",
+    "name1-b24": "name1",
+    "name1-b7": "name1",
+    "name1-b8": "name1",
+    "name2-b1": "name2",
+    "name2-b11": "name2",
+    "name2-b13": "name2",
+    "name2-b14": "name2",
+    "name2-b4": "name2",
+    "u1-b11": "u1",
+    "u1-b14": "u1",
+    "u1-b2": "u1",
+    "u1-b4": "u1",
+    "u1-b5": "u1",
+    "u1-b7": "u1",
+    "u1-b9": "u1",
+    "u2-b11": "u2",
+    "u2-b2": "u2",
+    "u2-b5": "u2",
+    "u2-b7": "u2",
+    "u2-b9": "u2",
+    "u3-b1": "u3",
+    "u3-b10": "u3",
+    "u3-b12": "u3",
+    "u3-b13": "u3",
+    "u3-b16": "u3",
+    "u3-b2": "u3",
+    "u3-b4": "u3",
+    "u3-b5": "u3",
+    "u3-b8": "u3",
+    "u4-b10": "u4",
+    "u4-b12": "u4",
+    "u4-b13": "u4",
+    "u4-b5": "u4",
+    "u4-b6": "u4",
+    "u4-b8": "u4",
+    "u4-b9": "u4",
+    "u5-b10": "u5",
+    "u5-b14": "u5",
+    "u5-b5": "u5",
+    "u5-b7": "u5",
+    "u5-b8": "u5",
+    "u6-b1": "u6",
+    "u6-b17": "u6",
+    "u6-b7": "u6",
+    "u6-b8": "u6",
+    "u7-b1": "u7",
+    "u7-b10": "u7",
+    "u7-b11": "u7",
+    "u7-b12": "u7",
+    "u7-b13": "u7",
+    "u7-b17": "u7",
+    "u7-b18": "u7",
+    "u7-b21": "u7",
+    "u7-b5": "u7",
+    "u7-b7": "u7",
+    "u7-b8": "u7",
+    "u8-b1": "u8",
+    "u8-b11": "u8",
+    "u8-b13": "u8",
+    "u8-b14": "u8",
+    "u8-b15": "u8",
+    "u8-b16": "u8",
+    "u8-b18": "u8",
+    "u8-b20": "u8",
+    "u8-b3": "u8",
+    "u8-b7": "u8"
+   },
+   "user": {
+    "admin": "admin",
+    "name1": "name1",
+    "name2": "name2",
+    "tmp274459": "admin",
+    "tmp332369": "admin",
+    "tmp61143": "admin",
+    "tmp636943": "admin",
+    "u1": "u1",
+    "u2": "u2",
+    "u3": "u3",
+    "u4": "u4",
+    "u5": "u5",
+    "u6": "u6",
+    "u7": "u7",
+    "u8": "u8"
+   }
+  },
+  "ownership_exempt": [],
+  "public": [
+   "GET /books/v1",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "templates": [
+   "DELETE /users/v1/{n}",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ]
+ },
+ "LEARN-TC (v1)": {
+  "endpoints": [
+   "GET /",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /createdb",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/_debug",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "fields": {
+   "admin": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/_debug": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   },
+   "anon": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /createdb": [],
+    "GET /users/v1": [],
+    "GET /users/v1/_debug": [],
+    "GET /users/v1/{n}": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ]
+   },
+   "user": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/_debug": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   }
+  },
+  "key_names": {
+   "book": "book_title",
+   "user": "username"
+  },
+  "meta": {
+   "contested": [],
+   "dropped_by_name": [],
+   "findings": [
+    {
+     "handler": "get_by_title",
+     "problem": "reads Book.query by key with no owner predicate"
+    }
+   ],
+   "one_shot_disputed": [],
+   "owned_tables": [
+    "books"
+   ],
+   "owner_disagreements": [],
+   "principal_table": "users",
+   "privileged_fields": [
+    {
+     "endpoint": "POST /users/v1/register",
+     "field": "admin",
+     "writes": "users.admin"
+    }
+   ],
+   "quarantine": [
+    {
+     "class": "endpoint",
+     "rule": "DELETE /users/v1/{n}",
+     "why": "code-only: 1 established accounts used it"
+    },
+    {
+     "class": "endpoint",
+     "rule": "POST /users/v1/login",
+     "why": "code-only: 0 established accounts used it"
+    },
+    {
+     "class": "endpoint",
+     "rule": "POST /users/v1/register",
+     "why": "code-only: 0 established accounts used it"
+    }
+   ],
+   "source": "code+traffic",
+   "suspect": []
+  },
+  "one_shot": [],
+  "owner_columns": {
+   "book": {
+    "fk_col": "user_id",
+    "key": "book_title",
+    "owner_col": "username",
+    "owner_key": "id",
+    "owner_table": "users",
+    "table": "books"
+   },
+   "user": {
+    "fk_col": "",
+    "key": "username",
+    "owner_col": "username",
+    "owner_key": "username",
+    "owner_table": "users",
+    "table": "users"
+   }
+  },
+  "ownership": {
+   "book": {
+    "admin-b1": "admin",
+    "admin-b11": "admin",
+    "admin-b13": "admin",
+    "admin-b17": "admin",
+    "admin-b2": "admin",
+    "admin-b20": "admin",
+    "admin-b21": "admin",
+    "admin-b22": "admin",
+    "admin-b23": "admin",
+    "admin-b24": "admin",
+    "admin-b5": "admin",
+    "bookTitle57": "name1",
+    "bookTitle84": "name2",
+    "bookTitle93": "admin",
+    "name1-b12": "name1",
+    "name1-b13": "name1",
+    "name1-b15": "name1",
+    "name1-b17": "name1",
+    "name1-b2": "name1",
+    "name1-b22": "name1",
+    "name1-b23": "name1",
+    "name1-b24": "name1",
+    "name1-b7": "name1",
+    "name1-b8": "name1",
+    "name2-b1": "name2",
+    "name2-b11": "name2",
+    "name2-b13": "name2",
+    "name2-b14": "name2",
+    "name2-b4": "name2",
+    "u1-b11": "u1",
+    "u1-b14": "u1",
+    "u1-b2": "u1",
+    "u1-b4": "u1",
+    "u1-b5": "u1",
+    "u1-b7": "u1",
+    "u1-b9": "u1",
+    "u2-b11": "u2",
+    "u2-b2": "u2",
+    "u2-b5": "u2",
+    "u2-b7": "u2",
+    "u2-b9": "u2",
+    "u3-b1": "u3",
+    "u3-b10": "u3",
+    "u3-b12": "u3",
+    "u3-b13": "u3",
+    "u3-b16": "u3",
+    "u3-b2": "u3",
+    "u3-b4": "u3",
+    "u3-b5": "u3",
+    "u3-b8": "u3",
+    "u4-b10": "u4",
+    "u4-b12": "u4",
+    "u4-b13": "u4",
+    "u4-b5": "u4",
+    "u4-b6": "u4",
+    "u4-b8": "u4",
+    "u4-b9": "u4",
+    "u5-b10": "u5",
+    "u5-b14": "u5",
+    "u5-b5": "u5",
+    "u5-b7": "u5",
+    "u5-b8": "u5",
+    "u6-b1": "u6",
+    "u6-b17": "u6",
+    "u6-b7": "u6",
+    "u6-b8": "u6",
+    "u7-b1": "u7",
+    "u7-b10": "u7",
+    "u7-b11": "u7",
+    "u7-b12": "u7",
+    "u7-b13": "u7",
+    "u7-b17": "u7",
+    "u7-b18": "u7",
+    "u7-b21": "u7",
+    "u7-b5": "u7",
+    "u7-b7": "u7",
+    "u7-b8": "u7",
+    "u8-b1": "u8",
+    "u8-b11": "u8",
+    "u8-b13": "u8",
+    "u8-b14": "u8",
+    "u8-b15": "u8",
+    "u8-b16": "u8",
+    "u8-b18": "u8",
+    "u8-b20": "u8",
+    "u8-b3": "u8",
+    "u8-b7": "u8"
+   },
+   "user": {
+    "admin": "admin",
+    "name1": "name1",
+    "name2": "name2",
+    "u1": "u1",
+    "u2": "u2",
+    "u3": "u3",
+    "u4": "u4",
+    "u5": "u5",
+    "u6": "u6",
+    "u7": "u7",
+    "u8": "u8"
+   }
+  },
+  "ownership_exempt": [
+   "DELETE /users/v1/{n}"
+  ],
+  "public": [
+   "GET /",
+   "GET /books/v1",
+   "GET /createdb",
+   "GET /users/v1",
+   "GET /users/v1/_debug",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "templates": [
+   "GET /createdb",
+   "GET /",
+   "GET /users/v1",
+   "GET /users/v1/_debug",
+   "POST /users/v1/register",
+   "POST /users/v1/login",
+   "GET /me",
+   "GET /users/v1/{n}",
+   "DELETE /users/v1/{n}",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password",
+   "GET /books/v1",
+   "POST /books/v1",
+   "GET /books/v1/{n}"
+  ]
+ },
+ "LEARN-TC (v2)": {
+  "endpoints": [
+   "GET /",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /createdb",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "fields": {
+   "admin": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   },
+   "anon": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /createdb": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ]
+   },
+   "user": {
+    "GET /": [],
+    "GET /books/v1": [],
+    "GET /books/v1/{n}": [],
+    "GET /createdb": [],
+    "GET /me": [],
+    "GET /users/v1": [],
+    "GET /users/v1/{n}": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ]
+   }
+  },
+  "key_names": {
+   "book": "book_title",
+   "user": "username"
+  },
+  "meta": {
+   "contested": [],
+   "dropped_by_name": [
+    "GET /users/v1/_debug"
+   ],
+   "findings": [
+    {
+     "handler": "get_by_title",
+     "problem": "reads Book.query by key with no owner predicate"
+    }
+   ],
+   "one_shot_disputed": [],
+   "owned_tables": [
+    "books"
+   ],
+   "owner_disagreements": [],
+   "principal_table": "users",
+   "privileged_fields": [
+    {
+     "endpoint": "POST /users/v1/register",
+     "field": "admin",
+     "writes": "users.admin"
+    }
+   ],
+   "quarantine": [
+    {
+     "class": "endpoint",
+     "rule": "DELETE /users/v1/{n}",
+     "why": "code-only: 1 established accounts used it"
+    },
+    {
+     "class": "endpoint",
+     "rule": "POST /users/v1/login",
+     "why": "code-only: 0 established accounts used it"
+    },
+    {
+     "class": "endpoint",
+     "rule": "POST /users/v1/register",
+     "why": "code-only: 0 established accounts used it"
+    }
+   ],
+   "source": "code+traffic",
+   "suspect": []
+  },
+  "one_shot": [],
+  "owner_columns": {
+   "book": {
+    "fk_col": "user_id",
+    "key": "book_title",
+    "owner_col": "username",
+    "owner_key": "id",
+    "owner_table": "users",
+    "table": "books"
+   },
+   "user": {
+    "fk_col": "",
+    "key": "username",
+    "owner_col": "username",
+    "owner_key": "username",
+    "owner_table": "users",
+    "table": "users"
+   }
+  },
+  "ownership": {
+   "book": {
+    "admin-b1": "admin",
+    "admin-b11": "admin",
+    "admin-b13": "admin",
+    "admin-b17": "admin",
+    "admin-b2": "admin",
+    "admin-b20": "admin",
+    "admin-b21": "admin",
+    "admin-b22": "admin",
+    "admin-b23": "admin",
+    "admin-b24": "admin",
+    "admin-b5": "admin",
+    "bookTitle57": "name1",
+    "bookTitle84": "name2",
+    "bookTitle93": "admin",
+    "name1-b12": "name1",
+    "name1-b13": "name1",
+    "name1-b15": "name1",
+    "name1-b17": "name1",
+    "name1-b2": "name1",
+    "name1-b22": "name1",
+    "name1-b23": "name1",
+    "name1-b24": "name1",
+    "name1-b7": "name1",
+    "name1-b8": "name1",
+    "name2-b1": "name2",
+    "name2-b11": "name2",
+    "name2-b13": "name2",
+    "name2-b14": "name2",
+    "name2-b4": "name2",
+    "u1-b11": "u1",
+    "u1-b14": "u1",
+    "u1-b2": "u1",
+    "u1-b4": "u1",
+    "u1-b5": "u1",
+    "u1-b7": "u1",
+    "u1-b9": "u1",
+    "u2-b11": "u2",
+    "u2-b2": "u2",
+    "u2-b5": "u2",
+    "u2-b7": "u2",
+    "u2-b9": "u2",
+    "u3-b1": "u3",
+    "u3-b10": "u3",
+    "u3-b12": "u3",
+    "u3-b13": "u3",
+    "u3-b16": "u3",
+    "u3-b2": "u3",
+    "u3-b4": "u3",
+    "u3-b5": "u3",
+    "u3-b8": "u3",
+    "u4-b10": "u4",
+    "u4-b12": "u4",
+    "u4-b13": "u4",
+    "u4-b5": "u4",
+    "u4-b6": "u4",
+    "u4-b8": "u4",
+    "u4-b9": "u4",
+    "u5-b10": "u5",
+    "u5-b14": "u5",
+    "u5-b5": "u5",
+    "u5-b7": "u5",
+    "u5-b8": "u5",
+    "u6-b1": "u6",
+    "u6-b17": "u6",
+    "u6-b7": "u6",
+    "u6-b8": "u6",
+    "u7-b1": "u7",
+    "u7-b10": "u7",
+    "u7-b11": "u7",
+    "u7-b12": "u7",
+    "u7-b13": "u7",
+    "u7-b17": "u7",
+    "u7-b18": "u7",
+    "u7-b21": "u7",
+    "u7-b5": "u7",
+    "u7-b7": "u7",
+    "u7-b8": "u7",
+    "u8-b1": "u8",
+    "u8-b11": "u8",
+    "u8-b13": "u8",
+    "u8-b14": "u8",
+    "u8-b15": "u8",
+    "u8-b16": "u8",
+    "u8-b18": "u8",
+    "u8-b20": "u8",
+    "u8-b3": "u8",
+    "u8-b7": "u8"
+   },
+   "user": {
+    "admin": "admin",
+    "name1": "name1",
+    "name2": "name2",
+    "u1": "u1",
+    "u2": "u2",
+    "u3": "u3",
+    "u4": "u4",
+    "u5": "u5",
+    "u6": "u6",
+    "u7": "u7",
+    "u8": "u8"
+   }
+  },
+  "ownership_exempt": [
+   "DELETE /users/v1/{n}"
+  ],
+  "public": [
+   "GET /",
+   "GET /books/v1",
+   "GET /createdb",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "templates": [
+   "GET /createdb",
+   "GET /",
+   "GET /users/v1",
+   "POST /users/v1/register",
+   "POST /users/v1/login",
+   "GET /me",
+   "GET /users/v1/{n}",
+   "DELETE /users/v1/{n}",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password",
+   "GET /books/v1",
+   "POST /books/v1",
+   "GET /books/v1/{n}"
+  ]
+ }
+}
