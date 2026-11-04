@@ -218,6 +218,28 @@ In one sentence: in 2027 we decide what the attacker's AI sees and what it is al
 
 No hack-back, no fake profiles on other people's platforms, and no public release of attack tools.
 
+## 6. The full stack: four layers, one job each [Idea]
+
+> Added 2026-11-04 after the lab results (PRs #23, #26, #28, #29). Layers only add strength when each stops something the others don't.
+
+| Layer | Its one job | Status |
+|---|---|---|
+| **Learned authority model** (the core) | **Prevent harm:** who may touch which record, which fields, which one-shot actions. Learned from code and traffic, enforced in front of the unchanged app | Lab: blocks seeded flaws; learning from code resists poisoning. Being tested on an app we didn't write (VAmPI) |
+| **Per-session interface** | **Sense:** how strong an agent is; tracer words that link sessions into one operation | E1 passed (usability). Sensing (E3, E4) not built |
+| **Zero-knowledge proofs** | **Prove across organizations:** an agent from company A proves a valid grant to company B without revealing identity or policy | Not built. Adopt only if it hides something that matters; signed capabilities first |
+| **Proof-of-work** | **Slow floods** on anonymous endpoints only (sign-up, public search). Never the main defense | Not built. It erodes as compute gets cheaper (cost forecast, PR #17) |
+
+Only the first layer stops harm. The other three surround it with detection, cross-org proof and rate shaping.
+
+### Ideas checked and set aside
+
+- **Mining cryptocurrency (e.g. Bitcoin) with the attacker's proof-of-work.** Set aside, 2026-11-04.
+  - **It was tried:** Coinhive mined in visitors' browsers, shut down in 2019, and "cryptojacking" is now blocked by browsers and antivirus.
+  - **The revenue per request is negligible.** Legitimate agents pay the same cost.
+  - **Attacker compute gets cheaper** every year, and dedicated mining hardware beats general CPUs by orders of magnitude.
+  - **Regulatory and reputation risk** with security buyers.
+  - A better revenue line is pricing by harm prevented, through insurers (X6).
+
 ## Open questions
 
 1. Is the delegated-authority internet in §1 real for our first buyers in 2027, or still mostly web apps (R01/R14)?
