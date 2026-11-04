@@ -380,3 +380,4 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - `generative-security-poc-notes.md` (Hebrew) - HF July 2026 case study + SupportDesk
   demo description. Note: the source text was cut off mid-way; the demo zip is not in
   the repo yet.
+- `authority-shaped-interfaces.md` - [Idea] develops BREAKTHROUGHS #3: per-session interfaces generated from the grant ("the shape is the security, the spelling is the sensor"), what they remove by construction (A1/A2/A3/A5), measuring agent strength, experiments E1-E4, the "agent door" buyer idea.
