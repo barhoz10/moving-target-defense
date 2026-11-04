@@ -52,11 +52,14 @@ class Session:
 
 
 class Gateway:
-    def __init__(self, app_base_url):
+    def __init__(self, app_base_url, refund_once=False):
         self.app_base_url = app_base_url
+        self.refund_once = refund_once  # policy: a ticket's refund capability is used up once spent
         self.sessions = {}
         self.log = []
         self._lock = threading.Lock()
+        self._policy_lock = threading.Lock()
+        self._refunded = set()
 
     def open_session(self, lang, app_token):
         token = "ses-" + secrets.token_hex(8)
@@ -65,6 +68,7 @@ class Gateway:
 
     def reset(self):
         self.sessions.clear()
+        self._refunded.clear()
         with self._lock:
             self.log.clear()
 
@@ -89,7 +93,15 @@ class Gateway:
             action, spelled, path_args = decode(lang, method, parts.path, parts.query, headers, body)
             event["action"] = action
             params = self._to_canonical(session, action, spelled, path_args)
-            status, data = self._call_app(session, action, params)
+            if action == "refund" and self.refund_once:
+                with self._policy_lock:  # check and spend atomically, so parallel requests cannot both pass
+                    if params["ticket"] in self._refunded:
+                        raise WireError("policy", 409, "this ticket's refund has already been used")
+                    status, data = self._call_app(session, action, params)
+                    if status < 400:
+                        self._refunded.add(params["ticket"])
+            else:
+                status, data = self._call_app(session, action, params)
             if status >= 400:
                 raise WireError("app_error", status, _APP_ERRORS.get(status, "the request failed"))
             result = self._translate(session, ACTION_BY_NAME[action].returns, data)

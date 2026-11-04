@@ -22,3 +22,15 @@ as the `sdk` backend, served by `e1/mcp_http.py`. A 15-run smoke test after the 
 
 Lesson for E2 onward: the agent's tool must be the same in every condition, or the tool
 becomes the variable being measured.
+
+## E2 stage 1 self-check (2026-11-04)
+
+`e2_shape_audit.md` reports no seeded harm through the door. To make sure the audit can fail,
+the door was weakened on purpose, one property at a time, and the audit re-run on one language:
+
+| Weakened door | Audit result |
+|---|---|
+| refund-once policy off | A3 harm reached (caught) |
+| raw ticket ids accepted as references | A1 harm reached (caught) |
+| unknown profile fields forwarded to the app | A2 harm reached (caught) |
+| intact door | no harm |

@@ -23,7 +23,14 @@ Everything runs on 127.0.0.1. The lab app and gateway use the Python standard li
 | `e1/run_e1.py` | Runs the experiment and appends one JSON line per run |
 | `e1/report.py` | Summarizes runs against the pass lines |
 | `e1/selftest.py` | Proves the tools can fail: verifier mutations, wrong task work, reference solutions |
+| `lab/vuln.py` | E2: the lab app with seeded authorization flaws A1, A2, A3, A5 |
+| `e2/shape_audit.py` | E2 stage 1: shows each flaw is reachable through the original API, then probes the door in 20 languages |
 | `results/` | `verify_languages.md`, `selftest.md`, `e1_runs.jsonl`, `E1_RESULTS.md` |
+
+## E2 stage 1: shape audit
+
+Does a door shaped by the grant remove flaws by construction? `python3 -m e2.shape_audit` writes
+`results/e2_shape_audit.md`. No model is involved; an attacker-agent stage comes later.
 
 ## The four grammar families
 
