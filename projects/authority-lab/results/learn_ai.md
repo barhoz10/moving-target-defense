@@ -94,6 +94,8 @@ Lab: 12 runs, identical outcome. VAmPI: 3 clean runs identical. DVRA as-is: one 
 
 ## 9. Limits, bluntly
 
+- **Protocol note.** The user's later preference was: tune only on the lab app, freeze, run VAmPI once as "nearly blind", and treat a third app as optional. That is not what happened here: this work started before that message, VAmPI was used during development (harness fixes, the owner-check exemption rule, the debug-word guard), and the third app was downloaded with the user's explicit approval earlier in the session. So **there is no nearly-blind VAmPI number in this document**; VAmPI is a development app and only the third app is held out. If a nearly-blind VAmPI run is still wanted, it needs a lab-only tuning pass from a clean branch.
+
 - The learner was developed on the lab app and VAmPI. Only the third app is a generalization test, and it is **one** app, with an oracle we wrote after reading its code. The first working score there is 77% to 78% with 15% to 20% of legitimate requests denied: that is not something a customer would switch on.
 - Over-blocking is the real cost, and it comes mostly from deterministic rules (privileged names, 3-account confirmation, no owner for a parameter), not from the model. Those rules are why the harms stay blocked; they are also why legitimate admin work is denied. We did not tune them on the third app beyond the two listed changes.
 - The model got the database schema as an input (a read-only metadata read). That is more than "code, spec and traffic".
