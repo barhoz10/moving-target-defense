@@ -11,3 +11,9 @@ We started from this: the internet is built in layers, and those layers contain 
 We then reached a new understanding. There are next-generation attacks whose sophistication is outside the box. An adversary that knows everything can effectively become anything, which takes it outside the scope of classic cyber.
 
 We concluded that the adversary can run a **cyber operation**, not only research. Running a cyber operation includes research, but it spans different domains and areas of expertise. So the problem is defending against **cyber operations**.
+
+## 3. Protocols don't matter to agents (2026-11-04)
+
+Protocols and API types have no meaning for agents, because the agent adapts itself. The beauty is that you can invent a protocol on the fly and the agent will know how to connect.
+
+So security cannot live in the format of an interface. It has to live in **what the interface lets you do**. And how an agent adapts to a new protocol also tells us **how strong it is**.
