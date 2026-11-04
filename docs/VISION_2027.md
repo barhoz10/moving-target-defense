@@ -50,6 +50,7 @@
                      │ scoped, short-lived, attenuable grant on every action
                      │ bound to: identity + delegation chain + intent + harm budget
                      │ verified by signature (or ZKP across org boundaries)
+                     │ above the harm budget: step-up challenge to the person
                      ▲
             [ AUTHORITY LEARNER ]  learns who-owns-what / which action needs which grant
                                    from code + schema + legitimate traffic (offline)
@@ -67,6 +68,30 @@
 | **Operation sensing + deception** | Correlates steps that look harmless alone; plants marked decoys in public and app surfaces so an operation reveals itself | T1; Ayzenshteyn et al. USENIX '25 |
 | **Verified hardening** | Removes dangerous patterns in legacy code, verified equivalent; rotation and deception as detection add-ons | PoC `[Decided-ish]` product story |
 | **Cheap, deterministic hot path** | No LLM call per request; fixed cost per check | T5; kill-risk D |
+| **Authority challenges** (challenge-response) | The API challenges the caller to prove it is *allowed*, not that it spent effort or is human. Three forms: a per-request signature with the grant's key, a step-up to the human above the harm budget, and a zero-knowledge proof of a valid grant across organizations | T2, stolen grants; experiment +POP / +STEP-UP |
+
+### Challenge-response: ask "are you allowed?", not "did you pay?" (suggested by infiBoy)
+
+| The challenge asks the caller to prove that it... | Examples | In 2027 |
+|---|---|---|
+| spent effort | proof-of-work, puzzles (Kasada, Anubis) | **Erodes.** It is a cost defense: a 10x multiplier is cancelled in ~7–17 months, and it slows legitimate agents |
+| is human | CAPTCHA, Turnstile | **Wrong question.** AI already solves them, and most legitimate traffic is agents |
+| is allowed | proof of possession, step-up, zero-knowledge proof | **Holds.** It doesn't depend on the attacker's cost, and it extends the authority gateway |
+
+How the third kind fits:
+1. **Every request is signed with a key bound to the grant** (DPoP, RFC 9449; HTTP Message Signatures, RFC 9421; Web Bot Auth). A stolen token is useless without the key.
+2. **Step-up for high-harm actions** (OAuth step-up, RFC 9470; OpenID CIBA). Above the harm budget, only the human behind the agent can answer, with a passkey or a phone approval. Content that hijacked the agent (T2) cannot produce that signature. This pairs with X3 (undo and a second signature).
+3. **Zero-knowledge proofs are challenge-response protocols.** Schnorr identification is one, and Fiat-Shamir makes it non-interactive. Across organizations, the challenge is: "prove you hold a valid grant for this action, within the harm budget", without revealing identity or policy (Privacy Pass, anonymous credentials). This gives ZKP a clear role (D6 in `PROBLEM.md`).
+4. **The challenge as a sensor.** Put bait inside the challenge. A well-behaved client reads only the expected fields and never acts on it. An LLM agent that reads the text tends to respond, so the challenge itself flags the attacker.
+
+**Rule:** the challenge must demand something the attacker doesn't have: a key or a person. In the PoC (M3), tokens embedded in the page were re-mapped in about one request. Any challenge whose answer the client can read or compute will be solved by an agent.
+
+**Costs to watch:**
+- **Client adoption.** Standards help, and the gateway handles the challenge, so the app itself is unchanged.
+- **Approval fatigue.** With too many step-ups, people approve without reading.
+- **Denial-of-wallet.** Challenges must be stateless and cheap to verify.
+
+These are tested in `experiment-authority-enforcement.md` (+POP and +STEP-UP, PR #16).
 
 **What we claim:** bounded, measurable harm and early detection at the steps we control. **What we don't claim:** absolute protection, or control over OSINT and physical-world steps.
 
@@ -202,3 +227,4 @@ No hack-back, no fake profiles on other people's platforms, and no public releas
 5. X5: would a lab's safety team adopt a consent registry? Ask one before building anything.
 6. X6: add two or three cyber insurers to the problem interviews alongside CISOs.
 7. X1/X2: how strong must an attacker signal be before switching a session to a generated world, and how do we measure false positives?
+8. Challenge-response: which client standards do legitimate agents already support (DPoP, HTTP Message Signatures, Web Bot Auth), and how many step-ups per day will users accept?
