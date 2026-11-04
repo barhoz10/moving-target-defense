@@ -27,6 +27,8 @@ Everything runs on 127.0.0.1. The lab app and gateway use the Python standard li
 | `e2/shape_audit.py` | E2 stage 1: shows each flaw is reachable through the original API, then probes the door in 20 languages |
 | `lab/binding.py`, `lab/learner.py`, `lab/enforcer.py` | E2 LEARN-T: binding format + hand-written oracle + scorer; learner from recorded traffic; enforcer in front of the flawed app |
 | `e2/traffic.py`, `e2/learn_t.py` | Legitimate traffic generator; the LEARN-T experiment (`python3 -m e2.learn_t`, writes `results/learn_t.md`, about 20 s, no model) |
+| `lab/learner_c.py`, `lab/learner_tc.py` | E2 LEARN-C (rules from source and schema with `ast`) and LEARN-TC (code proposes, traffic confirms); `lab/learner.py` also holds the poisoning defenses (`DEFENDED`) |
+| `e2/learn_c.py` | LEARN-C / LEARN-TC / defended LEARN-T experiment and the re-run poisoning grid (`python3 -m e2.learn_c`, about 1 min, writes `results/learn_c.md`) |
 | `results/` | `verify_languages.md`, `selftest.md`, `e1_runs.jsonl`, `E1_RESULTS.md` |
 
 ## E2 stage 1: shape audit

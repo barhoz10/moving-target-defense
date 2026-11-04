@@ -64,7 +64,9 @@
  "meta": {
   "config": "hardened",
   "contested": [],
+  "established": 10,
   "principals": 10,
+  "quarantine": [],
   "records": 1151,
   "source": "learned"
  },

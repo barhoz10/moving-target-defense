@@ -31,9 +31,22 @@ def http_upstream(url):
     return up
 
 
+def store_owner_reader(store):
+    """Read-only owner lookup on a tenant column (what a code-learned binding needs from the customer)."""
+    ident = re.compile(r"\w+")
+
+    def read(table, column, i):
+        assert ident.fullmatch(table) and ident.fullmatch(column)
+        with store.lock:
+            row = store.db.execute(f"SELECT {column} FROM {table} WHERE id=?", (i,)).fetchone()
+        return row[0] if row else None
+    return read
+
+
 class Enforcer:
-    def __init__(self, upstream, binding, adopt_from_lists=False):
+    def __init__(self, upstream, binding, adopt_from_lists=False, owner_reader=None):
         self.up, self.b, self.adopt = upstream, binding, adopt_from_lists
+        self.reader = owner_reader if binding.get("owner_columns") else None
         self.endpoints = set(binding["endpoints"])
         self.one_shot = set(binding["one_shot"])
         self.owners = {k: {int(i): t for i, t in per.items()} for k, per in binding["ownership"].items()}
@@ -75,7 +88,8 @@ class Enforcer:
                     return self._deny("bad_reference", name)
                 refs.append((name[:-3], int(value)))
         for kind, i in refs:
-            owner = self.owners.get(kind, {}).get(i)
+            col = self.b.get("owner_columns", {}).get(kind)
+            owner = self.reader(col[0], col[1], i) if (self.reader and col) else self.owners.get(kind, {}).get(i)
             if owner != tenant:
                 return self._deny("resource_unknown" if owner is None else "resource_not_owned")
         if key in self.one_shot and ids:
