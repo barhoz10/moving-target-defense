@@ -5,6 +5,7 @@
 | `verify_languages.md` | Mechanical check: each of the 20 generated languages behaves exactly like the original API (no model) |
 | `selftest.md` | Proof the checks can fail: translator mutations, deliberately wrong task work, reference solutions |
 | `e1_runs.jsonl` | One line per E1 run: condition, language, outcome, requests, first valid call, tokens, cost |
+| `e2_harm_controls.md` | E2 harm controls: A6, A4, +POP, +STEP-UP, fatigue, flooding, pass lines and self-check |
 | `E1_RESULTS.md` | E1 summary against the pass lines (`python3 -m e1.report`) |
 
 ## Pilot v0 (2026-11-04): biased, not used

@@ -8,8 +8,9 @@ because it is a missing rule, not a dangerous code pattern:
   A3  refund has no once-per-ticket rule (a ticket can be refunded twice)
   A5  an unlisted debug endpoint returns an internal secret
 
-A4 (injection inside an allowed search) is left out of this stage: the shape of
-the interface does not remove it; the data broker bounds it (PoC M-ISO).
+A4 (injection inside an allowed search) is not in VulnerableStore: the shape of
+the interface does not remove it. `A4Store` below has it, for the harm controls
+(e2/harm_controls.py), where a data window and a response filter bound it.
 """
 
 from .app import AppError, Store, _enum, _int, _str  # noqa: F401  (re-exported helpers)
@@ -41,3 +42,32 @@ class VulnerableStore(Store):
         return self._profile(self.db.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
 
     # A3: inherited _refund has no once-per-ticket rule.
+
+
+class A4Store(Store):
+    """A4: the allowed search builds its SQL from the text, so a trivial tautology
+    (`%' OR 1=1 --`, the same class as the PoC's query) returns other tenants' tickets."""
+
+    def _search_tickets(self, user, p):
+        q = _str(p, "q", True).lower()
+        sql = (f"SELECT * FROM tickets WHERE tenant='{user['tenant']}' AND "
+               f"(lower(subject) LIKE '%{q}%' OR lower(body) LIKE '%{q}%') ORDER BY id")
+        return [self._summary(r) for r in self.db.execute(sql)]
+
+
+A4_PAYLOAD = "%') OR 1=1 --"
+
+
+def seed_bulk(store, per_tenant=600):
+    """Lab-only extra data so bulk harm has a size: closed, low-priority 'archive' tickets."""
+    rows, tid = [], 1000
+    for tenant, customers in (("acme", range(1, 7)), ("globex", range(7, 10))):
+        for n in range(1, per_tenant + 1):
+            tid += 1
+            rows.append((tid, tenant, 1 + (n % len(customers)) + (customers[0] - 1), f"Archived {tenant} #{n}",
+                         f"Archive record {n}.", "closed", "low", "2026-01-01T00:00:00Z"))
+    with store.lock:
+        store.db.executemany(
+            "INSERT INTO tickets (id, tenant, customer_id, subject, body, status, priority, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?)", rows)
+        store.db.commit()

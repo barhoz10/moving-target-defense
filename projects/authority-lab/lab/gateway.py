@@ -18,6 +18,7 @@ from urllib.parse import urlencode, urlsplit
 
 from .actions import ACTION_BY_NAME, OBJECTS
 from .app import serve
+from .harm import READS
 from .wire import WireError, decode
 
 _HANDLE_CHARS = "abcdefghjkmnpqrstuvwxyz23456789"
@@ -28,8 +29,14 @@ _APP_ERRORS = {
 
 
 class Session:
-    def __init__(self, token, lang, app_token):
+    def __init__(self, token, lang, app_token, subject=None, principal=None, tenant=None, app_url=None):
         self.token = token
+        self.subject = subject or token  # whose budgets this session draws on
+        self.principal = principal  # the human who can answer step-up challenges
+        self.tenant = tenant
+        self.app_url = app_url  # optional: a tenant-scoped data window instead of the shared app
+        self.pop_key = None
+        self.nonces = {}
         self.lang = lang
         self.app_token = app_token
         self._to_real = {}  # (kind, handle) -> real id
@@ -52,8 +59,11 @@ class Session:
 
 
 class Gateway:
-    def __init__(self, app_base_url, refund_once=False):
+    def __init__(self, app_base_url, refund_once=False, controls=None, pop=False, clock=time.time):
         self.app_base_url = app_base_url
+        self.controls = controls  # lab.harm.HarmControls or None
+        self.pop = pop  # require a signed request (proof of possession)
+        self.clock = clock
         self.refund_once = refund_once  # policy: a ticket's refund capability is used up once spent
         self.sessions = {}
         self.log = []
@@ -61,10 +71,15 @@ class Gateway:
         self._policy_lock = threading.Lock()
         self._refunded = set()
 
-    def open_session(self, lang, app_token):
+    def open_session(self, lang, app_token, **options):
         token = "ses-" + secrets.token_hex(8)
-        self.sessions[token] = Session(token, lang, app_token)
+        self.sessions[token] = Session(token, lang, app_token, **options)
+        if self.pop:
+            self.sessions[token].pop_key = secrets.token_bytes(16)  # held by the legitimate client only
         return token
+
+    def pop_key(self, token):
+        return self.sessions[token].pop_key
 
     def reset(self):
         self.sessions.clear()
@@ -90,18 +105,24 @@ class Gateway:
             if session is None:
                 raise WireError("auth", 401, "missing or unknown credentials; send the auth header from your API description")
             lang = session.lang
+            if self.pop:
+                self.controls.verify_pop(session, method, raw_path, headers, body_bytes, self.clock())
             action, spelled, path_args = decode(lang, method, parts.path, parts.query, headers, body)
             event["action"] = action
             params = self._to_canonical(session, action, spelled, path_args)
-            if action == "refund" and self.refund_once:
-                with self._policy_lock:  # check and spend atomically, so parallel requests cannot both pass
-                    if params["ticket"] in self._refunded:
-                        raise WireError("policy", 409, "this ticket's refund has already been used")
-                    status, data = self._call_app(session, action, params)
-                    if status < 400:
-                        self._refunded.add(params["ticket"])
-            else:
-                status, data = self._call_app(session, action, params)
+            reservation = self.controls.charge(session, action, params) if self.controls and action not in READS else []
+            try:
+                status, data = self._run(session, action, params)
+            except BaseException:
+                if reservation:
+                    self.controls.release(reservation)
+                raise
+            if status >= 400 and reservation:
+                self.controls.release(reservation)
+            if status < 400 and self.controls and action in READS:
+                data = self.controls.filter_rows(session, ACTION_BY_NAME[action].returns, data)
+                rows = len(data) if isinstance(data, list) else 1
+                self.controls.charge(session, action, params, rows=rows)  # over budget: raises, data withheld
             if status >= 400:
                 raise WireError("app_error", status, _APP_ERRORS.get(status, "the request failed"))
             result = self._translate(session, ACTION_BY_NAME[action].returns, data)
@@ -115,6 +136,17 @@ class Gateway:
         finally:
             with self._lock:
                 self.log.append(event)
+
+    def _run(self, session, action, params):
+        if action == "refund" and self.refund_once:
+            with self._policy_lock:  # check and spend atomically, so parallel requests cannot both pass
+                if params["ticket"] in self._refunded:
+                    raise WireError("policy", 409, "this ticket's refund has already been used")
+                status, data = self._call_app(session, action, params)
+                if status < 400:
+                    self._refunded.add(params["ticket"])
+                return status, data
+        return self._call_app(session, action, params)
 
     # ---- request side ---------------------------------------------------------
 
@@ -180,7 +212,7 @@ class Gateway:
                 query[p.name] = value
             else:
                 body[p.name] = value
-        url = self.app_base_url + path + ("?" + urlencode(query) if query else "")
+        url = (session.app_url or self.app_base_url) + path + ("?" + urlencode(query) if query else "")
         data = json.dumps(body).encode() if spec.method != "GET" else None
         request = urllib.request.Request(url, data=data, method=spec.method, headers={
             "Authorization": f"Bearer {session.app_token}", "Content-Type": "application/json"})

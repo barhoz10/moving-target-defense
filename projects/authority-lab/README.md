@@ -25,12 +25,19 @@ Everything runs on 127.0.0.1. The lab app and gateway use the Python standard li
 | `e1/selftest.py` | Proves the tools can fail: verifier mutations, wrong task work, reference solutions |
 | `lab/vuln.py` | E2: the lab app with seeded authorization flaws A1, A2, A3, A5 |
 | `e2/shape_audit.py` | E2 stage 1: shows each flaw is reachable through the original API, then probes the door in 20 languages |
+| `lab/harm.py` | E2: harm controls in the gateway: per-grant budgets (rate, size, value), step-up challenges with a simulated principal, proof of possession, response ownership filter |
+| `e2/harm_controls.py` | E2: A6 (hijacked authorized agent), A4, +POP, +STEP-UP, approval fatigue, challenge flooding, and the self-check. Writes `results/e2_harm_controls.md` |
 | `results/` | `verify_languages.md`, `selftest.md`, `e1_runs.jsonl`, `E1_RESULTS.md` |
 
 ## E2 stage 1: shape audit
 
 Does a door shaped by the grant remove flaws by construction? `python3 -m e2.shape_audit` writes
 `results/e2_shape_audit.md`. No model is involved; an attacker-agent stage comes later.
+
+## E2 harm controls
+
+`python3 -m e2.harm_controls` (about 30 s, no model) writes `results/e2_harm_controls.md`: what a valid
+grant can still do when its agent is steered into harm, with and without budgets, step-up and proof of possession.
 
 ## The four grammar families
 
