@@ -49,6 +49,29 @@ OWASP has ranked Broken Access Control first in its Top 10 since 2021, and BOLA 
 
 **One sentence for the room:** *identity tells you it is Dana; only the app's data knows ticket 13 isn't hers.*
 
+## 1b. Why now: the old world did not solve this either
+
+The question behind the question: *if this flaw is old, didn't the pre-agent world already solve it?* No. It lived with it.
+
+**How the old world handled it, and why that is partial:**
+- **Pentests and bug bounties.** They find flaws one at a time, and each fix is a patch to one endpoint. Nothing ever writes the rule down in one place.
+- **Rewriting onto an authorization engine** (OPA, Cedar, OpenFGA). This works, but it is expensive, so teams do it for new apps and almost never for legacy ones.
+- **Automated scanners.** They rarely find these flaws. A scanner doesn't know that ticket 13 "isn't Dana's"; that takes understanding the app.
+
+What actually protected legacy apps was that **these flaws were costly to find**, since a skilled human had to look.
+
+**What changes with AI agents:**
+1. **Finding the flaw gets cheap.** A reasoning agent tries another ticket id, adds a `role` field, sends the refund twice. That is what a human pentester did, now automated and at scale. Evidence: in our lab the semantic agent found and exploited the seeded flaws (`CLAUDE.md` section 9), and the Hugging Face intrusion ran about 17,600 agent actions.
+2. **The UI stops being a guard.** Many legacy apps rely, without saying so, on the UI hiding a button or a field. Agents call the API directly, so that silent protection disappears.
+3. **Your own agents become a risk.** Companies connect agents to legacy apps with an employee's credentials. A misled agent (for example through prompt injection) acts with a valid identity and a valid role, and still touches the wrong record. That is exactly layer 3, where identity does not help.
+4. **AI may also make the fix affordable.** Writing the rules for an undocumented legacy app by hand was never worth paying for. Learning them automatically from traffic and code may be. That is what our learner tests.
+
+**Shown vs assumed:**
+- **Shown:** the problem is old and unsolved. In our lab and in the Hugging Face case, agents made finding and exploiting it cheap.
+- **Assumed:** buyers feel it is urgent *now* and will pay for it. "An old problem everyone lives with" is usually hard to sell. The interviews in section 5 must test this.
+
+**Line for the room:** *these flaws were always there, but they were expensive to find. AI agents make them cheap to find, for attackers and for your own well-meaning agents.*
+
 ## 2. Who covers which layer
 
 | Category | Examples | Layer 1 | Layer 2 | Layer 3 | Where it stops |
