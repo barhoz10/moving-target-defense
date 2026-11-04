@@ -33,7 +33,7 @@ SCHEMA_TEXT = """JSON shape (all keys required unless marked optional):
  },
  "roles": ["<role names>"],
  "resources": {"<singular lowercase kind>": {"table": "<table>", "key_column": "<column the path parameter looks the object up by>",
-               "owner": {"column": "<column holding the owner value>", "via_table": null or "<table>", "via_fk": null or "<column in this table>", "via_key": null or "<key column of via_table>"}}},
+               "owner": null or {"column": "<column holding the owner value>", "via_table": null or "<table>", "via_fk": null or "<column in this table>", "via_key": null or "<key column of via_table>"}}},
                // owner.column is in `table` when via_table is null, otherwise in via_table. The owner value must be comparable with caller.tenant_path.
  "routes": [{"method": "GET", "path": "/things/{id}", "public": false, "roles": ["<roles that may call it>"],
              "fields": ["<body/query field names>"], "resource_params": {"id": "<resource kind>"},
@@ -137,9 +137,11 @@ def validate(p):
     else:
         for k, v in res.items():
             o = v.get("owner") if isd(v) else None
-            if not (isd(v) and iss(v.get("table")) and iss(v.get("key_column")) and isd(o) and iss(o.get("column"))
-                    and all(o.get(x) is None or iss(o.get(x)) for x in ("via_table", "via_fk", "via_key"))):
+            if not (isd(v) and iss(v.get("table")) and iss(v.get("key_column"))):
                 err.append(f"resources.{k}: bad shape")
+            elif o is not None and not (isd(o) and (o.get("column") is None or iss(o.get("column")))
+                                        and all(o.get(x) is None or iss(o.get(x)) for x in ("via_table", "via_fk", "via_key"))):
+                err.append(f"resources.{k}: bad owner shape")
     rt = p.get("routes")
     if not (isl(rt) and rt):
         err.append("routes: non-empty list")

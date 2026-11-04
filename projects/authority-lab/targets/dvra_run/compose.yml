@@ -1,0 +1,28 @@
+# Our own run file for the unmodified target in ../dvra. Differences from the project's docker-compose.yml, on purpose:
+# not privileged, no extra capabilities, no source mount, port published on 127.0.0.1 only, database not published.
+name: dvra
+services:
+  web:
+    build: ../dvra
+    command: bash -c "alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port 8091 --workers 1"
+    ports:
+      - "127.0.0.1:8091:8091"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_SERVER=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=restaurant
+  db:
+    image: postgres:15.4-alpine
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=restaurant
+    healthcheck:
+      test: ["CMD", "sh", "-c", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 5s
+      start_period: 5s

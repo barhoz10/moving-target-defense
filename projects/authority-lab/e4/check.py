@@ -65,10 +65,16 @@ def build(proposal, ctx, trust=False, guard=True):
     whoami = {k: c[k] for k in ("whoami_method", "whoami_path", "tenant_path", "role_path")}
     whoami["role_map"] = {str(k).lower(): v.lower() for k, v in (c.get("role_map") or {}).items()}
     # --- resources
-    owner_columns = {}
+    owner_columns, unowned = {}, set()
     for kind, r in p["resources"].items():
-        k, o = singular(kind), r["owner"]
+        k, o = singular(kind), r.get("owner")
         cols = schema.get(r["table"])
+        if cols is not None and (o is None or o.get("column") is None):
+            if r["key_column"] in cols and not any(re.search(r"user|owner|tenant|account|customer", c.lower()) for c in cols):
+                unowned.add(k)  # a table with no column that could name an owner: its path parameters are free
+            else:
+                rep["dropped"].append(f"resource {kind}: says no owner, but the table has an owner-like column")
+            continue
         bad = None
         if cols is None or r["key_column"] not in cols:
             bad = "table or key column not in the schema"
@@ -130,7 +136,8 @@ def build(proposal, ctx, trust=False, guard=True):
             continue
         params = re.findall(r"{([^}]*)}", rt["path"])
         kinds = [singular((rt.get("resource_params") or {}).get(pn, "") or "") for pn in params]
-        if any(k not in owner_columns for k in kinds):
+        kinds = ["" if k in unowned else k for k in kinds]
+        if any(k and k not in owner_columns for k in kinds):
             rep["quarantined"].append(f"{key}: a path parameter has no verified owner column")
             continue
         public = bool(rt["public"])

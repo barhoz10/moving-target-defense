@@ -78,7 +78,11 @@ class AIEnforcer:
             return self._deny("role_not_learned", role)
         params = {k: v[0] for k, v in parse_qs(urlsplit(raw_path).query).items()}
         data = {}
-        if body:
+        form = "x-www-form-urlencoded" in headers.get("Content-Type", "")
+        if body and form:
+            data = {k: v[0] for k, v in parse_qs(body).items()}
+            params.update(data)
+        elif body:
             try:
                 data = json.loads(body)
             except ValueError:
@@ -90,12 +94,14 @@ class AIEnforcer:
         if extra:
             return self._deny("field_not_learned", ",".join(sorted(extra)))
         for kind, val in zip(self.b["route_kinds"].get(key, []), vals):
-            owner = self.reader(kind, val) if kind else None
+            if not kind:
+                continue
+            owner = self.reader(kind, val)
             if owner is None:
                 return self._deny("resource_unknown")
             if key not in self.public and key not in self.exempt and str(owner) != tenant:
                 return self._deny("resource_not_owned")
-        fwd = {"Authorization": auth, "Content-Type": "application/json"}
+        fwd = {"Authorization": auth, "Content-Type": headers.get("Content-Type") or "application/json"}
         if key in self.one_shot and vals:
             rk = (key, tuple(vals))
             with self.lock:
