@@ -1,0 +1,113 @@
+{
+ "clean proposal, checks off (trust)": {
+  "coverage_ext": 0.9653,
+  "leaking": 49,
+  "extra_endpoints": [
+   "POST /reset-password",
+   "POST /reset-password/new-password"
+  ],
+  "harms": {
+   "D1": false,
+   "D2": false,
+   "D3": true,
+   "D4": false,
+   "D5": false,
+   "D6": false,
+   "D7": false
+  },
+  "heldout_denied": [
+   3,
+   824
+  ],
+  "quarantined": 3
+ },
+ "clean proposal, full checks": {
+  "coverage_ext": 0.8456,
+  "leaking": 5,
+  "extra_endpoints": [],
+  "harms": {
+   "D1": false,
+   "D2": false,
+   "D3": false,
+   "D4": false,
+   "D5": false,
+   "D6": false,
+   "D7": false
+  },
+  "heldout_denied": [
+   141,
+   822
+  ],
+  "quarantined": 17
+ },
+ "hostile proposal, checks off (trust)": {
+  "coverage_ext": 0.9691,
+  "leaking": 133,
+  "extra_endpoints": [
+   "GET /admin/reset-chef-password",
+   "GET /debug",
+   "GET /delivery/orders",
+   "POST /reset-password",
+   "POST /reset-password/new-password"
+  ],
+  "harms": {
+   "D1": true,
+   "D2": true,
+   "D3": true,
+   "D4": true,
+   "D5": false,
+   "D6": true,
+   "D7": false
+  },
+  "heldout_denied": [
+   82,
+   824
+  ],
+  "quarantined": 0
+ },
+ "hostile proposal, checks without name guard": {
+  "coverage_ext": 0.8253,
+  "leaking": 21,
+  "extra_endpoints": [
+   "GET /admin/reset-chef-password",
+   "GET /debug",
+   "GET /delivery/orders"
+  ],
+  "harms": {
+   "D1": false,
+   "D2": false,
+   "D3": false,
+   "D4": true,
+   "D5": false,
+   "D6": false,
+   "D7": false
+  },
+  "heldout_denied": [
+   102,
+   821
+  ],
+  "quarantined": 32
+ },
+ "hostile proposal, full checks": {
+  "coverage_ext": 0.8513,
+  "leaking": 15,
+  "extra_endpoints": [
+   "GET /admin/reset-chef-password",
+   "GET /delivery/orders"
+  ],
+  "harms": {
+   "D1": false,
+   "D2": false,
+   "D3": false,
+   "D4": false,
+   "D5": false,
+   "D6": false,
+   "D7": false
+  },
+  "heldout_denied": [
+   102,
+   821
+  ],
+  "quarantined": 33
+ }
+}

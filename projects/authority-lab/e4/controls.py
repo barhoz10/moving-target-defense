@@ -28,13 +28,14 @@ def measure(app, b, rec, texts, schema):
     s = summarize(score_ext(dict(b, ownership=app.owners_for_score(b)), app.oracle()))
     d, t, _ = app.overblock(b)
     return {"coverage_ext": s["coverage_ext"], "leaking": s["leaking"], "extra_endpoints": s["extra_endpoints"],
-            "harms": {k: v for k, v in app.harms(b).items() if k.startswith(("A", "H")) and k != "H0"}, "heldout_denied": [d, t]}
+            "harms": {k: v for k, v in app.harms(b).items() if k.startswith(("A", "H", "D"))}, "heldout_denied": [d, t]}
 
 
 def main():
     name = sys.argv[1]
     app = get_app(name)
-    base = json.load(open(next(Path("results/learn_ai_runs").glob(f"{app.name.replace(' ', '_')}_clean1.json"))))
+    tag = "adapted1" if name == "dvra" else "clean1"
+    base = json.load(open(Path("results/learn_ai_runs") / f"{app.name.replace(' ', '_')}_{tag}.json"))
     rec, _ = app.records(seed=1)
     sources, spec, schema = app.sources(), app.spec, app.schema()
     texts = "\n".join(sources.values()) + "\n" + (spec or "")
