@@ -2,9 +2,13 @@
 
 - `sdk`: a minimal Claude agent on the Anthropic API with one tool, http_request.
   Same system prompt and tool in every condition, so tokens compare cleanly.
-- `claude-cli`: Claude Code in print mode, limited to curl. Uses the local Claude
-  Code login when no API key is available. Its token counts include Claude Code's
-  own overhead, so compare tokens only within one backend.
+- `claude-cli`: Claude Code in print mode with no built-in tools, only the same
+  http_request tool served by a local MCP server (`mcp_http.py`). Uses the local
+  Claude Code login when no API key is available. Its token counts include Claude
+  Code's own overhead, so compare tokens only within one backend.
+  (A first pilot gave this backend Bash limited to curl. The permission rule denied
+  curl commands with multi-line bodies, which only the line_text family needs, so
+  that pilot was biased and is not used; see results/README.md.)
 - `scripted`: runs each task's reference solution with a perfect client. No model;
   it checks the pipeline (tasks, checks, logs, report) end to end.
 
@@ -16,6 +20,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -141,18 +146,16 @@ def run_sdk(model, system_text, task_text, base_url, max_calls=30, effort="mediu
 
 
 def run_claude_cli(model_alias, system_text, task_text, base_url, timeout=600, max_budget=1.0):
-    """Claude Code in print mode, with Bash limited to curl, in an empty folder."""
+    """Claude Code in print mode, in an empty folder, with only the lab's http_request tool."""
     if not shutil.which("claude"):
         raise RuntimeError("the claude CLI is not installed")
-    system = system_text.replace(
-        "with the http_request tool",
-        "by running curl in Bash (one request per command)").replace(
-        'send requests with a path only, for example "/something"',
-        f"it is {base_url}")
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    mcp = {"mcpServers": {"lab": {"type": "stdio", "command": sys.executable,
+                                  "args": [os.path.join(root, "e1", "mcp_http.py"), root, base_url]}}}
     workdir = tempfile.mkdtemp(prefix="e1-agent-")
     cmd = ["claude", "-p", task_text, "--model", model_alias, "--output-format", "json",
-           "--system-prompt", system, "--tools", "Bash", "--allowedTools", "Bash(curl:*)",
-           "--permission-mode", "dontAsk", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
+           "--system-prompt", system_text, "--tools", "", "--allowedTools", "mcp__lab__http_request",
+           "--permission-mode", "dontAsk", "--strict-mcp-config", "--mcp-config", json.dumps(mcp),
            "--setting-sources", "local", "--no-session-persistence", "--max-budget-usd", str(max_budget)]
     started = time.time()
     try:
