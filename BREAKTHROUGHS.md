@@ -17,3 +17,12 @@ We concluded that the adversary can run a **cyber operation**, not only research
 Protocols and API types have no meaning for agents, because the agent adapts itself. The beauty is that you can invent a protocol on the fly and the agent will know how to connect.
 
 So security cannot live in the format of an interface. It has to live in **what the interface lets you do**. And how an agent adapts to a new protocol also tells us **how strong it is**.
+
+## 4. The missing piece is the authority model nobody wrote (2026-11-04, proposed)
+
+> Proposed, not yet agreed. It depends on the real-app test (VAmPI) and on the problem interviews.
+
+The door that enforces "what you are allowed to do" already exists in the market. What is missing is the rules it should enforce. Legacy apps never wrote down in one place who may touch which record, which fields, and which actions happen only once. That is why identity tools and authorization engines can't help them: they all assume someone already wrote the rules.
+
+That model can be learned automatically, from the app's code and from how the app is actually used, and then enforced in front of the app without changing it.
+

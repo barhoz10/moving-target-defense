@@ -10,6 +10,7 @@ Three separate efforts converged on a similar problem, each phrased differently:
 - **PoC findings (Nov 1–2):** only the patch and the data boundary (isolation) stopped exfiltration; rotation/deception are detection, not a barrier.
 - **Bar (Nov 3):** cost economics → **authority over outcome**.
 - **Bar (Nov 3, later): the adversary runs AI-driven cyber operations** (multi-step, cross-domain campaigns), not single attacks — `docs/reframe-cyber-operations.md`.
+- **Lab results and prior art (Nov 4):** the grant-shaped interface already exists (MCP gateways, Hasura, PostgREST; PR #25). What nobody provides is the object-level authority model of a legacy app that never wrote it down. Our learners recover it in the lab (PRs #26, #29). See v3 below and Breakthrough #4.
 - **infiBoy (Nov 3, risk register):** **action-level enforcement** (Direction D); token tax is bypassable; valid credentials can still be misused.
 
 They are close but not identical, and none is signed. This document unifies them into one statement to debate and agree.
@@ -18,7 +19,21 @@ They are close but not identical, and none is signed. This document unifies them
 
 ## 1. Candidate problem statement (for debate)
 
-**v2 (Nov 3, Bar — operations framing, replaces v1 as the candidate):**
+**v3 (Nov 4 — proposed, replaces v2 as the candidate; pending the real-app test on VAmPI):**
+
+> **Legacy apps never wrote down who may touch which record. The rules are scattered across the code, and some checks are simply missing. That used to be a risk teams could live with. Today AI attackers, and AI agents holding real permissions, find a missing check in minutes. Identity and authorization tools don't see the gap, because they assume someone already wrote the rules.**
+>
+> **Goal (measurable, not absolute):** learn the app's authority model at the level of record, field and state, and enforce it in front of the unchanged app, so the harm from a forbidden action, or from an agent that was steered wrong, stays small and bounded.
+>
+> v3 keeps everything v2 got right: bounded harm, authority as the control point, and AI-run operations as the reason this is urgent now. It narrows the problem to the step we can actually own (the harmful action inside the app) and names the missing piece (an authority model nobody wrote).
+
+**Evidence behind v3 (lab app, not yet a real app):**
+- Identity and action-level controls don't stop it: the seeded flaws A1 (cross-tenant read), A2 (role self-promotion) and A3 (double refund) all pass a valid API key and a correct role-to-endpoint mapping (PR #27).
+- The shape-enforcing door already exists in the market; the learned model does not (PR #25).
+- The model can be learned: from traffic, 80% coverage, 0 harm, 0 over-blocking, but rare actions can be poisoned at 0.5–2% attacker share (PR #26). From code, or code plus traffic: 100% coverage and no poisoning up to 40% (PR #29). The code learner was written against this one app, which is why the VAmPI test matters.
+- Harm budgets, step-up and proof-of-possession bound the misused-agent case (A6) and stolen tokens (PR #28).
+
+**v2 (Nov 3, Bar — operations framing; superseded by v3 if agreed):**
 
 > **AI lets an adversary run a full cyber operation — open-source research, image and satellite analysis, social engineering, software exploitation and lateral movement — cheaply, in parallel and with little human effort. Today's defenses are built per layer and per exploit, so no single layer sees or stops the operation.**
 >
@@ -52,6 +67,7 @@ They are close but not identical, and none is signed. This document unifies them
 | D4 | **Integration cost** | enforce authority with *minimal* business-logic integration (open: how) | R12 — customers may reject invasive integration | the central technical bet; experiment #16 tests it |
 | D5 | **The buyer** | not yet addressed | R16 — no reachable buyer with urgent budgeted pain is the top risk | 5+ problem interviews before committing a wedge |
 | D6 | **ZKP's role** | candidate enforcement primitive | compare vs existing standards/vendors before claiming a new one (R13) | prior-art check + experiment |
+| D8 | **v3 wedge** | learned object-level authority model for legacy apps (v3) | — (not yet reviewed) | VAmPI result (does the code learner generalize?) + problem interviews on legacy apps with no written authority model |
 | D7 | **Operations scope** | adversary = AI-run cyber operation across domains (OSINT, vision, physical, software) | — (not yet reviewed) | choose which steps of the operation we defend; most steps (public photos, satellite imagery) are outside our control |
 
 ## 4. What we are NOT claiming (guardrails)
@@ -62,6 +78,8 @@ They are close but not identical, and none is signed. This document unifies them
 - Not that making attacks expensive is sufficient — it fails if the attacker still succeeds cheaply.
 - Not absolute protection: we bound harm and detect early; we do not promise an attacker can never succeed.
 - Not that we defend every step of an operation: OSINT, imagery and physical-world steps are outside our ground.
+- Not that we invented the grant-shaped interface or authorization engines: they exist (PR #25). Our claim is the learned model for apps that never wrote one.
+- Not that the learner is fully automatic or complete: traffic-only learning covers ~80% and can be poisoned; the code learner is untested beyond our lab app.
 
 ## 5. The decision this document must reach
 
