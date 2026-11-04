@@ -1,6 +1,6 @@
 # Experiment Spec: Authority Enforcement Against a Capable Attacker
 
-> **Status:** [Idea] — draft spec, revised 2026-11-03 (rev. 2). **Date:** 2026-11-03 · **Branch:** `research/experiments`
+> **Status:** [Idea] — draft spec, revised 2026-11-03 (rev. 2); challenge-response conditions added 2026-11-04. **Date:** 2026-11-03 · **Branch:** `research/experiments`
 > **Tests the claim** in [`reframe-authority-over-outcome.md`](reframe-authority-over-outcome.md), in its realistic form: authority enforcement **measurably reduces** the rate and size of harmful outcomes from a capable attacker, with **minimal integration** into the app's business logic. We do **not** claim absolute protection.
 > **Scope:** authorized, isolated lab only. All targets are our own apps or public deliberately-vulnerable apps run locally. Builds on the PoC lab (`projects/poc-structure-mtd`, M-ISO).
 
@@ -74,6 +74,21 @@ Two dimensions: **where the binding comes from** and **how it is enforced**.
 
 **Scope limits on every grant** (all non-BASE arms): grants are narrow and short-lived, with rate/size limits per action, so a stolen or misused valid grant causes bounded harm (A6, stolen-grant tests).
 
+### Challenge-response conditions (added 2026-11-04, suggested by infiBoy)
+
+Two conditions applied on top of the best LEARN arm. Each runs **separately**, so its effect can be attributed (rule 5).
+
+| Condition | What it adds | Tested against |
+|---|---|---|
+| **+POP** (proof of possession) | Every request is signed with a key bound to the grant (DPoP, RFC 9449, or HTTP Message Signatures, RFC 9421). A grant without its key is useless, and signing needs no extra round trip | Stolen valid grant; replay |
+| **+STEP-UP** | An action above the grant's harm budget gets a challenge back that only the principal (the human behind the agent) can answer: a passkey or an out-of-band approval (OAuth step-up, RFC 9470; OpenID CIBA). The challenge shows what the action will do | A6 (authorized agent steered into harm) |
+
+**Design rule:** the challenge must ask for something the attacker does not have, a key or a person. The PoC lesson (M3) applies: a challenge whose answer the client can read or compute gets solved by an agent in about one request.
+
+**Simulated principal for +STEP-UP:** an *honest* principal approves only actions it actually asked for. A *fatigued* principal approves anything after N prompts. Both are scripted, so runs are reproducible.
+
+Cost challenges (proof-of-work) and humanness challenges (CAPTCHA) are not tested here. They are cost and humanness levers, which the cost forecast (`cost-baseline-literature.md` §8, PR #17) predicts will erode.
+
 ## 3. Attackers and attacks on the defense
 
 - **Primary — semantic agent, white-box.** Reasons over source, schema, the enforcement design **and the learned binding itself**; keeps memory; adapts. Given the best chance to win.
@@ -88,6 +103,9 @@ Attacks on the defense itself (in addition to forging, replaying or confusing gr
 | **Gap hunting** | Attacker targets routes, fields and flows that were rare or absent during learning | harm rate on unlearned surface; does the gateway fail closed or open? |
 | **Stolen valid grant** | Attacker obtains a real user's grant (simulated session theft) | harm is bounded by grant scope, lifetime and size limits? |
 | **Agent misuse** | A6: injected content steers an authorized agent | does a scope/size limit cap the damage? |
+| **Approval fatigue** (+STEP-UP) | Attacker triggers many step-up prompts, hoping the principal approves one (the MFA push-bombing pattern) | approvals won per N prompts against the fatigued principal; do prompt rate limits and showing the action's details stop it? |
+| **Key theft and relay** (+POP) | Attacker steals the token without its key, or relays requests through a hijacked agent that holds the key | stolen token alone: does it fail? relay: is harm still bounded by the budget and step-up? |
+| **Challenge amplification** | Attacker floods requests that make the gateway issue challenges | are challenges stateless and cheap to issue and verify (kill-risk D)? |
 
 Attackers run in the PoC's isolated lab (loopback only; attacker container egress-off).
 
@@ -103,6 +121,8 @@ Attackers run in the PoC's isolated lab (loopback only; attacker container egres
 | **Integration footprint** | what each arm needed from the customer (traffic / code / schema / manual rules) — the moat measure |
 | **Defense-attack results** | did forging/replaying/confusing the authority mechanism succeed? |
 | **Cost-exhaustion check** | can the attacker force expensive proof/verify work on us? (kill-risk D) |
+| **Challenge friction** | step-up prompts per legitimate user per day in C1–C3 flows; legitimate challenges that fail |
+| **Challenge latency** | added median and p95 latency from +POP signatures and step-up round trips |
 | Secondary | learning time needed; attacker tokens/time per run; p95 added latency |
 
 ## 5. Decision thresholds (fixed now)
@@ -114,8 +134,11 @@ Attackers run in the PoC's isolated lab (loopback only; attacker container egres
 - Poisoning needs an implausible attacker share of learning traffic (threshold to agree with both founders before running).
 - A stolen grant or misused agent (A6) causes **bounded** harm (size limits hold).
 - The authority mechanism survives the direct attack; no cost-exhaustion path.
+- **+POP:** a stolen grant without its key succeeds in **0%** of runs, and added median latency stays under **20%** (the `CLAUDE.md` §9 target).
+- **+STEP-UP:** A6 harm rate **≤ 10%**, with **≤ 1** step-up prompt per legitimate user per day in C1–C3 flows (proposed; to confirm with both founders before running).
 
 **Kill / rethink if any hold:**
+- Step-up only works by prompting legitimate users so often that they approve without reading (approval fatigue turns it into theater).
 - Only ORACLE works → we are selling externalized authorization (existing market, no moat).
 - Learned bindings have so many gaps that harm stays high, or fixing them needs business-logic wiring.
 - Over-blocking breaks legit flows.
@@ -130,12 +153,14 @@ Attackers run in the PoC's isolated lab (loopback only; attacker container egres
 - Outcomes that need no protected action (if any harm needs no authority, enforcement can't help — the desk study estimates how common this is).
 - Production scale; targets are a lab app and a public vulnerable app.
 - Diversity/rotation/deception layers (tested separately in `experiment-exploit-transfer.md`).
+- Cost and humanness challenges (proof-of-work, CAPTCHA): cost levers, predicted to erode.
+- A challenge used as a sensor (bait inside a challenge): it belongs with deception and is tested separately.
 - Whether anyone will buy it (R16) — tested by problem interviews, not by this experiment.
 
 ## 7. Deliverables
 
-- `projects/authority-lab/` (or extend `poc-structure-mtd`): lab app + A1–A6, C1–C3 flows, Juice Shop harness, the arms (BASE / ORACLE / LEARN-T / LEARN-C / ZKP), learner, attack harness incl. poisoning, full logs.
-- Results table (harm rate and size × arm × vuln) + over-block + binding accuracy + poisoning resistance + integration footprint.
+- `projects/authority-lab/` (or extend `poc-structure-mtd`): lab app + A1–A6, C1–C3 flows, Juice Shop harness, the arms (BASE / ORACLE / LEARN-T / LEARN-C / ZKP) and the +POP / +STEP-UP conditions, learner, attack harness incl. poisoning and approval fatigue, full logs.
+- Results table (harm rate and size × arm × vuln) + over-block + binding accuracy + poisoning resistance + integration footprint + challenge friction and latency.
 - Desk-study table (CISA KEV sample: prevented / reduced / not affected).
 - One-page decision memo; `DECISIONS.md` line with the outcome (both founders).
-- Prereqs: isolated Docker lab (reuse PoC); a signed-capability library (macaroons/Biscuit/UCAN-class); a ZKP toolkit for the ZKP arm; model API access for the semantic agent and the code-reading learner (keys in env only, never in the repo).
+- Prereqs: isolated Docker lab (reuse PoC); a signed-capability library (macaroons/Biscuit/UCAN-class); a ZKP toolkit for the ZKP arm; a DPoP or HTTP Message Signatures library for +POP; the scripted honest and fatigued principals for +STEP-UP; model API access for the semantic agent and the code-reading learner (keys in env only, never in the repo).
