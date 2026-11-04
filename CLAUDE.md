@@ -367,6 +367,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 ## 12. Reference docs (`docs/`)
 
 - `BREAKTHROUGHS.md` (repo root) - ordered log of turning points in how we understand the problem (not decisions).
+- `VISION_2027.md` - [Idea] forward sketch: the 2027 agent internet, attacks T1-T5, the authority-boundary architecture, and the "We published our bugs" front-page event with gates G1-G3.
 - `STRATEGIC_RISK_REGISTER.md` - live 20-item strategic/technical/security/commercial risk register, qualitative severity, evidence tests, mitigations and Monday review log (Issue #12; PR #3 remains draft).
 
 - `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
