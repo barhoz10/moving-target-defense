@@ -25,6 +25,8 @@ Everything runs on 127.0.0.1. The lab app and gateway use the Python standard li
 | `e1/selftest.py` | Proves the tools can fail: verifier mutations, wrong task work, reference solutions |
 | `lab/vuln.py` | E2: the lab app with seeded authorization flaws A1, A2, A3, A5 |
 | `e2/shape_audit.py` | E2 stage 1: shows each flaw is reachable through the original API, then probes the door in 20 languages |
+| `lab/binding.py`, `lab/learner.py`, `lab/enforcer.py` | E2 LEARN-T: binding format + hand-written oracle + scorer; learner from recorded traffic; enforcer in front of the flawed app |
+| `e2/traffic.py`, `e2/learn_t.py` | Legitimate traffic generator; the LEARN-T experiment (`python3 -m e2.learn_t`, writes `results/learn_t.md`, about 20 s, no model) |
 | `results/` | `verify_languages.md`, `selftest.md`, `e1_runs.jsonl`, `E1_RESULTS.md` |
 
 ## E2 stage 1: shape audit
