@@ -6,6 +6,29 @@
 > Convention in this file: **[Decided]** = agreed direction, **[Idea]** = still open.
 > Long-form source docs live in `docs/` (load on demand, see 12).
 
+## 0. Design axioms (read before every task)
+
+> Working axioms set by Bar on 2026-11-05 so that work does not drift. They are not yet confirmed with infiBoy, and not [Decided] until both sign off and `DECISIONS.md` records it.
+> Check every proposal, experiment and doc against these four axioms. Where an older section below conflicts with them (for example, the moving target as the main defense in section 1), the axioms win, and the conflict should be flagged.
+> Current state of the research: `docs/STATUS_OVERVIEW.md`.
+
+1. **Zero intelligence dependency at runtime.** Runtime protection never relies on how smart a model is.
+   - If the defense needs the defending model to be smarter than the attacking model, we have already lost.
+   - Enforcement must be deterministic, mathematical and "dumb": iron rules in the gateway, tokens, numeric caps.
+   - An attacker with unlimited intelligence and tools still cannot bypass a deterministic gateway check. For example, a session that simply holds no handle for another user's record cannot reach it.
+   - Models belong offline only: learning, proposing rules, generating code. They are never on the request path.
+2. **Assume vulnerability: cap the blast radius.** Do not aim to find and fix 100% of flaws, because there will always be a flaw the defender missed and the attacker finds.
+   - Success is measured by the maximum harm an attacker can do after finding a flaw, not by how many bugs were found. For example: one record, or a daily cap such as the lab's $180, before being stopped.
+   - Isolation, damage controls (budgets, step-up, proof-of-possession) and default-deny come first. Coverage numbers (77% vs 100%) are secondary.
+3. **Asymmetric cost exchange.** With AI agents the cost of attacking drops toward zero, so the system must charge the attacker in resources that do not depend on its intelligence.
+   - Do not use logic puzzles; a tool in the attacker's harness solves them.
+   - Use time, interactions and exposure instead. To find and use a flaw, the attacker must create deterministic noise, burn sessions, or pass rate limits, step-up approvals and state ratchets, where a single mistake burns the session.
+   - The defender pays almost nothing per check; the attacker pays heavily per attempt.
+4. **A tunable security dial.** The defender gets a clear dial of friction versus risk, matched to the attacker it expects, not a "magic" system that decides everything.
+   - **Level 1, against bots and simple agents:** session isolation and opaque handles. Zero friction for users; blocks BOLA and automated exploitation.
+   - **Level 2, against advanced agents with tools:** hard harm caps and step-up approval for actions above a threshold.
+   - **Level 3, against cyber operations and APTs:** strict one-time protocols for every request, where the smallest deviation from the pattern locks the session and requires a human.
+
 ## 1. The idea (one paragraph)
 
 Use AI to continuously regenerate a web application's internals (routes, parameters,
