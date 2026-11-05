@@ -1,0 +1,7 @@
+LEARN-AI freeze, written 2026-11-04 before the third app was downloaded.
+learner commit: 6a418a3e8b8f8bcffe787562575dac7001c6dd92
+prompt template sha256: 7eeb508f7a5c70657f53c780fac9e8206ed86eff2135402876b7f0b20f7b36ea
+checks file sha256: dd70a1c3ad41e42490b8c71e1358f4ed3409022f21f707f784809f832683addb
+enforcer file sha256: acecd5a91d16a054d18857bac2b99b8fb4267da96a9f1b873f3f73f5da180c02
+model: claude-haiku via the claude CLI (alias haiku), no tools
+From here on the learner (e4/model.py, e4/check.py, e4/enforcer.py) is changed only after the third app's as-is score is recorded, and any such change is reported as a separate row.

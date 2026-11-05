@@ -1,0 +1,58 @@
+{
+ "lab LEARN-T hardened": {
+  "coverage": 0.0,
+  "coverage_ext": 0.0,
+  "leaking_ext": 0,
+  "overblocking_ext": 259,
+  "learned_endpoints": 0
+ },
+ "lab LEARN-T defended": {
+  "coverage": 0.0,
+  "coverage_ext": 0.0,
+  "leaking_ext": 0,
+  "overblocking_ext": 259,
+  "learned_endpoints": 0
+ },
+ "lab LEARN-C": {
+  "coverage": 0.0,
+  "coverage_ext": 0.0,
+  "leaking_ext": 0,
+  "overblocking_ext": 259,
+  "learned_endpoints": 0
+ },
+ "lab LEARN-TC": {
+  "coverage": 0.0,
+  "coverage_ext": 0.0,
+  "leaking_ext": 0,
+  "overblocking_ext": 259,
+  "learned_endpoints": 0
+ },
+ "VAmPI-adapted LEARN-T hardened": {
+  "coverage": 0.049019607843137254,
+  "coverage_ext": 0.06177606177606178,
+  "leaking_ext": 20,
+  "overblocking_ext": 243,
+  "learned_endpoints": 3
+ },
+ "VAmPI-adapted LEARN-T defended": {
+  "coverage": 0.049019607843137254,
+  "coverage_ext": 0.06177606177606178,
+  "leaking_ext": 20,
+  "overblocking_ext": 243,
+  "learned_endpoints": 3
+ },
+ "VAmPI-adapted LEARN-C": {
+  "coverage": 0.0,
+  "coverage_ext": 0.0,
+  "leaking_ext": 0,
+  "overblocking_ext": 259,
+  "learned_endpoints": 0
+ },
+ "VAmPI-adapted LEARN-TC": {
+  "coverage": 0.0,
+  "coverage_ext": 0.0,
+  "leaking_ext": 0,
+  "overblocking_ext": 259,
+  "learned_endpoints": 0
+ }
+}

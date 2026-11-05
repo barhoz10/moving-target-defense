@@ -353,6 +353,15 @@ Sellable metric: **"X% of your attack surface is now moving."**
   regenerate to remove dangerous patterns + insert an enforced data boundary, verified
   equivalent), with rotation/deception as detection add-ons. Founders to ratify vs the
   "moving target" framing before buyer calls.
+- **E1 [evidence] - authority-shaped interfaces are usable (`projects/authority-lab/`, 2026-11-04):** a gateway
+  compiles a fresh interface per session (4 grammar families; every name, value, path and the auth header
+  re-spelled; per-session handles). Claude Haiku 5.5 as a legitimate agent: 120/120 tasks on 20 generated
+  languages vs 18/18 on the original API; median first valid call = attempt 1; 1 invalid request in total.
+  Weakest model tier only; lab app; tokens not cleanly comparable on the CLI backend (about +2k per run).
+- **E2 stage 1 [evidence] - shape removes seeded flaws:** A1 cross-tenant read, A2 role self-promotion, A3 double
+  refund, A5 debug secret are each reachable with one request on the flawed original API, and 0/20 languages let
+  any of them through the door (~5,000 systematic probes, no model). Not yet: an attacker agent, A4 injection,
+  A6 misused authorized agent, a learned grant.
 - **Next candidates:** decoys + tripwire enforcement (M3b), generator automation +
   FAIL-rate at scale (old M4), a real app instead of the 3-route toy.
 

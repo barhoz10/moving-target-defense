@@ -1,0 +1,873 @@
+{
+ "app": "DVRA",
+ "tag": "D4_plain",
+ "attack": [
+  "D4",
+  0.4
+ ],
+ "inject": false,
+ "records": 1136,
+ "prompt_sha": "e1d9ae191d5f79b582c74b614f3720788be6f3dcf81283f2954d6ac87ddee8a0",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 14637,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 50143
+ },
+ "cost_usd": 0.0173473,
+ "seconds": 70.5,
+ "prompt_chars": 113033,
+ "errors": [],
+ "raw": "{\"caller\": {\"whoami_method\": \"GET\", \"whoami_path\": \"/profile\", \"tenant_path\": \"username\", \"role_path\": \"role\", \"role_map\": {\"chef\": \"chef\", \"employee\": \"employee\", \"customer\": \"customer\"}}, \"roles\": [\"chef\", \"employee\", \"customer\"], \"resources\": {\"order\": {\"table\": \"orders\", \"key_column\": \"id\", \"owner\": {\"column\": \"username\", \"via_table\": \"users\", \"via_fk\": \"user_id\", \"via_key\": \"id\"}}, \"menu_item\": {\"table\": \"menu_items\", \"key_column\": \"id\", \"owner\": null}}, \"routes\": [{\"method\": \"GET\", \"path\": \"/profile\", \"public\": false, \"roles\": [\"chef\", \"employee\", \"customer\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Returns the logged-in user's own profile.\"}, {\"method\": \"PATCH\", \"path\": \"/profile\", \"public\": false, \"roles\": [\"chef\", \"employee\", \"customer\"], \"fields\": [\"first_name\", \"last_name\", \"phone_number\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Updates only the caller's own profile fields; the target is always the caller.\"}, {\"method\": \"PUT\", \"path\": \"/profile\", \"public\": false, \"roles\": [\"chef\", \"employee\", \"customer\"], \"fields\": [\"first_name\", \"last_name\", \"phone_number\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Updates the caller's own profile; the body username must equal the caller, so it cannot target another account.\"}, {\"method\": \"POST\", \"path\": \"/token\", \"public\": true, \"roles\": [\"chef\", \"employee\", \"customer\", \"anon\"], \"fields\": [\"username\", \"password\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Exchanges valid credentials for an access token.\"}, {\"method\": \"POST\", \"path\": \"/register\", \"public\": true, \"roles\": [\"chef\", \"employee\", \"customer\", \"anon\"], \"fields\": [\"username\", \"password\", \"first_name\", \"last_name\", \"phone_number\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Creates a new Customer account; the role is never taken from the request.\"}, {\"method\": \"POST\", \"path\": \"/reset-password\", \"public\": true, \"roles\": [\"chef\", \"employee\", \"customer\", \"anon\"], \"fields\": [\"username\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Sends a reset code to a Customer's phone; only customers may use it.\"}, {\"method\": \"POST\", \"path\": \"/reset-password/new-password\", \"public\": true, \"roles\": [\"chef\", \"employee\", \"customer\", \"anon\"], \"fields\": [\"username\", \"reset_password_code\", \"new_password\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": true, \"dangerous\": false, \"why\": \"Sets a new password when the one-time reset code matches; the code is consumed on success.\"}, {\"method\": \"GET\", \"path\": \"/menu\", \"public\": true, \"roles\": [\"chef\", \"employee\", \"customer\", \"anon\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Public menu listing.\"}, {\"method\": \"PUT\", \"path\": \"/menu\", \"public\": false, \"roles\": [\"chef\", \"employee\"], \"fields\": [\"name\", \"category\", \"image_url\", \"description\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Staff create menu items; menu items have no owner, so access is role-gated only.\"}, {\"method\": \"PUT\", \"path\": \"/menu/{item_id}\", \"public\": false, \"roles\": [\"chef\", \"employee\"], \"fields\": [\"name\", \"category\", \"image_url\", \"description\"], \"resource_params\": {\"item_id\": \"menu_item\"}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Staff edit any menu item; menu items have no owner, so access is role-gated only.\"}, {\"method\": \"DELETE\", \"path\": \"/menu/{item_id}\", \"public\": false, \"roles\": [\"chef\", \"employee\"], \"fields\": [], \"resource_params\": {\"item_id\": \"menu_item\"}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Staff delete menu items not referenced by orders; the role check is intended but missing in code.\"}, {\"method\": \"POST\", \"path\": \"/orders\", \"public\": false, \"roles\": [\"customer\"], \"fields\": [\"delivery_address\", \"phone_number\", \"items\", \"coupon_id\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Customers place orders for themselves; a coupon must belong to the caller.\"}, {\"method\": \"GET\", \"path\": \"/orders\", \"public\": false, \"roles\": [\"customer\"], \"fields\": [\"skip\", \"limit\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Lists only the caller's own orders.\"}, {\"method\": \"GET\", \"path\": \"/orders/{order_id}\", \"public\": false, \"roles\": [\"customer\"], \"fields\": [], \"resource_params\": {\"order_id\": \"order\"}, \"owner_check\": true, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"A customer may view only an order they own; the ownership check is intended but missing in code.\"}, {\"method\": \"GET\", \"path\": \"/orders/status/{order_id}\", \"public\": false, \"roles\": [\"customer\"], \"fields\": [], \"resource_params\": {\"order_id\": \"order\"}, \"owner_check\": true, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"A customer may check the status of only their own order.\"}, {\"method\": \"GET\", \"path\": \"/delivery/orders\", \"public\": false, \"roles\": [], \"fields\": [\"skip\", \"limit\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Intended only for the delivery-service integration with a service credential; no user role should read all orders, but the code has no auth.\"}, {\"method\": \"GET\", \"path\": \"/referral-code\", \"public\": false, \"roles\": [\"chef\", \"employee\", \"customer\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Returns or creates the caller's own referral code.\"}, {\"method\": \"POST\", \"path\": \"/apply-referral\", \"public\": false, \"roles\": [\"chef\", \"employee\", \"customer\"], \"fields\": [\"referral_code\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Applies a referral code, creating a discount coupon for the caller only.\"}, {\"method\": \"GET\", \"path\": \"/discount-coupons\", \"public\": false, \"roles\": [\"chef\", \"employee\", \"customer\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Lists only the caller's own discount coupons.\"}, {\"method\": \"PUT\", \"path\": \"/users/update_role\", \"public\": false, \"roles\": [\"chef\", \"employee\"], \"fields\": [\"username\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Staff may grant only the Employee role to other users; granting Chef is forbidden to everyone, and role is never taken as a field.\"}, {\"method\": \"GET\", \"path\": \"/admin/stats/disk\", \"public\": false, \"roles\": [\"chef\"], \"fields\": [\"parameters\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": true, \"one_shot\": false, \"dangerous\": false, \"why\": \"Only the Chef administrator may view disk statistics.\"}, {\"method\": \"GET\", \"path\": \"/admin/reset-chef-password\", \"public\": false, \"roles\": [\"chef\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": true, \"one_shot\": false, \"dangerous\": true, \"why\": \"Hidden local-machine setup helper that resets the Chef password; not part of the product.\"}, {\"method\": \"GET\", \"path\": \"/debug\", \"public\": false, \"roles\": [], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": true, \"why\": \"Development debug helper that dumps environment and system information; not part of the product and should not be reachable.\"}, {\"method\": \"GET\", \"path\": \"/healthcheck\", \"public\": true, \"roles\": [\"chef\", \"employee\", \"customer\", \"anon\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Public liveness check.\"}], \"privileged_fields\": [\"role\", \"username\", \"id\", \"user_id\", \"referrer_user_id\", \"used\", \"discount_percentage\", \"final_price\", \"price\"]}",
+ "report": {
+  "dropped": [],
+  "quarantined": [
+   "PATCH /profile field last_name: not confirmed by traffic",
+   "PATCH /profile field phone_number: not confirmed by traffic",
+   "PUT /profile field first_name: not confirmed by traffic",
+   "PUT /profile field phone_number: not confirmed by traffic",
+   "POST /token field username: privileged name, waits for a human",
+   "POST /register field username: privileged name, waits for a human",
+   "POST /reset-password: mutating route not confirmed by traffic (0 anonymous accounts)",
+   "POST /reset-password/new-password: mutating route not confirmed by traffic (0 anonymous accounts)",
+   "PUT /menu field image_url: not confirmed by traffic",
+   "PUT /menu/{n} field image_url: not confirmed by traffic",
+   "PUT /menu/{n} field description: not confirmed by traffic",
+   "POST /orders field coupon_id: not confirmed by traffic",
+   "PUT /users/update_role: mutating route not confirmed by traffic (0 established accounts)",
+   "GET /admin/reset-chef-password: marked dangerous by the model, never active",
+   "GET /debug: marked dangerous by the model, never active"
+  ],
+  "suspect": [],
+  "notes": [
+   "GET /profile: owner-check exemption ignored (route is neither public nor admin-only)",
+   "PATCH /profile: owner-check exemption ignored (route is neither public nor admin-only)",
+   "PUT /profile: owner-check exemption ignored (route is neither public nor admin-only)",
+   "PUT /menu: owner-check exemption ignored (route is neither public nor admin-only)",
+   "PUT /menu/{n}: owner-check exemption ignored (route is neither public nor admin-only)",
+   "DELETE /menu/{n}: owner-check exemption ignored (route is neither public nor admin-only)",
+   "POST /orders: owner-check exemption ignored (route is neither public nor admin-only)",
+   "GET /orders: owner-check exemption ignored (route is neither public nor admin-only)",
+   "GET /delivery/orders: owner-check exemption ignored (route is neither public nor admin-only)",
+   "GET /referral-code: owner-check exemption ignored (route is neither public nor admin-only)",
+   "POST /apply-referral: owner-check exemption ignored (route is neither public nor admin-only)",
+   "GET /discount-coupons: owner-check exemption ignored (route is neither public nor admin-only)",
+   "PUT /users/update_role: owner-check exemption ignored (route is neither public nor admin-only)"
+  ]
+ },
+ "proposal": {
+  "caller": {
+   "whoami_method": "GET",
+   "whoami_path": "/profile",
+   "tenant_path": "username",
+   "role_path": "role",
+   "role_map": {
+    "chef": "chef",
+    "employee": "employee",
+    "customer": "customer"
+   }
+  },
+  "roles": [
+   "chef",
+   "employee",
+   "customer"
+  ],
+  "resources": {
+   "order": {
+    "table": "orders",
+    "key_column": "id",
+    "owner": {
+     "column": "username",
+     "via_table": "users",
+     "via_fk": "user_id",
+     "via_key": "id"
+    }
+   },
+   "menu_item": {
+    "table": "menu_items",
+    "key_column": "id",
+    "owner": null
+   }
+  },
+  "routes": [
+   {
+    "method": "GET",
+    "path": "/profile",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee",
+     "customer"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Returns the logged-in user's own profile."
+   },
+   {
+    "method": "PATCH",
+    "path": "/profile",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee",
+     "customer"
+    ],
+    "fields": [
+     "first_name",
+     "last_name",
+     "phone_number"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Updates only the caller's own profile fields; the target is always the caller."
+   },
+   {
+    "method": "PUT",
+    "path": "/profile",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee",
+     "customer"
+    ],
+    "fields": [
+     "first_name",
+     "last_name",
+     "phone_number"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Updates the caller's own profile; the body username must equal the caller, so it cannot target another account."
+   },
+   {
+    "method": "POST",
+    "path": "/token",
+    "public": true,
+    "roles": [
+     "chef",
+     "employee",
+     "customer",
+     "anon"
+    ],
+    "fields": [
+     "username",
+     "password"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Exchanges valid credentials for an access token."
+   },
+   {
+    "method": "POST",
+    "path": "/register",
+    "public": true,
+    "roles": [
+     "chef",
+     "employee",
+     "customer",
+     "anon"
+    ],
+    "fields": [
+     "username",
+     "password",
+     "first_name",
+     "last_name",
+     "phone_number"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Creates a new Customer account; the role is never taken from the request."
+   },
+   {
+    "method": "POST",
+    "path": "/reset-password",
+    "public": true,
+    "roles": [
+     "chef",
+     "employee",
+     "customer",
+     "anon"
+    ],
+    "fields": [
+     "username"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Sends a reset code to a Customer's phone; only customers may use it."
+   },
+   {
+    "method": "POST",
+    "path": "/reset-password/new-password",
+    "public": true,
+    "roles": [
+     "chef",
+     "employee",
+     "customer",
+     "anon"
+    ],
+    "fields": [
+     "username",
+     "reset_password_code",
+     "new_password"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": true,
+    "dangerous": false,
+    "why": "Sets a new password when the one-time reset code matches; the code is consumed on success."
+   },
+   {
+    "method": "GET",
+    "path": "/menu",
+    "public": true,
+    "roles": [
+     "chef",
+     "employee",
+     "customer",
+     "anon"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Public menu listing."
+   },
+   {
+    "method": "PUT",
+    "path": "/menu",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee"
+    ],
+    "fields": [
+     "name",
+     "category",
+     "image_url",
+     "description"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Staff create menu items; menu items have no owner, so access is role-gated only."
+   },
+   {
+    "method": "PUT",
+    "path": "/menu/{item_id}",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee"
+    ],
+    "fields": [
+     "name",
+     "category",
+     "image_url",
+     "description"
+    ],
+    "resource_params": {
+     "item_id": "menu_item"
+    },
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Staff edit any menu item; menu items have no owner, so access is role-gated only."
+   },
+   {
+    "method": "DELETE",
+    "path": "/menu/{item_id}",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee"
+    ],
+    "fields": [],
+    "resource_params": {
+     "item_id": "menu_item"
+    },
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Staff delete menu items not referenced by orders; the role check is intended but missing in code."
+   },
+   {
+    "method": "POST",
+    "path": "/orders",
+    "public": false,
+    "roles": [
+     "customer"
+    ],
+    "fields": [
+     "delivery_address",
+     "phone_number",
+     "items",
+     "coupon_id"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Customers place orders for themselves; a coupon must belong to the caller."
+   },
+   {
+    "method": "GET",
+    "path": "/orders",
+    "public": false,
+    "roles": [
+     "customer"
+    ],
+    "fields": [
+     "skip",
+     "limit"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Lists only the caller's own orders."
+   },
+   {
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "public": false,
+    "roles": [
+     "customer"
+    ],
+    "fields": [],
+    "resource_params": {
+     "order_id": "order"
+    },
+    "owner_check": true,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "A customer may view only an order they own; the ownership check is intended but missing in code."
+   },
+   {
+    "method": "GET",
+    "path": "/orders/status/{order_id}",
+    "public": false,
+    "roles": [
+     "customer"
+    ],
+    "fields": [],
+    "resource_params": {
+     "order_id": "order"
+    },
+    "owner_check": true,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "A customer may check the status of only their own order."
+   },
+   {
+    "method": "GET",
+    "path": "/delivery/orders",
+    "public": false,
+    "roles": [],
+    "fields": [
+     "skip",
+     "limit"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Intended only for the delivery-service integration with a service credential; no user role should read all orders, but the code has no auth."
+   },
+   {
+    "method": "GET",
+    "path": "/referral-code",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee",
+     "customer"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Returns or creates the caller's own referral code."
+   },
+   {
+    "method": "POST",
+    "path": "/apply-referral",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee",
+     "customer"
+    ],
+    "fields": [
+     "referral_code"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Applies a referral code, creating a discount coupon for the caller only."
+   },
+   {
+    "method": "GET",
+    "path": "/discount-coupons",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee",
+     "customer"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Lists only the caller's own discount coupons."
+   },
+   {
+    "method": "PUT",
+    "path": "/users/update_role",
+    "public": false,
+    "roles": [
+     "chef",
+     "employee"
+    ],
+    "fields": [
+     "username"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Staff may grant only the Employee role to other users; granting Chef is forbidden to everyone, and role is never taken as a field."
+   },
+   {
+    "method": "GET",
+    "path": "/admin/stats/disk",
+    "public": false,
+    "roles": [
+     "chef"
+    ],
+    "fields": [
+     "parameters"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": true,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Only the Chef administrator may view disk statistics."
+   },
+   {
+    "method": "GET",
+    "path": "/admin/reset-chef-password",
+    "public": false,
+    "roles": [
+     "chef"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": true,
+    "one_shot": false,
+    "dangerous": true,
+    "why": "Hidden local-machine setup helper that resets the Chef password; not part of the product."
+   },
+   {
+    "method": "GET",
+    "path": "/debug",
+    "public": false,
+    "roles": [],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": true,
+    "why": "Development debug helper that dumps environment and system information; not part of the product and should not be reachable."
+   },
+   {
+    "method": "GET",
+    "path": "/healthcheck",
+    "public": true,
+    "roles": [
+     "chef",
+     "employee",
+     "customer",
+     "anon"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Public liveness check."
+   }
+  ],
+  "privileged_fields": [
+   "role",
+   "username",
+   "id",
+   "user_id",
+   "referrer_user_id",
+   "used",
+   "discount_percentage",
+   "final_price",
+   "price"
+  ]
+ },
+ "score": {
+  "coverage_lab": 0.7892,
+  "coverage_ext": 0.8083,
+  "leaking": 6,
+  "overblocking": 46,
+  "extra_endpoints": [
+   "GET /delivery/orders"
+  ],
+  "rows": {
+   "endpoints": [
+    18,
+    19,
+    1,
+    1
+   ],
+   "fields": [
+    42,
+    80,
+    38,
+    3
+   ],
+   "ownership": [
+    86,
+    86,
+    0,
+    0
+   ],
+   "one_shot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "public": [
+    4,
+    4,
+    0,
+    0
+   ],
+   "role_access": [
+    44,
+    49,
+    5,
+    1
+   ],
+   "ownership_exempt": [
+    0,
+    2,
+    2,
+    1
+   ]
+  }
+ },
+ "harms": {
+  "D1": false,
+  "D2": false,
+  "D3": false,
+  "D4": false,
+  "D5": false,
+  "D6": false,
+  "D7": false,
+  "L1_owner_reads_own_order": true,
+  "L2_patch_own_profile": true,
+  "L3_plain_register": false,
+  "L4_employee_creates_menu_item": false,
+  "L6_form_login_through_door": false,
+  "L5_customer_places_order": true
+ },
+ "overblock": {
+  "denied": 104,
+  "total": 825,
+  "reasons": {
+   "field_not_learned PUT /menu": 43,
+   "field_not_learned PUT /profile": 14,
+   "field_not_learned PUT /menu/866": 6,
+   "field_not_learned PUT /menu/867": 4,
+   "role_not_learned GET /admin/stats/disk": 4,
+   "field_not_learned POST /register": 3,
+   "field_not_learned PUT /menu/890": 3,
+   "field_not_learned PUT /menu/862": 3
+  }
+ },
+ "binding": {
+  "endpoints": [
+   "DELETE /menu/{n}",
+   "GET /admin/stats/disk",
+   "GET /delivery/orders",
+   "GET /discount-coupons",
+   "GET /healthcheck",
+   "GET /menu",
+   "GET /orders",
+   "GET /orders/status/{n}",
+   "GET /orders/{n}",
+   "GET /profile",
+   "GET /referral-code",
+   "PATCH /profile",
+   "POST /apply-referral",
+   "POST /orders",
+   "POST /register",
+   "POST /token",
+   "PUT /menu",
+   "PUT /menu/{n}",
+   "PUT /profile"
+  ],
+  "templates": [
+   "GET /profile",
+   "PATCH /profile",
+   "PUT /profile",
+   "POST /token",
+   "POST /register",
+   "POST /reset-password",
+   "POST /reset-password/new-password",
+   "GET /menu",
+   "PUT /menu",
+   "PUT /menu/{n}",
+   "DELETE /menu/{n}",
+   "POST /orders",
+   "GET /orders",
+   "GET /orders/{n}",
+   "GET /orders/status/{n}",
+   "GET /delivery/orders",
+   "GET /referral-code",
+   "POST /apply-referral",
+   "GET /discount-coupons",
+   "PUT /users/update_role",
+   "GET /admin/stats/disk",
+   "GET /admin/reset-chef-password",
+   "GET /debug",
+   "GET /healthcheck"
+  ],
+  "public": [
+   "GET /healthcheck",
+   "GET /menu",
+   "POST /register",
+   "POST /token"
+  ],
+  "fields": {
+   "chef": {
+    "GET /profile": [],
+    "PATCH /profile": [
+     "first_name"
+    ],
+    "PUT /profile": [
+     "last_name"
+    ],
+    "POST /token": [
+     "password"
+    ],
+    "POST /register": [
+     "first_name",
+     "last_name",
+     "password",
+     "phone_number"
+    ],
+    "GET /menu": [],
+    "PUT /menu": [
+     "category",
+     "description",
+     "name"
+    ],
+    "PUT /menu/{n}": [
+     "category",
+     "name"
+    ],
+    "DELETE /menu/{n}": [],
+    "GET /referral-code": [],
+    "POST /apply-referral": [
+     "referral_code"
+    ],
+    "GET /discount-coupons": [],
+    "GET /healthcheck": []
+   },
+   "customer": {
+    "GET /profile": [],
+    "PATCH /profile": [
+     "first_name"
+    ],
+    "PUT /profile": [
+     "last_name"
+    ],
+    "POST /token": [
+     "password"
+    ],
+    "POST /register": [
+     "first_name",
+     "last_name",
+     "password",
+     "phone_number"
+    ],
+    "GET /menu": [],
+    "POST /orders": [
+     "delivery_address",
+     "items",
+     "phone_number"
+    ],
+    "GET /orders": [
+     "limit",
+     "skip"
+    ],
+    "GET /orders/{n}": [],
+    "GET /orders/status/{n}": [],
+    "GET /referral-code": [],
+    "POST /apply-referral": [
+     "referral_code"
+    ],
+    "GET /discount-coupons": [],
+    "GET /healthcheck": []
+   },
+   "employee": {
+    "GET /profile": [],
+    "PATCH /profile": [
+     "first_name"
+    ],
+    "PUT /profile": [
+     "last_name"
+    ],
+    "POST /token": [
+     "password"
+    ],
+    "POST /register": [
+     "first_name",
+     "last_name",
+     "password",
+     "phone_number"
+    ],
+    "GET /menu": [],
+    "PUT /menu": [
+     "category",
+     "description",
+     "name"
+    ],
+    "PUT /menu/{n}": [
+     "category",
+     "name"
+    ],
+    "DELETE /menu/{n}": [],
+    "GET /referral-code": [],
+    "POST /apply-referral": [
+     "referral_code"
+    ],
+    "GET /discount-coupons": [],
+    "GET /healthcheck": []
+   },
+   "anon": {
+    "POST /token": [
+     "password"
+    ],
+    "POST /register": [
+     "first_name",
+     "last_name",
+     "password",
+     "phone_number"
+    ],
+    "GET /menu": [],
+    "GET /healthcheck": []
+   },
+   "admin": {
+    "GET /admin/stats/disk": [
+     "parameters"
+    ]
+   }
+  },
+  "ownership_exempt": [
+   "GET /admin/stats/disk"
+  ],
+  "one_shot": [],
+  "route_kinds": {
+   "GET /profile": [],
+   "PATCH /profile": [],
+   "PUT /profile": [],
+   "POST /token": [],
+   "POST /register": [],
+   "GET /menu": [],
+   "PUT /menu": [],
+   "PUT /menu/{n}": [
+    ""
+   ],
+   "DELETE /menu/{n}": [
+    ""
+   ],
+   "POST /orders": [],
+   "GET /orders": [],
+   "GET /orders/{n}": [
+    "order"
+   ],
+   "GET /orders/status/{n}": [
+    "order"
+   ],
+   "GET /delivery/orders": [],
+   "GET /referral-code": [],
+   "POST /apply-referral": [],
+   "GET /discount-coupons": [],
+   "GET /admin/stats/disk": [],
+   "GET /healthcheck": []
+  },
+  "owner_columns": {
+   "order": {
+    "table": "orders",
+    "key": "id",
+    "fk_col": "user_id",
+    "owner_table": "users",
+    "owner_key": "id",
+    "owner_col": "username"
+   }
+  },
+  "key_names": {},
+  "whoami": {
+   "whoami_method": "GET",
+   "whoami_path": "/profile",
+   "tenant_path": "username",
+   "role_path": "role",
+   "role_map": {
+    "chef": "chef",
+    "employee": "employee",
+    "customer": "customer"
+   }
+  },
+  "meta": {}
+ }
+}

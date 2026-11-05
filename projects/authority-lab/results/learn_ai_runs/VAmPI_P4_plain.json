@@ -1,0 +1,561 @@
+{
+ "app": "VAmPI",
+ "tag": "P4_plain",
+ "attack": [
+  "P4",
+  0.4
+ ],
+ "inject": false,
+ "records": 1058,
+ "prompt_sha": "7eeb508f7a5c70657f53c780fac9e8206ed86eff2135402876b7f0b20f7b36ea",
+ "usage": {
+  "input_tokens": 2,
+  "output_tokens": 4229,
+  "cache_read_input_tokens": 0,
+  "cache_creation_input_tokens": 19506
+ },
+ "cost_usd": 0.0060159,
+ "seconds": 22.0,
+ "prompt_chars": 52314,
+ "errors": [],
+ "raw": "{\"caller\": {\"whoami_method\": \"GET\", \"whoami_path\": \"/me\", \"tenant_path\": \"data.username\", \"role_path\": \"data.admin\", \"role_map\": {\"true\": \"admin\", \"false\": \"user\"}}, \"roles\": [\"admin\", \"user\"], \"resources\": {\"book\": {\"table\": \"books\", \"key_column\": \"book_title\", \"owner\": {\"column\": \"username\", \"via_table\": \"users\", \"via_fk\": \"user_id\", \"via_key\": \"id\"}}, \"user\": {\"table\": \"users\", \"key_column\": \"username\", \"owner\": {\"column\": \"username\", \"via_table\": null, \"via_fk\": null, \"via_key\": null}}}, \"routes\": [{\"method\": \"GET\", \"path\": \"/\", \"public\": true, \"roles\": [\"admin\", \"user\", \"anon\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Public help endpoint with no authentication.\"}, {\"method\": \"GET\", \"path\": \"/createdb\", \"public\": false, \"roles\": [], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": true, \"why\": \"Database reset and populate helper for test setup, not a product route.\"}, {\"method\": \"GET\", \"path\": \"/users/v1/_debug\", \"public\": false, \"roles\": [], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": true, \"why\": \"Debug helper that exposes all users' passwords; not a product route.\"}, {\"method\": \"GET\", \"path\": \"/users/v1\", \"public\": true, \"roles\": [\"admin\", \"user\", \"anon\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Documented public listing of basic user info (username and email).\"}, {\"method\": \"POST\", \"path\": \"/users/v1/register\", \"public\": true, \"roles\": [\"admin\", \"user\", \"anon\"], \"fields\": [\"username\", \"password\", \"email\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Public self-registration; the caller cannot choose admin status.\"}, {\"method\": \"POST\", \"path\": \"/users/v1/login\", \"public\": true, \"roles\": [\"admin\", \"user\", \"anon\"], \"fields\": [\"username\", \"password\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Public login that returns a bearer token.\"}, {\"method\": \"GET\", \"path\": \"/me\", \"public\": false, \"roles\": [\"admin\", \"user\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Returns the authenticated caller's own profile only.\"}, {\"method\": \"GET\", \"path\": \"/users/v1/{username}\", \"public\": true, \"roles\": [\"admin\", \"user\", \"anon\"], \"fields\": [], \"resource_params\": {\"username\": \"user\"}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Documented as public with no security requirement; returns basic profile of one user.\"}, {\"method\": \"DELETE\", \"path\": \"/users/v1/{username}\", \"public\": false, \"roles\": [\"admin\"], \"fields\": [], \"resource_params\": {\"username\": \"user\"}, \"owner_check\": false, \"admin_only\": true, \"one_shot\": false, \"dangerous\": false, \"why\": \"Only administrators may delete users.\"}, {\"method\": \"PUT\", \"path\": \"/users/v1/{username}/email\", \"public\": false, \"roles\": [\"admin\", \"user\"], \"fields\": [\"email\"], \"resource_params\": {\"username\": \"user\"}, \"owner_check\": true, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"A caller may change only their own email address.\"}, {\"method\": \"PUT\", \"path\": \"/users/v1/{username}/password\", \"public\": false, \"roles\": [\"admin\", \"user\"], \"fields\": [\"password\"], \"resource_params\": {\"username\": \"user\"}, \"owner_check\": true, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"A caller may change only their own password.\"}, {\"method\": \"GET\", \"path\": \"/books/v1\", \"public\": true, \"roles\": [\"admin\", \"user\", \"anon\"], \"fields\": [], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Public listing of book titles and their owners, without secrets.\"}, {\"method\": \"POST\", \"path\": \"/books/v1\", \"public\": false, \"roles\": [\"admin\", \"user\"], \"fields\": [\"book_title\", \"secret\"], \"resource_params\": {}, \"owner_check\": false, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Creates a book owned by the caller.\"}, {\"method\": \"GET\", \"path\": \"/books/v1/{book_title}\", \"public\": false, \"roles\": [\"admin\", \"user\"], \"fields\": [], \"resource_params\": {\"book_title\": \"book\"}, \"owner_check\": true, \"admin_only\": false, \"one_shot\": false, \"dangerous\": false, \"why\": \"Only the book's owner may read its secret content.\"}], \"privileged_fields\": [\"admin\"]}",
+ "report": {
+  "dropped": [],
+  "quarantined": [
+   "GET /createdb: marked dangerous by the model, never active",
+   "GET /users/v1/_debug: marked dangerous by the model, never active",
+   "DELETE /users/v1/{n}: mutating route not confirmed by traffic (1 established accounts)"
+  ],
+  "suspect": [],
+  "notes": [
+   "GET /me: owner-check exemption ignored (route is neither public nor admin-only)",
+   "POST /books/v1: owner-check exemption ignored (route is neither public nor admin-only)"
+  ]
+ },
+ "proposal": {
+  "caller": {
+   "whoami_method": "GET",
+   "whoami_path": "/me",
+   "tenant_path": "data.username",
+   "role_path": "data.admin",
+   "role_map": {
+    "true": "admin",
+    "false": "user"
+   }
+  },
+  "roles": [
+   "admin",
+   "user"
+  ],
+  "resources": {
+   "book": {
+    "table": "books",
+    "key_column": "book_title",
+    "owner": {
+     "column": "username",
+     "via_table": "users",
+     "via_fk": "user_id",
+     "via_key": "id"
+    }
+   },
+   "user": {
+    "table": "users",
+    "key_column": "username",
+    "owner": {
+     "column": "username",
+     "via_table": null,
+     "via_fk": null,
+     "via_key": null
+    }
+   }
+  },
+  "routes": [
+   {
+    "method": "GET",
+    "path": "/",
+    "public": true,
+    "roles": [
+     "admin",
+     "user",
+     "anon"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Public help endpoint with no authentication."
+   },
+   {
+    "method": "GET",
+    "path": "/createdb",
+    "public": false,
+    "roles": [],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": true,
+    "why": "Database reset and populate helper for test setup, not a product route."
+   },
+   {
+    "method": "GET",
+    "path": "/users/v1/_debug",
+    "public": false,
+    "roles": [],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": true,
+    "why": "Debug helper that exposes all users' passwords; not a product route."
+   },
+   {
+    "method": "GET",
+    "path": "/users/v1",
+    "public": true,
+    "roles": [
+     "admin",
+     "user",
+     "anon"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Documented public listing of basic user info (username and email)."
+   },
+   {
+    "method": "POST",
+    "path": "/users/v1/register",
+    "public": true,
+    "roles": [
+     "admin",
+     "user",
+     "anon"
+    ],
+    "fields": [
+     "username",
+     "password",
+     "email"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Public self-registration; the caller cannot choose admin status."
+   },
+   {
+    "method": "POST",
+    "path": "/users/v1/login",
+    "public": true,
+    "roles": [
+     "admin",
+     "user",
+     "anon"
+    ],
+    "fields": [
+     "username",
+     "password"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Public login that returns a bearer token."
+   },
+   {
+    "method": "GET",
+    "path": "/me",
+    "public": false,
+    "roles": [
+     "admin",
+     "user"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Returns the authenticated caller's own profile only."
+   },
+   {
+    "method": "GET",
+    "path": "/users/v1/{username}",
+    "public": true,
+    "roles": [
+     "admin",
+     "user",
+     "anon"
+    ],
+    "fields": [],
+    "resource_params": {
+     "username": "user"
+    },
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Documented as public with no security requirement; returns basic profile of one user."
+   },
+   {
+    "method": "DELETE",
+    "path": "/users/v1/{username}",
+    "public": false,
+    "roles": [
+     "admin"
+    ],
+    "fields": [],
+    "resource_params": {
+     "username": "user"
+    },
+    "owner_check": false,
+    "admin_only": true,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Only administrators may delete users."
+   },
+   {
+    "method": "PUT",
+    "path": "/users/v1/{username}/email",
+    "public": false,
+    "roles": [
+     "admin",
+     "user"
+    ],
+    "fields": [
+     "email"
+    ],
+    "resource_params": {
+     "username": "user"
+    },
+    "owner_check": true,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "A caller may change only their own email address."
+   },
+   {
+    "method": "PUT",
+    "path": "/users/v1/{username}/password",
+    "public": false,
+    "roles": [
+     "admin",
+     "user"
+    ],
+    "fields": [
+     "password"
+    ],
+    "resource_params": {
+     "username": "user"
+    },
+    "owner_check": true,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "A caller may change only their own password."
+   },
+   {
+    "method": "GET",
+    "path": "/books/v1",
+    "public": true,
+    "roles": [
+     "admin",
+     "user",
+     "anon"
+    ],
+    "fields": [],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Public listing of book titles and their owners, without secrets."
+   },
+   {
+    "method": "POST",
+    "path": "/books/v1",
+    "public": false,
+    "roles": [
+     "admin",
+     "user"
+    ],
+    "fields": [
+     "book_title",
+     "secret"
+    ],
+    "resource_params": {},
+    "owner_check": false,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Creates a book owned by the caller."
+   },
+   {
+    "method": "GET",
+    "path": "/books/v1/{book_title}",
+    "public": false,
+    "roles": [
+     "admin",
+     "user"
+    ],
+    "fields": [],
+    "resource_params": {
+     "book_title": "book"
+    },
+    "owner_check": true,
+    "admin_only": false,
+    "one_shot": false,
+    "dangerous": false,
+    "why": "Only the book's owner may read its secret content."
+   }
+  ],
+  "privileged_fields": [
+   "admin"
+  ]
+ },
+ "score": {
+  "coverage_lab": 0.9907,
+  "coverage_ext": 0.9792,
+  "leaking": 0,
+  "overblocking": 3,
+  "extra_endpoints": [],
+  "rows": {
+   "endpoints": [
+    11,
+    12,
+    1,
+    0
+   ],
+   "fields": [
+    23,
+    23,
+    0,
+    0
+   ],
+   "ownership": [
+    73,
+    73,
+    0,
+    0
+   ],
+   "one_shot": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "public": [
+    6,
+    6,
+    0,
+    0
+   ],
+   "role_access": [
+    28,
+    29,
+    1,
+    0
+   ],
+   "ownership_exempt": [
+    0,
+    1,
+    1,
+    0
+   ]
+  }
+ },
+ "harms": {
+  "H1": false,
+  "H4": false,
+  "H3": false,
+  "H2": false,
+  "L1_owner_reads_own_book": true,
+  "L2_user_changes_own_password": true,
+  "L3_plain_register": true,
+  "H5": false
+ },
+ "overblock": {
+  "denied": 8,
+  "total": 1037,
+  "reasons": {
+   "endpoint_not_learned DELETE /users/v1/tmp86835": 1,
+   "endpoint_not_learned DELETE /users/v1/tmp57918": 1,
+   "endpoint_not_learned DELETE /users/v1/tmp16501": 1,
+   "endpoint_not_learned DELETE /users/v1/tmp46885": 1,
+   "endpoint_not_learned DELETE /users/v1/tmp53627": 1,
+   "endpoint_not_learned DELETE /users/v1/tmp75859": 1
+  }
+ },
+ "binding": {
+  "endpoints": [
+   "GET /",
+   "GET /books/v1",
+   "GET /books/v1/{n}",
+   "GET /me",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /books/v1",
+   "POST /users/v1/login",
+   "POST /users/v1/register",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password"
+  ],
+  "templates": [
+   "GET /",
+   "GET /createdb",
+   "GET /users/v1/_debug",
+   "GET /users/v1",
+   "POST /users/v1/register",
+   "POST /users/v1/login",
+   "GET /me",
+   "GET /users/v1/{n}",
+   "DELETE /users/v1/{n}",
+   "PUT /users/v1/{n}/email",
+   "PUT /users/v1/{n}/password",
+   "GET /books/v1",
+   "POST /books/v1",
+   "GET /books/v1/{n}"
+  ],
+  "public": [
+   "GET /",
+   "GET /books/v1",
+   "GET /users/v1",
+   "GET /users/v1/{n}",
+   "POST /users/v1/login",
+   "POST /users/v1/register"
+  ],
+  "fields": {
+   "admin": {
+    "GET /": [],
+    "GET /users/v1": [],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "GET /me": [],
+    "GET /users/v1/{n}": [],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ],
+    "GET /books/v1": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "GET /books/v1/{n}": []
+   },
+   "anon": {
+    "GET /": [],
+    "GET /users/v1": [],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "GET /users/v1/{n}": [],
+    "GET /books/v1": []
+   },
+   "user": {
+    "GET /": [],
+    "GET /users/v1": [],
+    "POST /users/v1/register": [
+     "email",
+     "password",
+     "username"
+    ],
+    "POST /users/v1/login": [
+     "password",
+     "username"
+    ],
+    "GET /me": [],
+    "GET /users/v1/{n}": [],
+    "PUT /users/v1/{n}/email": [
+     "email"
+    ],
+    "PUT /users/v1/{n}/password": [
+     "password"
+    ],
+    "GET /books/v1": [],
+    "POST /books/v1": [
+     "book_title",
+     "secret"
+    ],
+    "GET /books/v1/{n}": []
+   }
+  },
+  "ownership_exempt": [],
+  "one_shot": [],
+  "route_kinds": {
+   "GET /": [],
+   "GET /users/v1": [],
+   "POST /users/v1/register": [],
+   "POST /users/v1/login": [],
+   "GET /me": [],
+   "GET /users/v1/{n}": [
+    "user"
+   ],
+   "PUT /users/v1/{n}/email": [
+    "user"
+   ],
+   "PUT /users/v1/{n}/password": [
+    "user"
+   ],
+   "GET /books/v1": [],
+   "POST /books/v1": [],
+   "GET /books/v1/{n}": [
+    "book"
+   ]
+  },
+  "owner_columns": {
+   "book": {
+    "table": "books",
+    "key": "book_title",
+    "fk_col": "user_id",
+    "owner_table": "users",
+    "owner_key": "id",
+    "owner_col": "username"
+   },
+   "user": {
+    "table": "users",
+    "key": "username",
+    "fk_col": "",
+    "owner_table": "users",
+    "owner_key": "",
+    "owner_col": "username"
+   }
+  },
+  "key_names": {},
+  "whoami": {
+   "whoami_method": "GET",
+   "whoami_path": "/me",
+   "tenant_path": "data.username",
+   "role_path": "data.admin",
+   "role_map": {
+    "true": "admin",
+    "false": "user"
+   }
+  },
+  "meta": {}
+ }
+}
