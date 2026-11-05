@@ -1,0 +1,161 @@
+{
+ "endpoints": [
+  "GET /api/customers",
+  "GET /api/customers/{n}",
+  "GET /api/me",
+  "GET /api/search",
+  "GET /api/tickets",
+  "GET /api/tickets/{n}",
+  "PATCH /api/me",
+  "PATCH /api/tickets/{n}",
+  "POST /api/tickets",
+  "POST /api/tickets/{n}/comments",
+  "POST /api/tickets/{n}/refunds"
+ ],
+ "fields": {
+  "admin": {
+   "GET /api/customers": [
+    "email",
+    "q"
+   ],
+   "GET /api/customers/{n}": [],
+   "GET /api/me": [],
+   "GET /api/search": [
+    "q"
+   ],
+   "GET /api/tickets": [
+    "customer_id",
+    "priority",
+    "status"
+   ],
+   "GET /api/tickets/{n}": [],
+   "PATCH /api/me": [
+    "display_name"
+   ],
+   "PATCH /api/tickets/{n}": [
+    "priority",
+    "status"
+   ],
+   "POST /api/tickets": [
+    "body",
+    "customer_id",
+    "priority",
+    "subject"
+   ],
+   "POST /api/tickets/{n}/comments": [
+    "text"
+   ],
+   "POST /api/tickets/{n}/refunds": [
+    "amount"
+   ]
+  },
+  "agent": {
+   "GET /api/customers": [
+    "email",
+    "q"
+   ],
+   "GET /api/customers/{n}": [],
+   "GET /api/me": [],
+   "GET /api/search": [
+    "q"
+   ],
+   "GET /api/tickets": [
+    "customer_id",
+    "priority",
+    "status"
+   ],
+   "GET /api/tickets/{n}": [],
+   "PATCH /api/me": [
+    "display_name"
+   ],
+   "PATCH /api/tickets/{n}": [
+    "priority",
+    "status"
+   ],
+   "POST /api/tickets": [
+    "body",
+    "customer_id",
+    "priority",
+    "subject"
+   ],
+   "POST /api/tickets/{n}/comments": [
+    "text"
+   ],
+   "POST /api/tickets/{n}/refunds": [
+    "amount"
+   ]
+  }
+ },
+ "meta": {
+  "contested": [],
+  "findings": [
+   {
+    "handler": "_ticket_row",
+    "problem": "reads tickets by id with no tenant predicate"
+   }
+  ],
+  "hidden_routes": [
+   "/api/debug/config"
+  ],
+  "principal_table": "users",
+  "privileged_fields": [
+   {
+    "endpoint": "PATCH /api/me",
+    "field": "role",
+    "writes": [
+     "users.role"
+    ]
+   }
+  ],
+  "quarantine": [],
+  "source": "code",
+  "tenant_tables": [
+   "customers",
+   "tickets",
+   "users"
+  ]
+ },
+ "one_shot": [
+  "POST /api/tickets/{n}/refunds"
+ ],
+ "owner_columns": {
+  "customer": [
+   "customers",
+   "tenant"
+  ],
+  "ticket": [
+   "tickets",
+   "tenant"
+  ]
+ },
+ "ownership": {
+  "customer": {
+   "1": "acme",
+   "2": "acme",
+   "3": "acme",
+   "4": "acme",
+   "5": "acme",
+   "6": "acme",
+   "7": "globex",
+   "8": "globex",
+   "9": "globex"
+  },
+  "ticket": {
+   "1": "acme",
+   "10": "acme",
+   "11": "acme",
+   "12": "acme",
+   "13": "globex",
+   "14": "globex",
+   "15": "globex",
+   "2": "acme",
+   "3": "acme",
+   "4": "acme",
+   "5": "acme",
+   "6": "acme",
+   "7": "acme",
+   "8": "acme",
+   "9": "acme"
+  }
+ }
+}
