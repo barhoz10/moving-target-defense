@@ -404,3 +404,4 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - `generative-security-poc-notes.md` (Hebrew) - HF July 2026 case study + SupportDesk
   demo description. Note: the source text was cut off mid-way; the demo zip is not in
   the repo yet.
+- `zkp-track.md` - [Idea] ZKP for proving authority across organizations: privacy not security, prove once per session then +POP, threat model, 3-arm benchmark (signed capability / BBS+ / full ZKP), decision rule, interview questions.
