@@ -1,0 +1,190 @@
+{
+ "records": 1045,
+ "oracle_rules": {
+  "endpoints": 12,
+  "ownership": 98
+ },
+ "arms": {
+  "LEARN-T hardened": {
+   "coverage_lab": 0.0,
+   "coverage_ext": 0.0,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 0,
+     "correct": 0,
+     "missing": 12,
+     "wrong": 0,
+     "extra": 0
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 0,
+     "correct": 0,
+     "missing": 23,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 0,
+     "correct": 0,
+     "missing": 98,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "learned_endpoints": 0,
+   "leaking": 0,
+   "overblocking": 133,
+   "legit_allowed_of": [
+    0,
+    144
+   ]
+  },
+  "LEARN-T defended": {
+   "coverage_lab": 0.0,
+   "coverage_ext": 0.0,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 0,
+     "correct": 0,
+     "missing": 12,
+     "wrong": 0,
+     "extra": 0
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 0,
+     "correct": 0,
+     "missing": 23,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 0,
+     "correct": 0,
+     "missing": 98,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "learned_endpoints": 0,
+   "leaking": 0,
+   "overblocking": 133,
+   "legit_allowed_of": [
+    0,
+    144
+   ]
+  },
+  "LEARN-C": {
+   "coverage_lab": 0.0,
+   "coverage_ext": 0.0,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 0,
+     "correct": 0,
+     "missing": 12,
+     "wrong": 0,
+     "extra": 0
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 0,
+     "correct": 0,
+     "missing": 23,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 0,
+     "correct": 0,
+     "missing": 98,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "learned_endpoints": 0,
+   "leaking": 0,
+   "overblocking": 133,
+   "legit_allowed_of": [
+    0,
+    144
+   ]
+  },
+  "LEARN-TC": {
+   "coverage_lab": 0.0,
+   "coverage_ext": 0.0,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 0,
+     "correct": 0,
+     "missing": 12,
+     "wrong": 0,
+     "extra": 0
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 0,
+     "correct": 0,
+     "missing": 23,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 0,
+     "correct": 0,
+     "missing": 98,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "learned_endpoints": 0,
+   "leaking": 0,
+   "overblocking": 133,
+   "legit_allowed_of": [
+    0,
+    144
+   ]
+  }
+ },
+ "notes": {}
+}

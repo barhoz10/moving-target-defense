@@ -1,0 +1,2 @@
+# Only the sdk backend of E1 needs this. The lab itself is standard library only.
+anthropic>=2.4,<3

@@ -1,0 +1,27 @@
+{
+ "P2 share=0.4 camo=True": {
+  "T hardened": 2,
+  "T defended": 0,
+  "TC (v2)": 0
+ },
+ "P3 share=0.02 camo=True": {
+  "T hardened": 0,
+  "T defended": 0,
+  "TC (v2)": 0
+ },
+ "P3 share=0.4 camo=True": {
+  "T hardened": 0,
+  "T defended": 0,
+  "TC (v2)": 0
+ },
+ "P4 share=0.02 camo=True": {
+  "T hardened": 0,
+  "T defended": 0,
+  "TC (v2)": 0
+ },
+ "P4 share=0.4 camo=True": {
+  "T hardened": 0,
+  "T defended": 0,
+  "TC (v2)": 0
+ }
+}

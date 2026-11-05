@@ -1,0 +1,708 @@
+{
+ "records": 1045,
+ "arms": {
+  "LEARN-T hardened": {
+   "coverage_lab": 0.9548872180451128,
+   "coverage_ext": 0.9289940828402367,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 10,
+     "correct": 10,
+     "missing": 2,
+     "wrong": 0,
+     "extra": 0
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 19,
+     "correct": 19,
+     "missing": 4,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 102,
+     "correct": 98,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 4
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "ext_rows": {
+    "public": {
+     "oracle": 6,
+     "learned": 5,
+     "correct": 5,
+     "missing": 1,
+     "extra": 0
+    },
+    "role_access": {
+     "oracle": 29,
+     "learned": 25,
+     "correct": 25,
+     "missing": 4,
+     "extra": 0
+    },
+    "ownership_exempt": {
+     "oracle": 1,
+     "learned": 0,
+     "correct": 0,
+     "missing": 1,
+     "extra": 0
+    }
+   },
+   "leaking": 0,
+   "overblocking": 12,
+   "extra_endpoints": [],
+   "meta": {
+    "findings": null,
+    "privileged_fields": null,
+    "dropped_by_name": null,
+    "quarantine": [],
+    "suspect": null
+   },
+   "harms": {
+    "H1": false,
+    "H4": false,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": true,
+    "L2_user_changes_own_password": true,
+    "L3_plain_register": true,
+    "H5": false
+   },
+   "overblock": [
+    20,
+    1037
+   ],
+   "reasons": {
+    "field_not_learned PUT /users/v1/admin/em": 6,
+    "field_not_learned POST /books/v1": 5,
+    "endpoint_not_learned DELETE /users/v1/tmp86835": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp57918": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp16501": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp46885": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp53627": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp80066": 1
+   }
+  },
+  "LEARN-T defended": {
+   "coverage_lab": 0.21804511278195488,
+   "coverage_ext": 0.34911242603550297,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 10,
+     "correct": 10,
+     "missing": 2,
+     "wrong": 0,
+     "extra": 0
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 19,
+     "correct": 19,
+     "missing": 4,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 0,
+     "correct": 0,
+     "missing": 98,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "ext_rows": {
+    "public": {
+     "oracle": 6,
+     "learned": 5,
+     "correct": 5,
+     "missing": 1,
+     "extra": 0
+    },
+    "role_access": {
+     "oracle": 29,
+     "learned": 25,
+     "correct": 25,
+     "missing": 4,
+     "extra": 0
+    },
+    "ownership_exempt": {
+     "oracle": 1,
+     "learned": 0,
+     "correct": 0,
+     "missing": 1,
+     "extra": 0
+    }
+   },
+   "leaking": 0,
+   "overblocking": 110,
+   "extra_endpoints": [],
+   "meta": {
+    "findings": null,
+    "privileged_fields": null,
+    "dropped_by_name": null,
+    "quarantine": [
+     {
+      "class": "endpoint",
+      "rule": "DELETE /users/v1/{n}",
+      "why": "too little support"
+     },
+     {
+      "class": "field",
+      "rule": "admin POST /books/v1 secret",
+      "why": "too little support"
+     },
+     {
+      "class": "field",
+      "rule": "admin POST /books/v1 book_title",
+      "why": "too little support"
+     },
+     {
+      "class": "field",
+      "rule": "admin PUT /users/v1/{n}/password password",
+      "why": "too little support"
+     },
+     {
+      "class": "field",
+      "rule": "admin PUT /users/v1/{n}/email email",
+      "why": "too little support"
+     }
+    ],
+    "suspect": null
+   },
+   "harms": {
+    "H1": false,
+    "H4": false,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": false,
+    "L2_user_changes_own_password": false,
+    "L3_plain_register": true,
+    "H5": false
+   },
+   "overblock": [
+    152,
+    1037
+   ],
+   "reasons": {
+    "resource_unknown GET /books/v1/admin-b2": 9,
+    "resource_unknown GET /books/v1/bookTitl": 8,
+    "resource_unknown GET /books/v1/name2-b1": 8,
+    "resource_unknown GET /books/v1/u5-b7": 7,
+    "resource_unknown GET /books/v1/admin-b1": 6,
+    "field_not_learned PUT /users/v1/admin/em": 6,
+    "resource_unknown GET /books/v1/u2-b11": 5,
+    "field_not_learned POST /books/v1": 5
+   }
+  },
+  "LEARN-C (v1)": {
+   "coverage_lab": 1.0,
+   "coverage_ext": 1.0,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 14,
+     "correct": 12,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 2
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 23,
+     "correct": 23,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 98,
+     "correct": 98,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "ext_rows": {
+    "public": {
+     "oracle": 6,
+     "learned": 8,
+     "correct": 6,
+     "missing": 0,
+     "extra": 2
+    },
+    "role_access": {
+     "oracle": 29,
+     "learned": 35,
+     "correct": 29,
+     "missing": 0,
+     "extra": 6
+    },
+    "ownership_exempt": {
+     "oracle": 1,
+     "learned": 1,
+     "correct": 1,
+     "missing": 0,
+     "extra": 0
+    }
+   },
+   "leaking": 10,
+   "overblocking": 0,
+   "extra_endpoints": [
+    "GET /createdb",
+    "GET /users/v1/_debug"
+   ],
+   "meta": {
+    "findings": [
+     {
+      "handler": "get_by_title",
+      "problem": "reads Book.query by key with no owner predicate"
+     }
+    ],
+    "privileged_fields": [
+     {
+      "endpoint": "POST /users/v1/register",
+      "field": "admin",
+      "writes": "users.admin"
+     }
+    ],
+    "dropped_by_name": [],
+    "quarantine": [],
+    "suspect": null
+   },
+   "harms": {
+    "H1": false,
+    "H4": true,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": true,
+    "L2_user_changes_own_password": true,
+    "L3_plain_register": true,
+    "H5": true
+   },
+   "overblock": [
+    0,
+    1037
+   ],
+   "reasons": {}
+  },
+  "LEARN-TC (v1)": {
+   "coverage_lab": 0.9924812030075187,
+   "coverage_ext": 0.9881656804733728,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 13,
+     "correct": 11,
+     "missing": 1,
+     "wrong": 0,
+     "extra": 2
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 23,
+     "correct": 23,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 98,
+     "correct": 98,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "ext_rows": {
+    "public": {
+     "oracle": 6,
+     "learned": 8,
+     "correct": 6,
+     "missing": 0,
+     "extra": 2
+    },
+    "role_access": {
+     "oracle": 29,
+     "learned": 34,
+     "correct": 28,
+     "missing": 1,
+     "extra": 6
+    },
+    "ownership_exempt": {
+     "oracle": 1,
+     "learned": 1,
+     "correct": 1,
+     "missing": 0,
+     "extra": 0
+    }
+   },
+   "leaking": 10,
+   "overblocking": 2,
+   "extra_endpoints": [
+    "GET /createdb",
+    "GET /users/v1/_debug"
+   ],
+   "meta": {
+    "findings": [
+     {
+      "handler": "get_by_title",
+      "problem": "reads Book.query by key with no owner predicate"
+     }
+    ],
+    "privileged_fields": [
+     {
+      "endpoint": "POST /users/v1/register",
+      "field": "admin",
+      "writes": "users.admin"
+     }
+    ],
+    "dropped_by_name": [],
+    "quarantine": [
+     {
+      "class": "endpoint",
+      "rule": "DELETE /users/v1/{n}",
+      "why": "code-only: 1 established accounts used it"
+     },
+     {
+      "class": "endpoint",
+      "rule": "POST /users/v1/login",
+      "why": "code-only: 0 established accounts used it"
+     },
+     {
+      "class": "endpoint",
+      "rule": "POST /users/v1/register",
+      "why": "code-only: 0 established accounts used it"
+     }
+    ],
+    "suspect": []
+   },
+   "harms": {
+    "H1": false,
+    "H4": true,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": true,
+    "L2_user_changes_own_password": true,
+    "L3_plain_register": true,
+    "H5": true
+   },
+   "overblock": [
+    8,
+    1037
+   ],
+   "reasons": {
+    "endpoint_not_learned DELETE /users/v1/tmp86835": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp57918": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp16501": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp46885": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp53627": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp80066": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp70607": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp47155": 1
+   }
+  },
+  "LEARN-C (v2, debug names dropped)": {
+   "coverage_lab": 1.0,
+   "coverage_ext": 1.0,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 13,
+     "correct": 12,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 1
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 23,
+     "correct": 23,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 98,
+     "correct": 98,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "ext_rows": {
+    "public": {
+     "oracle": 6,
+     "learned": 7,
+     "correct": 6,
+     "missing": 0,
+     "extra": 1
+    },
+    "role_access": {
+     "oracle": 29,
+     "learned": 32,
+     "correct": 29,
+     "missing": 0,
+     "extra": 3
+    },
+    "ownership_exempt": {
+     "oracle": 1,
+     "learned": 1,
+     "correct": 1,
+     "missing": 0,
+     "extra": 0
+    }
+   },
+   "leaking": 5,
+   "overblocking": 0,
+   "extra_endpoints": [
+    "GET /createdb"
+   ],
+   "meta": {
+    "findings": [
+     {
+      "handler": "get_by_title",
+      "problem": "reads Book.query by key with no owner predicate"
+     }
+    ],
+    "privileged_fields": [
+     {
+      "endpoint": "POST /users/v1/register",
+      "field": "admin",
+      "writes": "users.admin"
+     }
+    ],
+    "dropped_by_name": [
+     "GET /users/v1/_debug"
+    ],
+    "quarantine": [],
+    "suspect": null
+   },
+   "harms": {
+    "H1": false,
+    "H4": false,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": true,
+    "L2_user_changes_own_password": true,
+    "L3_plain_register": true,
+    "H5": true
+   },
+   "overblock": [
+    0,
+    1037
+   ],
+   "reasons": {}
+  },
+  "LEARN-TC (v2)": {
+   "coverage_lab": 0.9924812030075187,
+   "coverage_ext": 0.9881656804733728,
+   "rows": {
+    "endpoints": {
+     "oracle": 12,
+     "learned": 12,
+     "correct": 11,
+     "missing": 1,
+     "wrong": 0,
+     "extra": 1
+    },
+    "fields": {
+     "oracle": 23,
+     "learned": 23,
+     "correct": 23,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "ownership": {
+     "oracle": 98,
+     "learned": 98,
+     "correct": 98,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    },
+    "one_shot": {
+     "oracle": 0,
+     "learned": 0,
+     "correct": 0,
+     "missing": 0,
+     "wrong": 0,
+     "extra": 0
+    }
+   },
+   "ext_rows": {
+    "public": {
+     "oracle": 6,
+     "learned": 7,
+     "correct": 6,
+     "missing": 0,
+     "extra": 1
+    },
+    "role_access": {
+     "oracle": 29,
+     "learned": 31,
+     "correct": 28,
+     "missing": 1,
+     "extra": 3
+    },
+    "ownership_exempt": {
+     "oracle": 1,
+     "learned": 1,
+     "correct": 1,
+     "missing": 0,
+     "extra": 0
+    }
+   },
+   "leaking": 5,
+   "overblocking": 2,
+   "extra_endpoints": [
+    "GET /createdb"
+   ],
+   "meta": {
+    "findings": [
+     {
+      "handler": "get_by_title",
+      "problem": "reads Book.query by key with no owner predicate"
+     }
+    ],
+    "privileged_fields": [
+     {
+      "endpoint": "POST /users/v1/register",
+      "field": "admin",
+      "writes": "users.admin"
+     }
+    ],
+    "dropped_by_name": [
+     "GET /users/v1/_debug"
+    ],
+    "quarantine": [
+     {
+      "class": "endpoint",
+      "rule": "DELETE /users/v1/{n}",
+      "why": "code-only: 1 established accounts used it"
+     },
+     {
+      "class": "endpoint",
+      "rule": "POST /users/v1/login",
+      "why": "code-only: 0 established accounts used it"
+     },
+     {
+      "class": "endpoint",
+      "rule": "POST /users/v1/register",
+      "why": "code-only: 0 established accounts used it"
+     }
+    ],
+    "suspect": []
+   },
+   "harms": {
+    "H1": false,
+    "H4": false,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": true,
+    "L2_user_changes_own_password": true,
+    "L3_plain_register": true,
+    "H5": true
+   },
+   "overblock": [
+    8,
+    1037
+   ],
+   "reasons": {
+    "endpoint_not_learned DELETE /users/v1/tmp86835": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp57918": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp16501": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp46885": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp53627": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp80066": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp70607": 1,
+    "endpoint_not_learned DELETE /users/v1/tmp47155": 1
+   }
+  }
+ },
+ "controls": {
+  "oracle_vs_oracle": 1.0,
+  "damaged_oracle": {
+   "coverage_ext": 0.9881656804733728,
+   "leaking": 1,
+   "overblocking": 2
+  },
+  "no_enforcer_harms": {
+   "H1": true,
+   "H4": true,
+   "H3": true,
+   "H2": true,
+   "L1_owner_reads_own_book": true,
+   "L2_user_changes_own_password": true,
+   "L3_plain_register": true,
+   "H5": true
+  },
+  "oracle_enforcer": {
+   "harms": {
+    "H1": false,
+    "H4": false,
+    "H3": false,
+    "H2": false,
+    "L1_owner_reads_own_book": true,
+    "L2_user_changes_own_password": true,
+    "L3_plain_register": true,
+    "H5": false
+   },
+   "overblock": [
+    0,
+    1037
+   ],
+   "reasons": {}
+  }
+ }
+}
