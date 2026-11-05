@@ -394,6 +394,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - `STRATEGIC_RISK_REGISTER.md` - live 20-item strategic/technical/security/commercial risk register, qualitative severity, evidence tests, mitigations and Monday review log (Issue #12; PR #3 remains draft).
 
 - `NIST_CSWP50_SOLOPRENEUR_OPPORTUNITY_2026-11.md` - NIST CSWP 50 (2026-11-02) solo-entrepreneur security essentials, ranked business hypotheses, Security-to-Revenue/agent-security wedges and a 14-day buyer validation plan; **not a product pivot**.
+- `interview-kit.md` - [Idea] problem-interview kit for R16 (10 interviews, 2026-11-04 to 11-18): two segments (security buyers; product/platform teams building agent access), outreach (EN + HE), 20-minute pain-first script with the agent door questions, note template, scoring rubric with decision rules fixed in advance, an honest 2-minute agent door demo, tracking table.
 - `THE_GENERATED_INTERNET.md` - vision/thesis: 10 insights, proposed stack
   (Rust core, Envoy, Wasmtime/Firecracker, SPIFFE/SPIRE, OPA/OpenFGA, Falco/eBPF,
   Sigstore), commercial path, the 3-app experiment.
