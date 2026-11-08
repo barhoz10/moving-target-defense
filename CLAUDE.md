@@ -105,6 +105,8 @@ verified behavioral equivalence, aimed at AI-agent attackers.
 - **Main risks:** regeneration silently breaking functionality; AI attackers that
   re-map the site fast enough; LLM cost and latency.
 
+**Adjacent research [Idea; not a pivot]:** `docs/SWARM_COLLECTIVE_RISK_MATRIX_2026-11-08.he.md` maps multi-agent risk across AI, Security and Operations, especially **good individual agents producing harmful collective outcomes** (global overspend, remediation loops, software-factory deployment collisions). Candidate controls are deterministic global invariants at the action boundary, not runtime LLM judgments. Evidence is separated from hypothetical cases; prospective pricing and loss scenarios are illustrative only. This remains an unapproved comparison track against existing IAM/workflow/CI controls, not a change to the current Web-app PoC or founder decisions.
+
 **Living risk register [Idea; operational]:** `docs/STRATEGIC_RISK_REGISTER.md` tracks the full strategic, technical, security, economics and go-to-market risks, experiment signals, mitigations and weekly review protocol (GitHub issue #12). In particular, validate agent-native workflows vs Web-only defense, tool-assisted attackers vs token-tax assumptions, and harmful authorized agent actions. Direction D (verified action/capability boundary) is a research comparator, not an approved pivot. Do not mark PR #3's five proposed decisions [Decided] without founder sign-off.
 
 ### What could kill the thesis (take these seriously)
@@ -388,6 +390,9 @@ Sellable metric: **"X% of your attack surface is now moving."**
   Plan and results: `projects/poc-structure-mtd/`.
 
 ## 12. Reference docs (`docs/`)
+
+- `SWARM_COLLECTIVE_RISK_MATRIX_2026-11-08.he.md` - [Idea] Hebrew 2026-11-08 AI × Security × Operations swarm-risk matrix: four threat families, 18 failure modes, impact and loss modeling, candidate deterministic collective controls, three lab experiments. Research only; not a founder-approved pivot.
+
 
 - `BREAKTHROUGHS.md` (repo root) - ordered log of turning points in how we understand the problem (not decisions).
 - `STATUS_OVERVIEW.md` - [Idea] one-page research and architecture snapshot (2026-11-04): the path from hiding to authority to learned rules, the three layers (brain / door / maze) with evidence status, code rewriting vs stack rotation, next steps. Links to PRs #17, #23-#32. Hebrew version: `STATUS_OVERVIEW.he.md`.
