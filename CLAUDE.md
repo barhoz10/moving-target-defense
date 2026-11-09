@@ -105,6 +105,8 @@ verified behavioral equivalence, aimed at AI-agent attackers.
 - **Main risks:** regeneration silently breaking functionality; AI attackers that
   re-map the site fast enough; LLM cost and latency.
 
+**Enterprise adaptability economics [Idea; not a pivot]:** `docs/ENTERPRISE_ADAPTABILITY_AGENTIC_ROI_2026-11-09.md` analyzes semi-structured workflows, the economic cost of exceptions and coordination, profit from previously unserved requests, and the risk-adjusted ROI of agent execution versus deterministic autonomy controls. The published process mix is **process types**, not transaction/share-of-budget data, and modeled enterprise dollar benefits are **synthetic** (base scenario $7.345M gross; $2.645M net year-one, ~56% fully loaded ROI). Hypothesis: action/aggregate-boundary controls could unlock profitable autonomy while containing collective harm; **no buyer evidence, product pivot, or validated GENER.NET ROI**. Compare incumbents and run customer-controlled validation before claiming demand.
+
 **Living risk register [Idea; operational]:** `docs/STRATEGIC_RISK_REGISTER.md` tracks the full strategic, technical, security, economics and go-to-market risks, experiment signals, mitigations and weekly review protocol (GitHub issue #12). In particular, validate agent-native workflows vs Web-only defense, tool-assisted attackers vs token-tax assumptions, and harmful authorized agent actions. Direction D (verified action/capability boundary) is a research comparator, not an approved pivot. Do not mark PR #3's five proposed decisions [Decided] without founder sign-off.
 
 ### What could kill the thesis (take these seriously)
@@ -388,6 +390,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
   Plan and results: `projects/poc-structure-mtd/`.
 
 ## 12. Reference docs (`docs/`)
+
+- `ENTERPRISE_ADAPTABILITY_AGENTIC_ROI_2026-11-09.md` - [Idea] evidence-graded Enterprise process-mix, coordination-tax and agentic ROI research; synthetic scenario sensitivities, collective-risk controls, and 90-day buyer validation protocol (no pivot).
 
 - `BREAKTHROUGHS.md` (repo root) - ordered log of turning points in how we understand the problem (not decisions).
 - `STATUS_OVERVIEW.md` - [Idea] one-page research and architecture snapshot (2026-11-04): the path from hiding to authority to learned rules, the three layers (brain / door / maze) with evidence status, code rewriting vs stack rotation, next steps. Links to PRs #17, #23-#32. Hebrew version: `STATUS_OVERVIEW.he.md`.
