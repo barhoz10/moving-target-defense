@@ -242,6 +242,8 @@ the current GENER.NET buyer: small budgets, bundled alternatives and limited
 control of custom web runtimes. **Do not pivot the existing B2B SaaS mid-market
 ICP or infer NIST endorsement of moving-target defense.** See section 12.
 
+**Market discovery signals [Idea; user-provided field notes, 2026-11-09]:** conversations attributed to a CISO/insurance context, a Random Forest investor, a Zenity salesperson and an AI expert suggest high regulatory friction for agent rollout, buyer anxiety about unauthorized/collectively harmful actions, and the need for a specific painful initial use case and relationship-led distribution. Smaller less-regulated buyers and a possible Zenity security+business partnership are **hypotheses, not decisions or commitments**; perceived gaps in CrowdStrike are interview impressions, **not verified competitor limitations**. Manufacturing/physical workflows are another validation candidate. See section 12 field notes.
+
 ## 7. Mapping the customer's app (building the source of truth)
 
 Combine four sources (none complete alone):
@@ -374,6 +376,10 @@ Sellable metric: **"X% of your attack surface is now moving."**
 - STRUCTURE-first vs the PRD v1.2 MVP, which converts the full stack (PHP -> React +
   FastAPI). Align the PRD scope with the STRUCTURE focus.
 
+- [Idea; market validation] Can a locally correct set of agents violate a globally enforced budget/safety invariant *after* standard orchestration, IAM and transactional safeguards are applied? Find a minimal falsifiable lab case.
+- [Idea; discovery] Does regulated enterprise require an agent-action/collective-outcome control that incumbent security/governance tools lack? Or is the blocker primarily compliance process and organizational trust?
+- [Idea; GTM] Are small, less-regulated buyers faster and adequately funded, or do they lack sufficient fleet scale and measurable losses? Is Zenity interested in a non-overlapping integration (no commitment reported)?
+
 ## 11. Team workflow
 
 - Two founders, each using their own Claude. Shared context lives in a shared Notion
@@ -391,6 +397,7 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 12. Reference docs (`docs/`)
 
+- `ENTERPRISE_AGENT_ADOPTION_FIELD_NOTES_2026-11-09.md` - [Idea] user-reported CISO/insurance, investor/game-theory, Zenity sales and AI-expert conversations; adoption obstacles, local-vs-global risk, small-buyer and partner hypotheses, discovery questions. Not verified statements, endorsements, or decisions.
 - `ENTERPRISE_ADAPTABILITY_AGENTIC_ROI_2026-11-09.md` - [Idea] evidence-graded Enterprise process-mix, coordination-tax and agentic ROI research; synthetic scenario sensitivities, collective-risk controls, and 90-day buyer validation protocol (no pivot).
 
 - `BREAKTHROUGHS.md` (repo root) - ordered log of turning points in how we understand the problem (not decisions).
