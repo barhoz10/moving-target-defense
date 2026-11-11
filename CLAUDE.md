@@ -358,6 +358,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
 
 ## 10. Open questions
 
+- [Idea] Can seven-axis game diagnosis (interests, information, signal credibility, move order, time horizon, network topology, attribution) help choose **deterministically enforced** action-credit budgets, scoped capabilities and independently verified reward incentives without enabling collusion, Sybil identities or prompt-level reward hacking? See `docs/AGENT_GAMES_SEVEN_AXES_AND_TOKENS_2026-11-11.md`; separate research track, **not** an approved product pivot.
+
 - Wedge A or B?
 - How fast must rotation be to beat an adaptive AI attacker's re-mapping? (M3 PoC:
   per-session rotation expires recon + detects replay, but re-map is ~1 request when
@@ -388,6 +390,8 @@ Sellable metric: **"X% of your attack surface is now moving."**
   Plan and results: `projects/poc-structure-mtd/`.
 
 ## 12. Reference docs (`docs/`)
+
+- `AGENT_GAMES_SEVEN_AXES_AND_TOKENS_2026-11-11.md` - [Idea] seven diagnostic axes for multi-agent games, token taxonomy (compute, action, reward, risk bond, signed capability), game-to-mechanism mapping and falsifiable swarm PoC. Runtime enforcement remains deterministic; no approved token economy or product pivot.
 
 - `BREAKTHROUGHS.md` (repo root) - ordered log of turning points in how we understand the problem (not decisions).
 - `STATUS_OVERVIEW.md` - [Idea] one-page research and architecture snapshot (2026-11-04): the path from hiding to authority to learned rules, the three layers (brain / door / maze) with evidence status, code rewriting vs stack rotation, next steps. Links to PRs #17, #23-#32. Hebrew version: `STATUS_OVERVIEW.he.md`.
